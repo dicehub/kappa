@@ -1,6 +1,16 @@
 import { spawn } from "node:child_process";
 import { createWriteStream } from "node:fs";
 
+export function reportFailure(error) {
+  if (error instanceof AggregateError) {
+    for (const failure of error.errors) reportFailure(failure);
+    return;
+  }
+  console.error(error.message);
+  if (error.result?.output) console.error(error.result.output.split("\n").slice(-40)
+    .map(line => line.length > 500 ? line.slice(0, 500) + "…" : line).join("\n"));
+}
+
 function ownedProcess(command, args, { cwd, env = {}, log } = {}) {
   const child = spawn(command, args, {
     cwd, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"],

@@ -32,7 +32,7 @@ see the [npm announcement](https://github.blog/changelog/2026-09-18-stage-only-n
 
 ## Prepare the version
 
-The verification job uses full Git history so Changesets can find the common
+The build job uses full Git history so Changesets can find the common
 ancestor of the source branch and `dev`, including long-running branches.
 
 1. Start from an up-to-date `dev` branch.

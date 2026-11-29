@@ -15,7 +15,7 @@ async function availablePort() {
   return port;
 }
 
-export async function browserSuite(root, scratch, full, args = []) {
+export async function prepareBrowser(root, scratch, full) {
   await cp(join(root, "tests/blackbox/browser"), join(full, "blackbox/browser"), { recursive: true });
   await cp(join(root, "tests/blackbox/documentation"), join(full, "blackbox/documentation"), { recursive: true });
   await cp(join(root, "tests/blackbox/process.mjs"), join(full, "blackbox/process.mjs"));
@@ -40,30 +40,34 @@ export async function browserSuite(root, scratch, full, args = []) {
     // Preserve the exact executed production maps before contributor tests rebuild the site.
     await cp(join(full, "dist"), join(scratch, "compiled-docs"), { recursive: true });
   }
-  const service = await createService();
+}
+
+export async function withPreview(scratch, full, check) {
   const port = await availablePort();
   const url = `http://127.0.0.1:${port}`;
-  let preview;
-  const failures = [];
+  const preview = await start("pnpm", ["exec", "astro", "preview", "--ignore-lock", "--host", "127.0.0.1", "--port", String(port)], {
+    cwd: full, log: join(scratch, "docs-preview.log"),
+    ready: async signal => (await fetch(`${url}/test-consumer/`, { signal })).ok,
+  });
   try {
-    preview = await start("pnpm", ["exec", "astro", "preview", "--ignore-lock", "--host", "127.0.0.1", "--port", String(port)], {
-      cwd: full, log: join(scratch, "docs-preview.log"),
-      ready: async signal => (await fetch(`${url}/test-consumer/`, { signal })).ok,
-    });
+    await check(url);
+  } finally { await preview.close(); }
+}
+
+export async function checkDocumentation(scratch, full, url) {
+  await run("node", ["--test", "blackbox/documentation/*.test.mjs"], {
+    cwd: full, timeout: 360_000, log: join(scratch, "copied-sources.log"),
+    env: { PLAYWRIGHT_BASE_URL: url, KAPPA_COPIED_SOURCE_TYPES_LOG: join(scratch, "copied-sources-types.log") },
+  });
+}
+
+export async function runPlaywright(scratch, full, url, args) {
+  const service = await createService();
+  try {
     console.log(`Test the public browser surface at ${url}`);
-    try {
-      await run("node", ["--test", "blackbox/documentation/*.test.mjs"], {
-        cwd: full, timeout: 360_000, log: join(scratch, "copied-sources.log"),
-        env: { PLAYWRIGHT_BASE_URL: url, KAPPA_COPIED_SOURCE_TYPES_LOG: join(scratch, "copied-sources-types.log") },
-      });
-    } catch (error) { failures.push(error); }
-    try { await run("pnpm", ["exec", "playwright", "test", "-c", "playwright.blackbox.config.ts", ...args], {
+    await run("pnpm", ["exec", "playwright", "test", "-c", "playwright.blackbox.config.ts", ...args], {
       cwd: full, timeout: 2_700_000, log: join(scratch, "browser.log"),
       env: { PLAYWRIGHT_BASE_URL: url, KAPPA_BLACKBOX_SERVICE: service.url },
-    }); } catch (error) { failures.push(error); }
-  } finally {
-    try { await preview?.close(); }
-    finally { await service.close(); }
-  }
-  if (failures.length) throw new AggregateError(failures, `Public HTTP/compiler/browser checks failed; ${scratch}`);
+    });
+  } finally { await service.close(); }
 }

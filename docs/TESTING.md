@@ -64,6 +64,32 @@ remain defined by Playwright and the relevant specs.
 The contribution and adversarial review rules are in
 [CONTRIBUTING.md](../CONTRIBUTING.md) and [REVIEW.md](../REVIEW.md).
 
+## GitLab CI
+
+The `build` job checks types, builds the package and production docs, and
+validates the package. Two jobs then run in parallel.
+
+- `verify-cli` runs the CLI and logic tests.
+- `prepare-browser` packs the built library, checks both installed consumers,
+  and builds the test site. One archive holds the site, test sources, package
+  tarball, and frozen consumer lockfile.
+
+Eight `browser` jobs each restore that archive and install the locked dependencies.
+Playwright assigns each test to one shard. Each job uses one worker, a separate
+preview server and test service, and its own JUnit report and failure traces.
+The `verify-docs` job uses a separate copy to test the changelog and compile
+examples fetched over HTTP. Docs deployment and package publication require
+these checks and all eight shards to pass. To retry a failed shard, retry that
+job in GitLab.
+
+With Chromium installed, these commands run shard 3 locally.
+
+```sh
+pnpm build
+node tests/blackbox/ci-browser.mjs prepare
+node tests/blackbox/ci-browser.mjs shard 3/8
+```
+
 ## Test exceptions
 
 Private tests are limited to non-trivial logic that public tests cannot reliably

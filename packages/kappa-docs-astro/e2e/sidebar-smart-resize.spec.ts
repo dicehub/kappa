@@ -400,7 +400,10 @@ for (const variant of ["end", "rtl", "resizable-controlled"]) {
       await page.clock.fastForward(2100);
     }
     await train(page, handle, direction);
+    // This drag checks the snap before the dwell timer permits fine adjustment.
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
     await moveTo(page, handle, 306, direction);
+    await expect(handle).toHaveAttribute("data-snapped", "true");
     const snapped = await currentWidth(handle);
     expect(snapped).toBeGreaterThanOrEqual(300);
     expect(snapped).toBeLessThanOrEqual(303);

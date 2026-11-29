@@ -88,6 +88,9 @@ test("keeps a bounded virtual row window for 100,000 rows", async ({ page }) => 
   await expect(grid.locator("tbody td:focus")).toHaveAttribute("data-grid-row-index", "99999");
   await page.keyboard.press("Control+Home");
   await expect(grid.locator("tbody td:focus")).toHaveAttribute("data-grid-row-index", "0");
+  // Inspect the loading indicator while scrolling, then let the idle timer expire.
+  await page.clock.install();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await viewport.evaluate((element) => { element.scrollTop = 1_000_000; element.dispatchEvent(new Event("scroll")); });
   const scrollLoader = grid.locator('[data-slot="data-grid-scroll-loading"]');
   await expect(scrollLoader).toBeVisible();
@@ -99,6 +102,7 @@ test("keeps a bounded virtual row window for 100,000 rows", async ({ page }) => 
       && loader.bottom <= frame.bottom
       && loader.left >= frame.left;
   })).toBe(true);
+  await page.clock.resume();
   await expect(rows.first()).not.toContainText("Record 000001");
   expect(await rows.count()).toBeLessThan(60);
   await expect(grid.locator("tbody td:focus")).toHaveCount(1);

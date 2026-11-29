@@ -165,12 +165,19 @@ test("long activity starts collapsed and reveals the full review with keyboard c
   const collapsedHeight = (await card.boundingBox())!.height;
   await expectBottomCenteredDisclosure(card);
 
+  await content.evaluate(element => {
+    element.addEventListener("animationstart", event => {
+      if (event.target === element && event instanceof AnimationEvent && event.animationName === "kappa-collapsible-expand") {
+        element.setAttribute("data-test-expansion-started", "true");
+      }
+    });
+  });
   await trigger.focus();
   await page.keyboard.press("Enter");
   const collapse = example.getByRole("button", { name: "Collapse review details" });
   await expect(collapse).toHaveAttribute("aria-expanded", "true");
   await expect(content).toBeVisible();
-  await expect(content).toHaveCSS("animation-name", /kappa-collapsible-expand/);
+  await expect(content).toHaveAttribute("data-test-expansion-started", "true");
   await content.evaluate(async (element) => {
     await Promise.all(element.getAnimations().map((animation) => animation.finished));
   });

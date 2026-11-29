@@ -281,6 +281,9 @@ test.describe("Docs shell", () => {
     await expect(tableOfContents.locator('[data-part="indicator"]')).toHaveCount(1);
     await expect(recentTableOfContentsLink).toHaveAttribute("href", "#recently-added");
     await expect(tableOfContentsLink).toHaveAttribute("href", "#all-components");
+    // Focusing a directory link on mobile can leave the page scrolled into All components.
+    await page.keyboard.press("Control+Home");
+    await expect(recentHeading).toBeInViewport();
     await expect(recentTableOfContentsLink).toHaveAttribute("aria-current", "location");
     await expectNoHorizontalOverflow(page);
 

@@ -2,8 +2,8 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { prepare } from "./prepare.mjs";
-import { browserSuite } from "./web.mjs";
-import { run } from "./process.mjs";
+import { prepareBrowser, withPreview, checkDocumentation, runPlaywright } from "./web.mjs";
+import { reportFailure, run } from "./process.mjs";
 import { logicSuite } from "./logic.mjs";
 import { saveArtifacts } from "./artifacts.mjs";
 
@@ -11,29 +11,36 @@ const root = resolve(import.meta.dirname, "../..");
 const scratch = await mkdtemp(join(tmpdir(), "kappa-blackbox-"));
 const started = Date.now();
 let consumers;
+const failures = [];
 console.log(`Black-box artifacts: ${scratch}`);
 try {
-  consumers = await prepare(root, scratch);
-  console.log(`Packed consumers ready: ${consumers.full}`);
+  if (!process.argv.includes("--cli-only")) {
+    consumers = await prepare(root, scratch);
+    failures.push(...consumers.failures);
+    console.log(`Packed consumers ready: ${consumers.full}`);
+  }
   try {
     await run("node", ["--test", "tests/blackbox/cli/*.test.mjs"], { cwd: root, timeout: 600_000, log: join(scratch, "cli.log") });
     console.log("Real CLI checks: passed.");
-  } catch (error) { consumers.failures.push(error); console.error(`Real CLI checks: FAILED; ${scratch}/cli.log`); }
+  } catch (error) { failures.push(error); console.error(`Real CLI checks: FAILED; ${scratch}/cli.log`); }
   try {
     await logicSuite(root, scratch); console.log("Approved logic exceptions: passed.");
   }
-  catch (error) { consumers.failures.push(error); }
-  if (!process.argv.includes("--package-only")) {
-    try { await browserSuite(root, scratch, consumers.full, process.argv.slice(2).filter(value => value !== "--")); }
-    catch (error) { consumers.failures.push(error); }
+  catch (error) { failures.push(error); }
+  if (consumers && !process.argv.includes("--package-only")) {
+    const { full } = consumers;
+    const args = process.argv.slice(2).filter(value => value !== "--");
+    try {
+      await prepareBrowser(root, scratch, full);
+      await withPreview(scratch, full, async url => {
+        try { await checkDocumentation(scratch, full, url); } catch (error) { failures.push(error); }
+        try { await runPlaywright(scratch, full, url, args); } catch (error) { failures.push(error); }
+      });
+    } catch (error) { failures.push(error); }
   }
-  if (consumers.failures.length) throw new AggregateError(consumers.failures, `${consumers.failures.length} check groups failed; ${scratch}`);
+  if (failures.length) throw new AggregateError(failures, `${failures.length} check groups failed; ${scratch}`);
 } catch (error) {
-  const failures = error => error.errors ? error.errors.flatMap(failures) : [error];
-  for (const failure of failures(error)) {
-    console.error(failure.message);
-    if (failure.result?.output) console.error(failure.result.output.split("\n").slice(-40).map(line => line.length > 500 ? `${line.slice(0, 500)}…` : line).join("\n"));
-  }
+  reportFailure(error);
   process.exitCode = 1;
 } finally {
   await saveArtifacts(root, scratch, consumers?.full, {

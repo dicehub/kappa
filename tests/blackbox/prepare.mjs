@@ -4,15 +4,23 @@ import { run } from "./process.mjs";
 import { writeContracts } from "./contracts.mjs";
 import { checkConsumerLock, writeConsumerLock } from "./lock.mjs";
 
-export async function prepare(root, scratch) {
+export function installConsumer(cwd, log) {
+  const args = ["install", "--frozen-lockfile", "--ignore-scripts", "--config.auto-install-peers=false"];
+  if (process.env.KAPPA_BLACKBOX_OFFLINE === "1") args.push("--offline");
+  return run("pnpm", args, { cwd, log });
+}
+
+export async function prepare(root, scratch, { buildLibrary = true } = {}) {
   const failures = [];
   const check = async (label, command, args, options) => {
     try { await run(command, args, options); console.log(`${label}: passed.`); }
     catch (error) { failures.push(error); console.error(`${label}: FAILED; ${options.log}`); }
   };
   const library = join(root, "packages/kappa");
-  console.log("Build the library for the packed consumers.");
-  await run("pnpm", ["--filter", "@dicehub/kappa", "build"], { cwd: root, log: join(scratch, "library-build.log") });
+  if (buildLibrary) {
+    console.log("Build the library for the packed consumers.");
+    await run("pnpm", ["--filter", "@dicehub/kappa", "build"], { cwd: root, log: join(scratch, "library-build.log") });
+  }
   await run("pnpm", ["pack", "--pack-destination", scratch], { cwd: library, log: join(scratch, "pack.log") });
   const archives = (await readdir(scratch)).filter(name => name.endsWith(".tgz"));
   if (archives.length !== 1) throw new Error("Expected exactly one freshly packed tarball.");
@@ -48,9 +56,7 @@ export async function prepare(root, scratch) {
     console.log(`Install ${isFull ? "full" : "core-only"} consumer from the tarball.`);
     // Preserve exact workspace resolutions; only the packed Kappa node changes.
     await writeConsumerLock(root, consumer, tarball, manifest.dependencies["@dicehub/kappa"], manifest, libraryManifest);
-    await run("pnpm", ["install", "--frozen-lockfile", "--ignore-scripts", "--config.auto-install-peers=false", ...(process.env.KAPPA_BLACKBOX_OFFLINE === "1" ? ["--offline"] : [])], {
-      cwd: consumer, log: join(scratch, isFull ? "install-full.log" : "install-core.log"),
-    });
+    await installConsumer(consumer, join(scratch, isFull ? "install-full.log" : "install-core.log"));
     await checkConsumerLock(root, consumer, scratch, isFull ? "full" : "core");
     // Retain the frozen consumer lock and graph fingerprint for paired comparisons.
     await cp(join(consumer, "pnpm-lock.yaml"), join(scratch, isFull ? "consumer-full-lock.yaml" : "consumer-core-lock.yaml"));

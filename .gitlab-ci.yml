@@ -1,6 +1,7 @@
 image: node:24.19.0-bookworm-slim
 
 stages:
+  - build
   - verify
   - deploy
   - publish
@@ -10,51 +11,107 @@ variables:
   NPM_CONFIG_USERCONFIG: "$CI_PROJECT_DIR/.npmrc.ci"
   PNPM_STORE_DIR: "$CI_PROJECT_DIR/.pnpm-store"
 
-cache:
+cache: &pnpm-cache
   key:
     files:
       - pnpm-lock.yaml
   paths:
     - .pnpm-store/
+  policy: pull
+
+.pnpm:
+  before_script: &configure-pnpm
+    - corepack enable
+    - corepack prepare pnpm@10.26.0 --activate
+    - pnpm config set store-dir "$PNPM_STORE_DIR"
 
 default:
   tags:
     - dicehub-com-docker-power
   before_script:
-    - corepack enable
-    - corepack prepare pnpm@10.26.0 --activate
-    - pnpm config set store-dir "$PNPM_STORE_DIR"
+    - *configure-pnpm
     - pnpm install --frozen-lockfile
 
-verify:
-  stage: verify
+build:
+  stage: build
+  cache:
+    <<: *pnpm-cache
+    policy: pull-push
   variables:
     GIT_DEPTH: "0"
-    CHOKIDAR_USEPOLLING: "true"
   script:
     - apt-get update
-    - apt-get install --no-install-recommends --yes ca-certificates git openssl
+    - apt-get install --no-install-recommends --yes ca-certificates git
     - git fetch origin dev
     - node scripts/check-release-state.mjs FETCH_HEAD
     - pnpm typecheck
     - pnpm build
     - pnpm --filter @dicehub/kappa validate:package
-    - pnpm --filter @dicehub/kappa-docs-astro exec playwright install --with-deps chromium
-    - pnpm test
+  artifacts:
+    paths:
+      - packages/kappa/dist/
+      - packages/kappa/THIRD_PARTY_NOTICES.md
+      - packages/kappa-docs-astro/dist/
+    expire_in: 1 week
+
+verify-cli:
+  stage: verify
+  needs: [build]
+  script:
+    - apt-get update
+    - apt-get install --no-install-recommends --yes ca-certificates git openssl
+    - node tests/blackbox/run.mjs --cli-only
   artifacts:
     when: always
-    reports:
-      junit: test-results/blackbox/*/browser/blackbox.xml
     paths:
       - test-results/blackbox/
-      - packages/kappa-docs-astro/dist/
+    expire_in: 1 week
+
+prepare-browser:
+  stage: verify
+  needs: [build]
+  script:
+    - node tests/blackbox/ci-browser.mjs prepare
+  artifacts:
+    when: always
+    paths:
+      - test-results/browser-fixture.tar.gz
+      - test-results/blackbox/prepare-browser-*/
+    expire_in: 1 week
+
+verify-docs:
+  stage: verify
+  needs: [prepare-browser]
+  before_script: *configure-pnpm
+  script:
+    - node tests/blackbox/ci-browser.mjs docs
+  artifacts:
+    when: always
+    paths:
+      - test-results/blackbox/docs-browser-*/
+    expire_in: 1 week
+
+browser:
+  stage: verify
+  needs: [prepare-browser]
+  parallel: 8
+  variables:
+    CHOKIDAR_USEPOLLING: "true"
+  before_script: *configure-pnpm
+  script:
+    - node tests/blackbox/ci-browser.mjs shard "$CI_NODE_INDEX/$CI_NODE_TOTAL" --install-chromium
+  artifacts:
+    name: "browser-$CI_NODE_INDEX"
+    when: always
+    reports:
+      junit: test-results/blackbox/browser-*/browser/blackbox.xml
+    paths:
+      - test-results/blackbox/browser-*/
     expire_in: 1 week
 
 deploy-docs:
   stage: deploy
-  needs:
-    - job: verify
-      artifacts: true
+  dependencies: [build]
   resource_group: docs-production
   variables:
     CLOUDFLARE_PAGES_PROJECT: dicehub-kappa-ui
@@ -79,8 +136,7 @@ deploy-docs:
 
 publish-package:
   stage: publish
-  needs:
-    - verify
+  dependencies: []
   resource_group: kappa-package-release
   environment:
     name: npm-production
