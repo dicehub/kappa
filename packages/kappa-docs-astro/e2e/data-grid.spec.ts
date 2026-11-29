@@ -88,21 +88,28 @@ test("keeps a bounded virtual row window for 100,000 rows", async ({ page }) => 
   await expect(grid.locator("tbody td:focus")).toHaveAttribute("data-grid-row-index", "99999");
   await page.keyboard.press("Control+Home");
   await expect(grid.locator("tbody td:focus")).toHaveAttribute("data-grid-row-index", "0");
-  // Inspect the loading indicator while scrolling, then let the idle timer expire.
-  await page.clock.install();
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
-  await viewport.evaluate((element) => { element.scrollTop = 1_000_000; element.dispatchEvent(new Event("scroll")); });
-  const scrollLoader = grid.locator('[data-slot="data-grid-scroll-loading"]');
-  await expect(scrollLoader).toBeVisible();
-  expect(await scrollLoader.evaluate((element) => {
-    const loader = element.getBoundingClientRect();
-    const frame = element.parentElement!.getBoundingClientRect();
-    return loader.top >= frame.top
-      && loader.right <= frame.right
-      && loader.bottom <= frame.bottom
-      && loader.left >= frame.left;
-  })).toBe(true);
-  await page.clock.resume();
+  const loaderSelector = '[data-slot="data-grid-scroll-loading"]';
+  const scrollLoader = grid.locator(loaderSelector);
+  await expect(scrollLoader).toBeHidden();
+  // Measure the indicator as it appears. It is removed as soon as scrolling settles.
+  const indicator = await viewport.evaluate((element, selector) => new Promise(resolve => {
+    const frame = element.parentElement!;
+    const observer = new MutationObserver(() => {
+      const loader = frame.querySelector(selector);
+      if (!loader) return;
+      observer.disconnect();
+      const bounds = loader.getBoundingClientRect();
+      const container = frame.getBoundingClientRect();
+      resolve({
+        visible: loader.checkVisibility({ visibilityProperty: true }) && bounds.width > 0 && bounds.height > 0,
+        insideFrame: bounds.top >= container.top && bounds.bottom <= container.bottom
+          && bounds.left >= container.left && bounds.right <= container.right,
+      });
+    });
+    observer.observe(frame, { childList: true });
+    element.scrollTop = 1_000_000;
+  }), loaderSelector);
+  expect(indicator).toEqual({ visible: true, insideFrame: true });
   await expect(rows.first()).not.toContainText("Record 000001");
   expect(await rows.count()).toBeLessThan(60);
   await expect(grid.locator("tbody td:focus")).toHaveCount(1);
