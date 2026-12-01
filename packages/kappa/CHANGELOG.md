@@ -1,5 +1,11 @@
 # @dicehub/kappa
 
+## 1.1.1
+
+### Patch Changes
+
+- ad81415: Move the starter link into each Application Shell example header and place View Code directly below the preview in the documentation.
+
 ## 1.1.0
 
 ### Minor Changes
