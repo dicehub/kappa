@@ -24,10 +24,12 @@ test("gallery copies the exact runnable starters and old bookmarks retain the se
   for (const { id } of sidebarBlocks) {
     const sample = page.locator(`[data-block-example="${id}"]`);
     const source = readFileSync(new URL(`../src/snippets/app-shell/${id}.vue`, import.meta.url), "utf8");
-    expect((await sample.locator("[data-code-full] code").textContent())?.trimEnd()).toBe(source.trimEnd());
+    const codeBlock = sample.locator(".docs-block-example__preview + [data-code-block]");
+    expect((await codeBlock.locator("[data-code-full] code").textContent())?.trimEnd()).toBe(source.trimEnd());
     expect(source).not.toContain("<style");
     expect(source.split("\n").length).toBeLessThan(100);
-    await expect(sample.getByRole("link", { name: "Open this code" })).toHaveAttribute("href", `/examples/appshell/starter/${id}`);
+    const header = sample.locator(".docs-block-example__bar");
+    await expect(header.getByRole("link", { name: "Open starter (new tab)", exact: true })).toHaveAttribute("href", `/examples/appshell/starter/${id}`);
   }
 });
 

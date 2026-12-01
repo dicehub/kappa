@@ -44,7 +44,7 @@ export async function documentationArtifacts(root, scratch, full) {
     'const pairs = routes.filter(route => route.endsWith(".md") && route.startsWith("/docs")).map(markdown => [markdown === "/docs.md" ? "/docs/" : markdown === "/docs/changelog.md" ? "/docs/changelog/all/" : `${markdown.slice(0, -3)}/`, markdown]);',
     'const html = new Map(pairs); const markdown = new Map(pairs.map(([page, sidecar]) => [sidecar, page]));',
     'html.set("/docs/changelog/", "/docs/changelog.md");',
-    'export const htmlPathToMarkdownPath = path => html.get(path);',
+    String.raw`export const htmlPathToMarkdownPath = path => /^\/docs\/changelog\/[1-9]\d*\/$/.test(path) ? "/docs/changelog.md" : html.get(path);`,
     'export const markdownPathToHtmlPath = path => markdown.get(path);',
   ].join("\n"));
   const result = await run("node", ["--test", "--test-reporter=tap", `--test-name-pattern=^(?:${names.map(escape).join("|")})$`, ...paths], {
