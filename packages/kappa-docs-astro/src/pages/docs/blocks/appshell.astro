@@ -64,9 +64,14 @@ const exampleSource = (variant: string) => starterSources[`../../../snippets/app
             <h3 id={block.id}><a class="docs-section-anchor" href={`#${block.id}`}>{block.title}</a></h3>
             <p>{block.description}</p>
             <div class="docs-component-example docs-block-example" data-block-example={block.id}>
-              <div class="docs-block-example__bar"><span>Application Shell · {block.id}</span><a href={`/examples/appshell/${block.id}`} target="_blank" rel="noopener noreferrer">Open full example <span aria-hidden="true">↗</span><span class="docs-block-example__sr-only"> (new tab)</span></a></div>
+              <div class="docs-block-example__bar">
+                <span>Application Shell · {block.id}</span>
+                <div class="docs-block-example__actions">
+                  <a href={`/examples/appshell/starter/${block.id}`} target="_blank" rel="noopener noreferrer">Open starter <span aria-hidden="true">↗</span><span class="docs-block-example__sr-only"> (new tab)</span></a>
+                  <a href={`/examples/appshell/${block.id}`} target="_blank" rel="noopener noreferrer">Open full example <span aria-hidden="true">↗</span><span class="docs-block-example__sr-only"> (new tab)</span></a>
+                </div>
+              </div>
               <div class="docs-component-preview docs-block-example__preview">{block.id === "hover-reveal" ? <SidebarHoverRevealDocsDemo client:load applicationShell /> : block.id === "minimal-workspace" ? <SidebarMinimalWorkspaceDocsDemo client:load /> : block.id === "paneled-workspace" ? <SidebarPaneledWorkspaceDocsDemo client:load /> : block.id === "workspace-pages" ? <SidebarWorkspacePagesDocsDemo client:load /> : block.id === "inbox-navigation" ? <SidebarInboxDocsDemo client:load /> : block.id === "dropdown-submenus" ? <SidebarDropdownSubmenusDocsDemo client:load /> : block.id === "submenus" || block.id === "floating-submenus" || block.id === "collapsible-submenus" ? <SidebarSubmenusDocsDemo client:load floating={block.id === "floating-submenus"} collapsible={block.id === "collapsible-submenus"} /> : block.id === "grouped" || block.id === "collapsible-sections" ? <SidebarGroupedDocsDemo client:load collapsibleSections={block.id === "collapsible-sections"} /> : <SidebarBlocksDocsDemo client:load variant={block.id === "inset-navigation" ? "inset" : block.id === "collapsible-icons" || block.id === "peeking" ? "workspace" : block.id} iconNavigation={block.id === "collapsible-icons"} insetNavigation={block.id === "inset-navigation"} peeking={block.id === "peeking"} />}</div>
-              <p class="docs-block-example__starter-note">Copy this shell starter and add your application content. Layout styles and responsive panels come from Kappa. <a href={`/examples/appshell/starter/${block.id}`} target="_blank" rel="noopener noreferrer">Open this code</a></p>
               <CodeBlock code={exampleSource(block.id)} lang="vue" collapsible revealId={`sidebar-block-${block.id}-code`} />
             </div>
           </>)}
