@@ -16,7 +16,7 @@ export function htmlPathToMarkdownPath(pathname: string): string | undefined {
 
   if (normalizedPath === "/docs/") return docsMarkdownRoot;
   if (!normalizedPath.startsWith(docsMarkdownPrefix)) return undefined;
-  if (normalizedPath === "/docs/changelog/all/") return changelogMarkdownPath;
+  if (/^\/docs\/changelog\/(all|[1-9]\d*)\/$/.test(normalizedPath)) return changelogMarkdownPath;
 
   return `${normalizedPath.slice(0, -1)}.md`;
 }
