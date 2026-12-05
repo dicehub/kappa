@@ -1,10 +1,10 @@
 .kappa-toolbar {
   --kappa-toolbar-radius: 0.5rem;
-  --kappa-toolbar-divider: var(--kappa-line, #e3e6eb);
+  --kappa-toolbar-divider: var(--kappa-input-border, #dcdcdc);
+  --kappa-toolbar-inner-radius: calc(var(--kappa-toolbar-radius) - 1px);
   --kappa-toolbar-background: var(--kappa-control, #ffffff);
   --kappa-toolbar-foreground: var(--kappa-default, #17191f);
-  --kappa-toolbar-muted: var(--kappa-subtle, #6c7480);
-  --kappa-toolbar-hover: var(--kappa-overlay, #e9edf2);
+  --kappa-toolbar-hover: var(--kappa-toolbar-button-hover, rgba(5, 5, 6, 0.06));
 
   box-sizing: border-box;
   display: inline-flex;
@@ -41,49 +41,68 @@
   pointer-events: none;
 }
 
-.kappa-toolbar__item {
-  position: relative;
-  z-index: 0;
-  min-inline-size: 0;
-  flex: none;
-  border-radius: 0;
+/* A popup trigger can sit one level below the toolbar, inside its popup root. */
+.kappa-toolbar:where([data-orientation="horizontal"]):has(
+    > :where(.kappa-toolbar__input, .kappa-toolbar__input-group),
+    > * > :where(.kappa-toolbar__input, .kappa-toolbar__input-group)
+  ) {
+  inline-size: 28rem;
 }
 
-.kappa-toolbar__item:not(:first-child) {
+.kappa-toolbar > :has(> .kappa-toolbar__item) {
+  min-inline-size: 0;
+  inline-size: auto;
+}
+
+.kappa-toolbar .kappa-toolbar__item {
+  position: relative;
+  min-inline-size: 0;
+  flex: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Keep the popup's outer box in the toolbar flow. Its trigger keeps its own direction. */
+.kappa-toolbar > :has(> .kappa-toolbar__item),
+.kappa-toolbar > .kappa-toolbar__button[data-scope="tooltip"] {
+  direction: inherit;
+}
+
+.kappa-toolbar[data-orientation="horizontal"] > :not(.kappa-toolbar__separator)
+  + :is(.kappa-toolbar__item, :has(> .kappa-toolbar__item)) {
   border-inline-start: 1px solid var(--kappa-toolbar-divider);
 }
 
-.kappa-toolbar[data-orientation="vertical"] .kappa-toolbar__item:not(:first-child) {
+.kappa-toolbar[data-orientation="horizontal"] > :first-child {
+  border-start-start-radius: var(--kappa-toolbar-inner-radius);
+  border-end-start-radius: var(--kappa-toolbar-inner-radius);
+}
+
+.kappa-toolbar[data-orientation="horizontal"] > :last-child {
+  border-start-end-radius: var(--kappa-toolbar-inner-radius);
+  border-end-end-radius: var(--kappa-toolbar-inner-radius);
+}
+
+.kappa-toolbar[data-orientation="vertical"] > :not(.kappa-toolbar__separator)
+  + :is(.kappa-toolbar__item, :has(> .kappa-toolbar__item)) {
   border-block-start: 1px solid var(--kappa-toolbar-divider);
-  border-inline-start: 0;
 }
 
-.kappa-toolbar__item:first-child {
-  border-start-start-radius: calc(var(--kappa-toolbar-radius) - 1px);
-  border-end-start-radius: calc(var(--kappa-toolbar-radius) - 1px);
+.kappa-toolbar[data-orientation="vertical"] > :first-child {
+  border-start-start-radius: var(--kappa-toolbar-inner-radius);
+  border-start-end-radius: var(--kappa-toolbar-inner-radius);
 }
 
-.kappa-toolbar__item:last-child {
-  border-start-end-radius: calc(var(--kappa-toolbar-radius) - 1px);
-  border-end-end-radius: calc(var(--kappa-toolbar-radius) - 1px);
+.kappa-toolbar[data-orientation="vertical"] > :last-child {
+  border-end-start-radius: var(--kappa-toolbar-inner-radius);
+  border-end-end-radius: var(--kappa-toolbar-inner-radius);
 }
 
-.kappa-toolbar[data-orientation="vertical"] .kappa-toolbar__item:first-child {
-  border-start-end-radius: calc(var(--kappa-toolbar-radius) - 1px);
-  border-end-start-radius: 0;
-}
-
-.kappa-toolbar[data-orientation="vertical"] .kappa-toolbar__item:last-child {
-  border-start-end-radius: 0;
-  border-end-start-radius: calc(var(--kappa-toolbar-radius) - 1px);
-}
-
-.kappa-toolbar__button.kappa-button,
-.kappa-toolbar__input.kappa-input,
-.kappa-toolbar__input-group.kappa-input-group {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
+.kappa-toolbar > * > .kappa-toolbar__item {
+  inline-size: 100%;
+  border-radius: inherit;
 }
 
 .kappa-toolbar__button.kappa-button {
@@ -91,6 +110,7 @@
   block-size: auto;
   align-self: stretch;
   color: var(--kappa-toolbar-foreground);
+  transition: background-color 200ms ease-out, color 200ms ease-out;
 }
 
 .kappa-toolbar[data-orientation="vertical"] .kappa-toolbar__button.kappa-button {
@@ -99,6 +119,11 @@
 
 .kappa-toolbar__button.kappa-button:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--kappa-toolbar-hover);
+}
+
+.kappa-toolbar__button.kappa-button:active:not(:disabled, [aria-disabled="true"]) {
+  background: var(--kappa-toolbar-button-pressed, rgba(5, 5, 6, 0.16));
+  transform: none;
 }
 
 /*
@@ -115,12 +140,26 @@
   color: var(--kappa-selected-contrast, var(--kappa-toolbar-foreground));
 }
 
+.kappa-toolbar .kappa-toolbar__item:where(
+    [data-invalid], [aria-invalid="true"], :has(> [data-invalid], > [aria-invalid="true"])
+  ) {
+  outline: 1px solid var(--kappa-danger, #b42318);
+  outline-offset: -1px;
+}
+
 .kappa-toolbar__button.kappa-button:focus-visible,
 .kappa-toolbar__input.kappa-input:focus,
 .kappa-toolbar__input-group.kappa-input-group:focus-within {
   z-index: 1;
   outline: 2px solid var(--kappa-focus, #4c63ff);
   outline-offset: -2px;
+  box-shadow: none;
+}
+
+.kappa-toolbar .kappa-toolbar__item:focus-within:is(
+    [data-invalid], [aria-invalid="true"], :has(> [data-invalid], > [aria-invalid="true"])
+  ) {
+  box-shadow: inset 0 0 0 3px var(--kappa-danger, #b42318);
 }
 
 .kappa-toolbar__button[aria-disabled="true"],
@@ -130,21 +169,26 @@
   opacity: var(--kappa-disabled-opacity, 0.56);
 }
 
-.kappa-toolbar__input.kappa-input {
-  inline-size: min(16rem, 100%);
-  flex: 1 1 12rem;
-  border-radius: 0;
+.kappa-toolbar[data-orientation="horizontal"] > :is(
+    .kappa-toolbar__input, .kappa-toolbar__input-group,
+    :has(> .kappa-toolbar__input), :has(> .kappa-toolbar__input-group)
+  ) {
+  flex: 1 1 0;
+  inline-size: 0;
 }
 
-.kappa-toolbar__input-group.kappa-input-group {
-  inline-size: auto;
-  flex: 1 1 auto;
-  overflow: hidden;
-  border-radius: 0;
+.kappa-toolbar[data-size="base"] .kappa-toolbar__input {
+  --kappa-input-font-size: 0.875rem;
 }
 
-.kappa-toolbar__input-group.kappa-input-group:focus-within {
-  overflow: visible;
+.kappa-toolbar[data-size="base"] .kappa-toolbar__input-group {
+  --kappa-input-group-font-size: 0.875rem;
+  --kappa-input-group-icon-size: 1.125rem;
+}
+
+.kappa-toolbar__input-group .kappa-input-group__addon[data-align="inline-start"]:has(> svg:only-child) {
+  padding-inline: calc(0.5rem - 1px) 0;
+  border-inline-end: 0;
 }
 
 .kappa-toolbar__input-group .kappa-input-group__control {
@@ -154,57 +198,47 @@
   box-shadow: none;
 }
 
+.kappa-toolbar__input-group input.kappa-input-group__control {
+  align-self: center;
+}
+
+.kappa-toolbar__input-group:has(> [data-align="inline-start"] > svg:only-child)
+  .kappa-input-group__control {
+  padding-inline-start: 0.5rem;
+}
+
 .kappa-toolbar__input-group .kappa-input-group__control:focus-visible,
 .kappa-toolbar__input-group .kappa-input-group__control:focus {
   outline: 0;
 }
 
-.kappa-toolbar__separator {
+.kappa-toolbar > .kappa-toolbar__separator {
   flex: none;
   border: 0;
   background: var(--kappa-toolbar-divider);
 }
 
-.kappa-toolbar__separator[data-orientation="vertical"] {
+.kappa-toolbar > .kappa-toolbar__separator[data-orientation="vertical"] {
   inline-size: 1px;
   block-size: auto;
   min-block-size: 1.25rem;
   margin-block: 0.375rem;
 }
 
-.kappa-toolbar__separator[data-orientation="horizontal"] {
+.kappa-toolbar > .kappa-toolbar__separator[data-orientation="horizontal"] {
   inline-size: auto;
   block-size: 1px;
   min-inline-size: 1.25rem;
   margin-inline: 0.375rem;
-}
-
-.kappa-toolbar[data-orientation="vertical"] .kappa-toolbar__separator[data-orientation="vertical"] {
-  inline-size: auto;
-  block-size: 1px;
-  min-inline-size: 1.25rem;
-  margin-inline: 0.375rem;
-}
-
-.kappa-toolbar[data-orientation="vertical"] .kappa-toolbar__separator[data-orientation="horizontal"] {
-  inline-size: 1px;
-  block-size: auto;
-  min-block-size: 1.25rem;
-  margin-block: 0.375rem;
 }
 
 @media (forced-colors: active) {
   .kappa-toolbar {
-    border-color: CanvasText;
-  }
-
-  .kappa-toolbar__item:not(:first-child),
-  .kappa-toolbar[data-orientation="vertical"] .kappa-toolbar__item:not(:first-child) {
-    border-color: CanvasText;
+    --kappa-toolbar-divider: CanvasText;
   }
 
   .kappa-toolbar__separator {
-    background: CanvasText;
+    forced-color-adjust: none;
   }
 
   .kappa-toolbar__button.kappa-button:focus-visible,

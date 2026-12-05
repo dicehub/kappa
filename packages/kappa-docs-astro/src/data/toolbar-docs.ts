@@ -9,20 +9,15 @@ import { ListFilter, Search, Settings2 } from "@lucide/vue";
 </script>
 
 <template>
-  <Toolbar aria-label="Record tools" class="record-toolbar">
-    <Toolbar.InputGroup aria-label="Search records" class="record-toolbar__search">
+  <Toolbar aria-label="Record tools">
+    <Toolbar.InputGroup aria-label="Search records">
       <InputGroup.Addon><Search aria-hidden="true" /></InputGroup.Addon>
       <InputGroup.Input placeholder="Search records" />
     </Toolbar.InputGroup>
     <Toolbar.Button :icon="ListFilter" aria-label="Filter" />
     <Toolbar.Button :icon="Settings2" aria-label="Settings" />
   </Toolbar>
-</template>
-
-<style scoped>
-.record-toolbar { width: min(100%, 28rem); }
-.record-toolbar__search { flex: 1 1 auto; }
-</style>`;
+</template>`;
 
 export const toolbarUsageCode = `<script setup>
 import { Toolbar } from "@dicehub/kappa/components/toolbar";
@@ -62,7 +57,7 @@ const sortItems = ["Name", "Created date", "Status"];
         <Toolbar.Button><Select.ValueText /></Toolbar.Button>
       </Select.Trigger>
       <Select.Positioner>
-        <Select.Content class="sort-menu">
+        <Select.Content>
           <Select.List>
             <template #default="{ item }">
               <Select.Item :item="item">{{ item }}</Select.Item>
@@ -73,11 +68,7 @@ const sortItems = ["Name", "Created date", "Status"];
     </Select>
     <Toolbar.Button :icon="Settings2" aria-label="View settings" />
   </Toolbar>
-</template>
-
-<style scoped>
-.sort-menu { min-width: 10rem; }
-</style>`;
+</template>`;
 
 export const toolbarComboboxCode = `<script setup>
 import { Toolbar } from "@dicehub/kappa/components/toolbar";
@@ -88,7 +79,7 @@ const statusItems = ["All records", "Active", "Paused", "Failed"];
 </script>
 
 <template>
-  <Toolbar aria-label="Filter record status" class="status-toolbar">
+  <Toolbar aria-label="Filter record status">
     <Toolbar.Button :icon="ListFilter">Status</Toolbar.Button>
     <Combobox
       id="toolbar-filter-status"
@@ -98,7 +89,6 @@ const statusItems = ["All records", "Active", "Paused", "Failed"];
       <Combobox.TriggerInput as-child>
         <Toolbar.Input
           aria-label="Filter status"
-          class="status-toolbar__input"
           placeholder="Filter status…"
         />
       </Combobox.TriggerInput>
@@ -113,12 +103,7 @@ const statusItems = ["All records", "Active", "Paused", "Failed"];
     </Combobox>
     <Toolbar.Button :icon="Settings2" aria-label="Status settings" />
   </Toolbar>
-</template>
-
-<style scoped>
-.status-toolbar { width: min(100%, 28rem); }
-.status-toolbar__input { flex: 1 1 auto; }
-</style>`;
+</template>`;
 
 export const toolbarInputShorthandCode = `<script setup>
 import { Toolbar } from "@dicehub/kappa/components/toolbar";
@@ -126,21 +111,15 @@ import { ListFilter, Settings2 } from "@lucide/vue";
 </script>
 
 <template>
-  <Toolbar aria-label="Search records" class="search-toolbar">
+  <Toolbar aria-label="Search records">
     <Toolbar.Input
       aria-label="Search records"
-      class="search-toolbar__input"
       placeholder="Search records"
     />
     <Toolbar.Button :icon="ListFilter" aria-label="Filter" />
     <Toolbar.Button :icon="Settings2" aria-label="Settings" />
   </Toolbar>
-</template>
-
-<style scoped>
-.search-toolbar { width: min(100%, 28rem); }
-.search-toolbar__input { flex: 1 1 auto; }
-</style>`;
+</template>`;
 
 export const toolbarInputGroupCode = `<script setup>
 import { Toolbar } from "@dicehub/kappa/components/toolbar";
@@ -148,8 +127,8 @@ import { InputGroup } from "@dicehub/kappa/components/input-group";
 </script>
 
 <template>
-  <Toolbar aria-label="Open a site" class="site-toolbar">
-    <Toolbar.InputGroup aria-label="Site address" class="site-toolbar__input">
+  <Toolbar aria-label="Open a site">
+    <Toolbar.InputGroup aria-label="Site address">
       <InputGroup.Input aria-label="Site subdomain" placeholder="docs" />
       <InputGroup.Addon align="inline-end">
         <InputGroup.Text>.example.com</InputGroup.Text>
@@ -157,36 +136,23 @@ import { InputGroup } from "@dicehub/kappa/components/input-group";
     </Toolbar.InputGroup>
     <Toolbar.Button>Open</Toolbar.Button>
   </Toolbar>
-</template>
+</template>`;
 
-<style scoped>
-.site-toolbar { width: min(100%, 32rem); }
-.site-toolbar__input { flex: 1 1 auto; }
-</style>`;
-
-export const toolbarSizesCode = `<script setup>
+export const toolbarSizesCode = `<script setup lang="ts">
 import { Toolbar, type ToolbarSize } from "@dicehub/kappa/components/toolbar";
 
 const sizes: ToolbarSize[] = ["xs", "sm", "base", "lg"];
 </script>
 
 <template>
-  <div class="toolbar-sizes">
-    <div v-for="size in sizes" :key="size" class="toolbar-size-row">
-      <span class="toolbar-size-label">{{ size }}</span>
-      <Toolbar :aria-label="\`\${size} toolbar\`" :size="size">
-        <Toolbar.Input :aria-label="\`\${size} search\`" placeholder="Search…" />
-        <Toolbar.Button>Apply</Toolbar.Button>
-      </Toolbar>
-    </div>
+  <div v-for="size in sizes" :key="size">
+    <span>{{ size }}</span>
+    <Toolbar :aria-label="\`\${size} toolbar\`" :size="size">
+      <Toolbar.Input :aria-label="\`\${size} search\`" placeholder="Search…" />
+      <Toolbar.Button>Apply</Toolbar.Button>
+    </Toolbar>
   </div>
-</template>
-
-<style scoped>
-.toolbar-sizes { display: grid; gap: 0.75rem; }
-.toolbar-size-row { display: flex; align-items: center; gap: 0.75rem; }
-.toolbar-size-label { width: 2.5rem; }
-</style>`;
+</template>`;
 
 export const toolbarActionsCode = `<script setup>
 import { Toolbar } from "@dicehub/kappa/components/toolbar";

@@ -208,11 +208,7 @@
 
 .kappa-select__content {
   box-sizing: border-box;
-  inline-size: min(var(--reference-width, 20rem), calc(100vw - 1rem));
-  min-inline-size: min(
-    var(--reference-width, 12rem),
-    calc(100vw - 1rem)
-  );
+  min-inline-size: min(var(--reference-width, 0px), calc(100vw - 1rem));
   max-inline-size: min(
     var(--kappa-select-max-inline-size, 24rem),
     var(--available-width, calc(100vw - 1rem)),
