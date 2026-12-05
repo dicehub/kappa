@@ -37,7 +37,8 @@ const principles = [
       "Keyboard use, focus, and state handling follow tested primitives.",
   },
 ];
-const startCode = `import { Button } from "@dicehub/kappa";
+const startCode = `import { Button } from "@dicehub/kappa/components/button";
+import "@dicehub/kappa/styles/kappa.css";
 import "@dicehub/kappa/styles/theme-kappa.css";`;
 ---
 
@@ -82,6 +83,10 @@ import "@dicehub/kappa/styles/theme-kappa.css";`;
           </a>
           <a class="docs-home__action" href="/docs/components">Browse components</a>
         </div>
+        <p>
+          For help choosing a block or component, give your coding agent the <a href="/skills/kappa-ui/SKILL.md">Kappa UI agent skill</a>.
+          Find individual Vue examples through the <a href="/llms.txt">Markdown index</a>.
+        </p>
         <dl class="docs-home__facts">
           <div>
             <dt>{implementedComponentLinks.length}</dt>
@@ -121,7 +126,7 @@ import "@dicehub/kappa/styles/theme-kappa.css";`;
       <section id="start-building" class="docs-section">
         <h2><a class="docs-section-anchor" href="#start-building">Start building</a></h2>
         <p>
-          Import components from the package root. Load the Kappa theme once in your application.
+          Import the controls you need. Load the component styles and theme once in your application.
         </p>
         <CodeBlock code={startCode} lang="typescript" />
         <p class="docs-home__note">

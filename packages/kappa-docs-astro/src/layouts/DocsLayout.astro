@@ -6,6 +6,7 @@ import DocsSearchDialog from "../components/DocsSearchDialog.vue";
 import DocsTableOfContents from "../components/DocsTableOfContents.vue";
 import KappaMark from "../components/KappaMark.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
+import { htmlPathToMarkdownPath } from "../lib/markdown-route-paths";
 import kappaPackage from "../../../kappa/package.json";
 import "../styles/docs.css";
 import "../styles/docs-shell.css";
@@ -31,6 +32,7 @@ const description =
   frontmatter.description ??
   "Vue components, APIs, and usage guidance for Kappa UI.";
 const pathname = Astro.url.pathname;
+const markdownPath = htmlPathToMarkdownPath(pathname === "/" ? "/docs" : pathname);
 const pageTitle = title === "Home" ? "Kappa" : `Kappa / ${title}`;
 const showHeaderTitle = title !== "Home";
 const useClientRouter = !import.meta.env.DEV;
@@ -44,6 +46,8 @@ const useClientRouter = !import.meta.env.DEV;
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
     <title>{pageTitle}</title>
+    <link rel="describedby" type="text/plain" href="/llms.txt" title="Kappa UI documentation index" />
+    {markdownPath && <link rel="alternate" type="text/markdown" href={markdownPath} />}
     <link
       rel="preload"
       href="/fonts/geist/geist-variable.woff2"

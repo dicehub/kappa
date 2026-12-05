@@ -32,6 +32,8 @@ test("Resource List documents the published layout and highlighted examples", as
   const text = await markdown.text();
   expect(text).toContain("# Resource List");
   expect(text).toContain("ResourceListLayout");
+  expect(text).toContain('import "@dicehub/kappa/styles/kappa.css"');
+  expect(text).toContain('import "@dicehub/kappa/styles/theme-kappa.css"');
 });
 
 test("complete layout filters resources and keeps behavior outside the block", async ({ page }) => {
