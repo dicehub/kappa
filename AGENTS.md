@@ -102,6 +102,7 @@ Current repository locations:
 | Copyable examples    | `packages/kappa-docs-astro/src/snippets/`                     | Short Vue files shown in docs, type-checked and mounted in browser tests          |
 | Documentation pages  | `packages/kappa-docs-astro/src/pages/docs/`                    | Guides, component pages, block pages, and routes                                 |
 | Documentation data   | `packages/kappa-docs-astro/src/data/`                          | API and navigation metadata; keep synchronized with components                   |
+| Consumer agent skill | `packages/kappa-docs-astro/public/skills/kappa-ui/SKILL.md`     | Linked from the docs home and `/llms.txt`. The docs site serves the skill installer manifest. |
 | Standalone examples | `packages/kappa-docs-astro/src/pages/examples/`             | Full-screen block previews and isolated component viewports.                  |
 | End-to-end tests     | `packages/kappa-docs-astro/e2e/`                               | Playwright specs for documentation and public component behavior                 |
 | Public test harness | `tests/blackbox/`                                               | Installed-package, CLI, HTTP, and browser checks; see `docs/TESTING.md`             |

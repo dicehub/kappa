@@ -229,6 +229,24 @@ test.describe("Command Palette documentation", () => {
 });
 
 test.describe("Documentation search", () => {
+  test("finds a component by its examples or documentation", async ({ page }) => {
+    await page.goto("/docs/installation");
+    for (const [query, label, slug] of [
+      ["button examples", "Button", "button"],
+      ["dialog documentation", "Dialog", "dialog"],
+    ] as const) {
+      const trigger = page.locator(".docs-header [data-docs-search-open]");
+      await expect(trigger).toHaveAttribute("data-docs-search-ready", "true");
+      await trigger.click();
+      const dialog = page.getByRole("dialog", { name: "Search documentation" });
+      await dialog.getByRole("combobox").fill(query);
+      const option = dialog.getByRole("option").filter({ has: page.getByText(label, { exact: true }) });
+      await expect(option).toBeVisible();
+      await option.click();
+      await expect(page).toHaveURL(new RegExp(`/docs/components/${slug}/?$`));
+    }
+  });
+
   test("opens from the header and shortcut, navigates, and survives soft navigation", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/docs/components/button");

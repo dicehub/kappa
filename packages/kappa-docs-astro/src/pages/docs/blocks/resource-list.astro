@@ -97,11 +97,12 @@ const description =
           <h2><a class="docs-section-anchor" href="#installation">Installation</a></h2>
           <p>
             Import the block from <code>@dicehub/kappa</code> or the granular
-            <code>@dicehub/kappa/blocks/resource-list-layout</code> path. Import the Kappa theme
+            <code>@dicehub/kappa/blocks/resource-list-layout</code> path. Load the component styles and theme
             once in the application entry point.
           </p>
           <CodeBlock
             code={`import { ResourceListLayout } from "@dicehub/kappa"
+import "@dicehub/kappa/styles/kappa.css"
 import "@dicehub/kappa/styles/theme-kappa.css"`}
             lang="javascript"
           />

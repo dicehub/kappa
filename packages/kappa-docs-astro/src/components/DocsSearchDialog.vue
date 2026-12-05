@@ -27,13 +27,14 @@ const scoreItem = (item: DocsSearchItem) => {
   const label = item.label.toLocaleLowerCase();
   const section = item.section.toLocaleLowerCase();
   const description = item.description.toLocaleLowerCase();
-  const searchable = `${label} ${section} ${description} ${item.href.toLocaleLowerCase()}`;
+  const keywords = item.kind === "guide" ? description : `${description} ${label} documentation and examples`;
+  const searchable = `${label} ${section} ${keywords} ${item.href.toLocaleLowerCase()}`;
   if (!queryTerms.value.every((term) => searchable.includes(term))) return Number.POSITIVE_INFINITY;
   if (label === normalizedQuery.value) return 0;
   if (label.startsWith(normalizedQuery.value)) return 1;
   if (label.includes(normalizedQuery.value)) return 2;
   if (section.includes(normalizedQuery.value)) return 3;
-  return description.includes(normalizedQuery.value) ? 4 : 5;
+  return keywords.includes(normalizedQuery.value) ? 4 : 5;
 };
 
 const filteredItems = computed(() =>
