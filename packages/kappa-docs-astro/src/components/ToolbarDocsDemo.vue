@@ -34,12 +34,8 @@ const statusItems = ["All records", "Active", "Paused", "Failed"];
 
 <template>
   <div class="toolbar-demo" :data-toolbar-demo="props.variant">
-    <Toolbar
-      v-if="props.variant === 'preview'"
-      aria-label="Record tools"
-      class="toolbar-demo__wide"
-    >
-      <Toolbar.InputGroup aria-label="Search records" class="toolbar-demo__grow">
+    <Toolbar v-if="props.variant === 'preview'" aria-label="Record tools">
+      <Toolbar.InputGroup aria-label="Search records">
         <InputGroup.Addon><Search aria-hidden="true" /></InputGroup.Addon>
         <InputGroup.Input placeholder="Search records" />
       </Toolbar.InputGroup>
@@ -60,7 +56,7 @@ const statusItems = ["All records", "Active", "Paused", "Failed"];
           <Toolbar.Button><Select.ValueText /></Toolbar.Button>
         </Select.Trigger>
         <Select.Positioner>
-          <Select.Content class="toolbar-demo__select-content">
+          <Select.Content>
             <Select.List>
               <template #default="{ item }">
                 <Select.Item :item="item">{{ item }}</Select.Item>
@@ -72,11 +68,7 @@ const statusItems = ["All records", "Active", "Paused", "Failed"];
       <Toolbar.Button :icon="Settings2" aria-label="View settings" />
     </Toolbar>
 
-    <Toolbar
-      v-else-if="props.variant === 'combobox'"
-      aria-label="Filter record status"
-      class="toolbar-demo__wide"
-    >
+    <Toolbar v-else-if="props.variant === 'combobox'" aria-label="Filter record status">
       <Toolbar.Button :icon="ListFilter">Status</Toolbar.Button>
       <Combobox
         id="toolbar-filter-status"
@@ -86,7 +78,6 @@ const statusItems = ["All records", "Active", "Paused", "Failed"];
         <Combobox.TriggerInput as-child>
           <Toolbar.Input
             aria-label="Filter status"
-            class="toolbar-demo__grow"
             placeholder="Filter status…"
           />
         </Combobox.TriggerInput>
@@ -102,26 +93,17 @@ const statusItems = ["All records", "Active", "Paused", "Failed"];
       <Toolbar.Button :icon="Settings2" aria-label="Status settings" />
     </Toolbar>
 
-    <Toolbar
-      v-else-if="props.variant === 'input-shorthand'"
-      aria-label="Search records"
-      class="toolbar-demo__wide"
-    >
+    <Toolbar v-else-if="props.variant === 'input-shorthand'" aria-label="Search records">
       <Toolbar.Input
         aria-label="Search records"
-        class="toolbar-demo__grow"
         placeholder="Search records"
       />
       <Toolbar.Button :icon="ListFilter" aria-label="Filter" />
       <Toolbar.Button :icon="Settings2" aria-label="Settings" />
     </Toolbar>
 
-    <Toolbar
-      v-else-if="props.variant === 'input-group'"
-      aria-label="Open a site"
-      class="toolbar-demo__wide toolbar-demo__wide--lg"
-    >
-      <Toolbar.InputGroup aria-label="Site address" class="toolbar-demo__grow">
+    <Toolbar v-else-if="props.variant === 'input-group'" aria-label="Open a site">
+      <Toolbar.InputGroup aria-label="Site address">
         <InputGroup.Input aria-label="Site subdomain" placeholder="docs" />
         <InputGroup.Addon align="inline-end">
           <InputGroup.Text>.example.com</InputGroup.Text>
@@ -150,8 +132,8 @@ const statusItems = ["All records", "Active", "Paused", "Failed"];
       <Toolbar.Button :icon="Download">Download</Toolbar.Button>
     </Toolbar>
 
-    <Toolbar v-else aria-label="Search records" class="toolbar-demo__wide toolbar-demo__wide--lg">
-      <Toolbar.Input aria-label="Search records" class="toolbar-demo__grow" placeholder="Search" />
+    <Toolbar v-else aria-label="Search records">
+      <Toolbar.Input aria-label="Search records" placeholder="Search" />
       <Toolbar.Button :icon="Search" aria-label="Search" />
     </Toolbar>
   </div>
@@ -160,6 +142,7 @@ const statusItems = ["All records", "Active", "Paused", "Failed"];
 <style scoped>
 .toolbar-demo {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   inline-size: 100%;
   min-inline-size: 0;
   place-items: center;
@@ -167,29 +150,16 @@ const statusItems = ["All records", "Active", "Paused", "Failed"];
   font-family: var(--kappa-font-sans, inherit);
 }
 
-.toolbar-demo__wide {
-  inline-size: min(100%, 28rem);
-}
-
-.toolbar-demo__wide--lg {
-  inline-size: min(100%, 32rem);
-}
-
-.toolbar-demo__grow {
-  flex: 1 1 auto;
-}
-
-.toolbar-demo__select-content {
-  min-inline-size: 10rem;
-}
-
 .toolbar-demo__sizes {
   display: grid;
+  max-inline-size: 100%;
+  min-inline-size: 0;
   gap: 0.75rem;
 }
 
 .toolbar-demo__size-row {
   display: flex;
+  min-inline-size: 0;
   align-items: center;
   gap: 0.75rem;
 }
@@ -202,10 +172,6 @@ const statusItems = ["All records", "Active", "Paused", "Failed"];
 }
 
 @media (max-width: 34rem) {
-  .toolbar-demo__wide {
-    inline-size: 100%;
-  }
-
   .toolbar-demo__size-row {
     align-items: flex-start;
     flex-direction: column;

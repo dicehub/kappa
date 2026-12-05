@@ -366,7 +366,7 @@ export const rootProps = [
   { name: "label / description / error", type: "string", defaultValue: "undefined", description: "Convenience field content with label and description/error relationships." },
   { name: "itemToString / itemToValue / isItemDisabled", type: "function", defaultValue: "object defaults", description: "Map custom collection records to accessible text, values, and disabled state." },
   { name: "size", type: "'xs' | 'sm' | 'base' | 'lg'", defaultValue: "'base'", description: "Kappa control geometry." },
-  { name: "positioning", type: "Ark PositioningOptions", defaultValue: "same width, bottom-start", description: "Forwarded Ark floating-position options." },
+  { name: "positioning", type: "Ark PositioningOptions", defaultValue: "same width, bottom-start", description: "Set sameWidth to false to let the popup grow to fit longer option labels." },
   { name: "dir", type: "'ltr' | 'rtl'", defaultValue: "inherited", description: "Locale direction used by Ark keyboard and placement behavior." },
 ] as const;
 

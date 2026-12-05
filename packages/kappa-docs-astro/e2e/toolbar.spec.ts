@@ -29,6 +29,7 @@ test.describe("Toolbar documentation", () => {
         .filter({ hasText: 'from "@dicehub/kappa/components/toolbar"' }),
     ).toHaveCount(1);
     await expect(page.locator('pre:has-text("../../../kappa/src")')).toHaveCount(0);
+    await expect(page.locator("pre").filter({ hasText: "<style scoped>" })).toHaveCount(0);
     await expect(page.locator('[data-composition-tree="toolbar"]')).toContainText("Toolbar.Root");
 
     await expect(page.getByRole("complementary", { name: "On this page" }).getByRole("link")).toHaveText([
@@ -57,6 +58,127 @@ test.describe("Toolbar documentation", () => {
     ]);
   });
 
+  for (const theme of ["light", "dark"] as const) {
+    test(`keeps field hover quiet and action dividers visible in ${theme} mode`, async ({ page }) => {
+      const toolbar = demo(page, "preview").getByRole("toolbar");
+      await toolbar.evaluate((root, mode) => root.setAttribute("data-kappa-theme", mode), theme);
+      const field = toolbar.getByRole("group", { name: "Search records" });
+      const search = field.getByRole("textbox");
+      const filter = toolbar.getByRole("button", { name: "Filter" });
+      const settings = toolbar.getByRole("button", { name: "Settings" });
+      const divider = await toolbar.evaluate((root) => getComputedStyle(root).borderInlineStartColor);
+      const hoverColor = await toolbar.evaluate((root) => {
+        const probe = document.createElement("span");
+        probe.style.color = getComputedStyle(root).getPropertyValue("--kappa-toolbar-button-hover");
+        return probe.style.color;
+      });
+
+      await search.hover();
+      await expect(field).toHaveCSS("border-top-width", "0px");
+      await expect(field).not.toHaveCSS("border-start-start-radius", "0px");
+      await expect(field).toHaveCSS("box-shadow", "none");
+      for (const action of [filter, settings]) {
+        await expect(action).toHaveCSS("border-inline-start", `1px solid ${divider}`);
+        await action.hover();
+        await expect(action).toHaveCSS("background-color", hoverColor);
+        await expect(action).toHaveCSS("border-inline-start-color", divider);
+      }
+      await expect(filter).toHaveCSS("border-radius", "0px");
+      await expect(settings).not.toHaveCSS("border-end-end-radius", "0px");
+      await search.focus();
+      await expect(field).toHaveCSS("outline-style", "solid");
+      await expect(field).not.toHaveCSS("outline-color", "rgba(0, 0, 0, 0)");
+    });
+  }
+
+  test("fits the combobox and size examples on a narrow screen", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    const toolbar = demo(page, "combobox").getByRole("toolbar");
+    const field = toolbar.getByRole("combobox");
+    const action = toolbar.getByRole("button", { name: "Status settings" });
+    const fieldBox = (await field.boundingBox())!;
+    const actionBox = (await action.boundingBox())!;
+    expect(fieldBox.x + fieldBox.width).toBeCloseTo(actionBox.x, 0);
+
+    const sizes = await demo(page, "sizes").getByRole("toolbar").all();
+    for (const root of [toolbar, ...sizes]) {
+      const box = (await root.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(360);
+    }
+  });
+
+  test("centers the leading search icon and input text on the same line", async ({ page }) => {
+    const toolbar = demo(page, "preview").getByRole("toolbar");
+    const root = (await toolbar.boundingBox())!;
+    const icon = (await toolbar.getByRole("group").locator("svg").boundingBox())!;
+    const input = toolbar.getByRole("textbox");
+    const field = (await input.boundingBox())!;
+    const padding = await input.evaluate((el) => parseFloat(getComputedStyle(el).paddingInlineStart));
+    expect(icon.y + icon.height / 2).toBeCloseTo(field.y + field.height / 2, 1);
+    expect(icon.x - root.x).toBeCloseTo(8, 1);
+    expect(field.x + padding - icon.x - icon.width).toBeCloseTo(8, 1);
+  });
+
+  test("aligns the selected value with the adjacent action label", async ({ page }) => {
+    const toolbar = demo(page, "select").getByRole("toolbar");
+    const filter = toolbar.getByRole("button", { name: "Filter" });
+    const sort = toolbar.getByRole("combobox", { name: "Sort records" });
+    await waitForHydration(toolbar);
+    await page.evaluate(() => document.fonts.ready);
+    const textTop = (label: Locator) => label.evaluate((el) => {
+      const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode()!;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      return range.getBoundingClientRect().top;
+    });
+
+    for (const zoom of ["1", "1.125"]) {
+      await toolbar.evaluate((root, level) => { root.style.zoom = level; }, zoom);
+      expect(await textTop(sort.getByText("Name", { exact: true }))).toBeCloseTo(
+        await textTop(filter.getByText("Filter", { exact: true })), 1,
+      );
+      const actionWeight = await filter.evaluate((el) => getComputedStyle(el).fontWeight);
+      await expect(sort).toHaveCSS("font-weight", actionWeight);
+    }
+  });
+
+  test("distinguishes pointer-down and invalid keyboard focus", async ({ page }) => {
+    const toolbar = demo(page, "input-shorthand").getByRole("toolbar");
+    const filter = toolbar.getByRole("button", { name: "Filter" });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await filter.hover();
+    const hover = await filter.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const bounds = await filter.boundingBox();
+    await page.mouse.down();
+    await expect(filter).not.toHaveCSS("background-color", hover);
+    expect(await filter.boundingBox()).toEqual(bounds);
+    await page.mouse.up();
+
+    const input = toolbar.getByRole("textbox");
+    await input.evaluate((el) => el.setAttribute("aria-invalid", "true"));
+    await input.focus();
+    await expect(input).toHaveCSS("outline-style", "solid");
+    await expect(input).not.toHaveCSS("box-shadow", "none");
+  });
+
+  test("draws one divider per join in a right-to-left popup toolbar", async ({ page }) => {
+    for (const variant of ["select", "combobox"]) {
+      const toolbar = demo(page, variant).getByRole("toolbar");
+      if (variant === "select") {
+        await toolbar.evaluate((root) => root.setAttribute("dir", "rtl"));
+      } else {
+        await toolbar.evaluate((root) => { root.parentElement!.style.direction = "rtl"; });
+      }
+      const popup = toolbar.locator(":scope > *").nth(1);
+      await expect(popup).toHaveCSS("border-right-width", "1px");
+      await expect(popup).toHaveCSS("border-left-width", "0px");
+      const last = toolbar.getByRole("button").last();
+      await expect(last).toHaveCSS("border-right-width", "1px");
+      await expect(last).not.toHaveCSS("border-top-left-radius", "0px");
+    }
+  });
+
   test("supports Select, Combobox, Input Group, sizes, and links", async ({ page }) => {
     const preview = demo(page, "preview");
     const search = preview.getByRole("textbox", { name: "Search records" });
@@ -67,6 +189,12 @@ test.describe("Toolbar documentation", () => {
     await waitForHydration(select);
     const selectTrigger = select.getByRole("combobox", { name: "Sort records" });
     await selectTrigger.click();
+    const options = page.getByRole("option");
+    await expect(options).toHaveCount(3);
+    for (const option of await options.all()) {
+      const label = option.locator('[data-part="item-text"]');
+      expect(await label.evaluate((el) => el.clientWidth >= el.scrollWidth)).toBe(true);
+    }
     await page.getByRole("option", { name: "Created date" }).click();
     await expect(selectTrigger).toContainText("Created date");
     await expect(selectTrigger).toBeFocused();
