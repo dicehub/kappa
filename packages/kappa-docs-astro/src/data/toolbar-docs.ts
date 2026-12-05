@@ -195,7 +195,7 @@ export const toolbarExamples = [
     id: "select",
     title: "Select",
     variant: "select",
-    description: "Wrap a `Toolbar.Button` with `Select.Trigger` and `as-child` to keep Select behavior in the grouped control.",
+    description: "Use `Select.Trigger as-child` with a `Toolbar.Button`. The selected value aligns with the other button labels.",
     code: toolbarSelectCode,
   },
   {

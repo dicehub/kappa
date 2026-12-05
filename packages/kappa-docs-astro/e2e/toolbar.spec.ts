@@ -120,6 +120,29 @@ test.describe("Toolbar documentation", () => {
     expect(field.x + padding - icon.x - icon.width).toBeCloseTo(8, 1);
   });
 
+  test("aligns the selected value with the adjacent action label", async ({ page }) => {
+    const toolbar = demo(page, "select").getByRole("toolbar");
+    const filter = toolbar.getByRole("button", { name: "Filter" });
+    const sort = toolbar.getByRole("combobox", { name: "Sort records" });
+    await waitForHydration(toolbar);
+    await page.evaluate(() => document.fonts.ready);
+    const textTop = (label: Locator) => label.evaluate((el) => {
+      const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode()!;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      return range.getBoundingClientRect().top;
+    });
+
+    for (const zoom of ["1", "1.125"]) {
+      await toolbar.evaluate((root, level) => { root.style.zoom = level; }, zoom);
+      expect(await textTop(sort.getByText("Name", { exact: true }))).toBeCloseTo(
+        await textTop(filter.getByText("Filter", { exact: true })), 1,
+      );
+      const actionWeight = await filter.evaluate((el) => getComputedStyle(el).fontWeight);
+      await expect(sort).toHaveCSS("font-weight", actionWeight);
+    }
+  });
+
   test("distinguishes pointer-down and invalid keyboard focus", async ({ page }) => {
     const toolbar = demo(page, "input-shorthand").getByRole("toolbar");
     const filter = toolbar.getByRole("button", { name: "Filter" });

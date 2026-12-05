@@ -63,7 +63,6 @@
   min-inline-size: 0;
   block-size: 2.25rem;
   align-items: center;
-  justify-content: space-between;
   gap: 0.625rem;
   padding-block: 0;
   padding-inline: 0.75rem;
@@ -73,15 +72,19 @@
   box-shadow: 0 1px 0 color-mix(in srgb, var(--kappa-default, #17191f) 5%, transparent);
   color: var(--kappa-default, #17191f);
   cursor: pointer;
-  font: inherit;
   outline: none;
-  text-align: start;
   user-select: none;
   transition:
     background-color 120ms ease,
     border-color 120ms ease,
     box-shadow 120ms ease,
     color 120ms ease;
+}
+
+.kappa-select__trigger:where(:not(.kappa-button)) {
+  justify-content: space-between;
+  font: inherit;
+  text-align: start;
 }
 
 .kappa-select__trigger:hover:not([data-disabled], :disabled) {
