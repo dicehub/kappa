@@ -5,6 +5,7 @@ import { join, relative } from "node:path";
 import { run, start } from "./process.mjs";
 import { createService } from "./service.mjs";
 import { documentationArtifacts } from "./documentation-artifacts.mjs";
+import { analyticsEnv } from "../../packages/kappa-docs-astro/e2e/analytics-fixture.ts";
 
 async function availablePort() {
   const server = createServer();
@@ -34,7 +35,8 @@ export async function prepareBrowser(root, scratch, full) {
     await writeFile(path, source);
   }
   console.log("Build the production documentation with the installed package.");
-  await run("pnpm", ["exec", "astro", "build"], { cwd: full, env: { KAPPA_SOURCE: "" }, log: join(scratch, "docs-build.log") });
+  // Dummy analytics values override CI variables: tests never load the live tracker.
+  await run("pnpm", ["exec", "astro", "build"], { cwd: full, env: { KAPPA_SOURCE: "", ...analyticsEnv }, log: join(scratch, "docs-build.log") });
   await documentationArtifacts(root, scratch, full);
   if (process.env.KAPPA_AUDIT_BROWSER_COVERAGE === "1") {
     // Preserve the exact executed production maps before contributor tests rebuild the site.

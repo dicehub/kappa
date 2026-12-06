@@ -1,4 +1,5 @@
 import { defineConfig, devices, type ReporterDescription } from "@playwright/test";
+import { analyticsEnv } from "./e2e/analytics-fixture";
 
 const PORT = 4328;
 const externalBaseURL = process.env.PLAYWRIGHT_BASE_URL;
@@ -32,6 +33,7 @@ export default defineConfig({
     : {
         // Keep Astro in the foreground when it detects an agent session.
         command: `${buildDocs ? "pnpm build && " : ""}pnpm exec astro preview --ignore-lock --host 127.0.0.1 --port ${PORT}`,
+        env: analyticsEnv,
         url: baseURL,
         reuseExistingServer: false,
         timeout: 120_000,

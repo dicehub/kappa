@@ -36,6 +36,14 @@ const markdownPath = htmlPathToMarkdownPath(pathname === "/" ? "/docs" : pathnam
 const pageTitle = title === "Home" ? "Kappa" : `Kappa / ${title}`;
 const showHeaderTitle = title !== "Home";
 const useClientRouter = !import.meta.env.DEV;
+const umamiScriptUrl = import.meta.env.PUBLIC_UMAMI_SCRIPT_URL?.trim();
+const umamiWebsiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID?.trim();
+if (umamiScriptUrl && umamiWebsiteId) {
+  const trackerUrl = new URL(umamiScriptUrl);
+  if (trackerUrl.protocol !== "https:" || trackerUrl.username || trackerUrl.password) {
+    throw new Error("PUBLIC_UMAMI_SCRIPT_URL must be an HTTPS URL without credentials.");
+  }
+}
 ---
 
 <!doctype html>
@@ -58,6 +66,14 @@ const useClientRouter = !import.meta.env.DEV;
     <link rel="icon" type="image/svg+xml" href="/kappa-mark.svg" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/svg+xml" href="/kappa-mark-white.svg" media="(prefers-color-scheme: dark)" />
     {useClientRouter && <ClientRouter />}
+    {umamiScriptUrl && umamiWebsiteId && (
+      <meta
+        name="kappa-analytics"
+        content={umamiWebsiteId}
+        data-script-url={umamiScriptUrl}
+        data-domains="kappa-ui.com,www.kappa-ui.com"
+      />
+    )}
     <script is:inline>
       (function () {
         document.documentElement.dataset.docsJs = "true";
@@ -189,6 +205,7 @@ const useClientRouter = !import.meta.env.DEV;
 
     <script>
       import "../scripts/docs-shell";
+      import "../scripts/docs-analytics";
     </script>
   </body>
 </html>

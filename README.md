@@ -48,6 +48,8 @@ examples. The [package guide](packages/kappa/README.md) covers package usage.
 Use the [Kappa UI skill](https://kappa-ui.com/skills/kappa-ui/SKILL.md) to choose
 components for a Vue application. The [Markdown index](https://kappa-ui.com/llms.txt)
 links to the guides and examples for each component and block.
+For docs deployment and optional analytics configuration, see the
+[deployment guide](docs/DEPLOYMENT.md).
 
 ## License
 
