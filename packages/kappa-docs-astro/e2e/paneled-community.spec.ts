@@ -12,11 +12,20 @@ for (const mode of ["expanded", "collapsed", "mobile"] as const) {
     const nav = page.getByRole(mode === "mobile" ? "dialog" : "navigation", { name: "Paneled workspace navigation", exact: true });
     if (mode === "collapsed") await nav.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
 
-    const explore = nav.getByRole("link", { name: "Explore", exact: true });
-    await expect(explore).toHaveAttribute("href", "?view=Explore");
-    await expect(explore).not.toHaveAttribute("aria-expanded");
-    await expect(nav.getByRole("link", { name: /^(Templates|Community)$/ })).toHaveCount(0);
-    await explore.click();
+    const header = nav.getByRole("button", { name: "Explore section", exact: true });
+    const section = nav.getByRole("list", { name: "Explore", exact: true });
+    const templatesLink = section.getByRole("link", { name: "Templates", exact: true });
+    const communityLink = section.getByRole("link", { name: "Community", exact: true });
+    await expect(templatesLink).toHaveAttribute("href", "?view=Explore");
+    await expect(communityLink).toHaveAttribute("href", "?view=Community");
+    if (mode !== "collapsed") {
+      await expect(header).toHaveAttribute("aria-expanded", "true");
+      await header.press("Enter");
+      await expect(section).toBeHidden();
+      await expect(page).toHaveURL(/view=Dashboard$/);
+      await header.press("Space");
+    }
+    await templatesLink.click();
     await expect(page).toHaveURL(/view=Explore$/);
     await expect(page.getByRole("heading", { name: "Explore", exact: true })).toBeVisible();
     const templates = page.getByRole("tab", { name: "Templates", exact: true });
@@ -24,11 +33,12 @@ for (const mode of ["expanded", "collapsed", "mobile"] as const) {
     await expect(templates).toHaveAttribute("aria-selected", "true");
     await expect(page.getByRole("button", { name: /^Preview / })).toHaveCount(18);
     if (mode === "mobile") await expect(nav).toBeHidden();
-    else await expect(explore).toHaveAttribute("aria-current", "page");
+    else await expect(templatesLink).toHaveAttribute("aria-current", "page");
 
     await templates.focus();
     await templates.press("ArrowRight");
     await expect(community).toBeFocused();
+    if (mode !== "mobile") await expect(communityLink).toHaveAttribute("aria-current", "page");
     await expect(community).toHaveAttribute("aria-selected", "true");
     await expect(page).toHaveURL(/view=Community$/);
     const communityProjects = page.getByRole("tab", { name: "Community projects", exact: true });
@@ -70,6 +80,33 @@ for (const mode of ["expanded", "collapsed", "mobile"] as const) {
   });
 }
 
+test("the Explore heading stays pinned while scrolling the project list", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 760 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(`${examplePath}?view=Dashboard`);
+  await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
+  const nav = page.getByRole("region", { name: "Workspace links", exact: true });
+  await nav.getByRole("button", { name: "Show more (18)" }).click();
+  await expect(nav.getByRole("link", { name: "Avionics Bay Cooling" })).toBeVisible();
+  await nav.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  const header = nav.getByRole("button", { name: "Explore section" });
+  const box = (await nav.boundingBox())!;
+  await expect(header).toBeInViewport({ ratio: 1 });
+  const pinned = (await header.boundingBox())!;
+  expect(pinned.y - box.y).toBeLessThan(pinned.height);
+  await nav.evaluate(el => { el.scrollTop -= 60; });
+  expect((await header.boundingBox())!.y).toBeCloseTo(pinned.y, 0);
+  // Click the sticky position without scrolling the button into view first.
+  await page.mouse.click(pinned.x + 8, pinned.y + pinned.height / 2);
+  await expect(header).toHaveAttribute("aria-expanded", "false");
+  await page.mouse.click(pinned.x + 8, pinned.y + pinned.height / 2);
+  const community = nav.getByRole("link", { name: "Community", exact: true });
+  await expect(community).toBeInViewport({ ratio: 1 });
+  await community.click();
+  await expect(page).toHaveURL(/view=Community$/);
+  await expect(community).toHaveAttribute("aria-current", "page");
+});
+
 test("Explore sections are available through search without project context", async ({ page }) => {
   await page.goto(`${examplePath}?view=Helicopter&project=HC-02`);
   await expect(page.getByRole("heading", { name: "Applications", exact: true })).toBeVisible();
@@ -92,7 +129,7 @@ for (const [view, tab] of [["All templates", "Templates"], ["Community", "Commun
     await expect(page.getByRole("heading", { name: "Explore", exact: true })).toBeVisible();
     await expect(page.getByRole("tab", { name: tab, exact: true })).toHaveAttribute("aria-selected", "true");
     const nav = page.getByRole("navigation", { name: "Paneled workspace navigation", exact: true });
-    await expect(nav.getByRole("link", { name: "Explore", exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("link", { name: tab, exact: true })).toHaveAttribute("aria-current", "page");
   });
 }
 

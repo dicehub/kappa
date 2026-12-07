@@ -14,7 +14,7 @@ test("Settings replaces workspace navigation and all six pages remain available"
   await open(page);
   const nav = navigation(page);
   const links = await nav.getByRole("link").allTextContents();
-  expect(links.indexOf("Settings")).toBe(links.indexOf("Explore") + 1);
+  expect(links.indexOf("Templates")).toBe(links.indexOf("Settings") + 1);
   await nav.getByRole("link", { name: "Settings", exact: true }).click();
   await expect(nav.getByRole("link")).toHaveText(["Back to Dashboard", ...pages]);
   await expect(page.getByRole("heading", { name: "Account details", exact: true })).toBeVisible();
@@ -83,7 +83,7 @@ test("settings search and browser history preserve the separate project context"
   await expect(page.getByRole("heading", { name: "API keys", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "dicehub home", exact: true }).click();
   await expect(page).toHaveURL(/view=Dashboard$/);
-  await expect(nav.getByRole("link", { name: "Explore", exact: true })).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Explore section", exact: true })).toBeVisible();
 });
 
 test("API key and session actions affect only the local preview", async ({ page }) => {

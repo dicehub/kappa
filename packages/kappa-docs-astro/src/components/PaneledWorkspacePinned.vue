@@ -5,7 +5,7 @@ import { Popover } from "@dicehub/kappa/components/popover";
 import { ChevronRight, Pin } from "@lucide/vue";
 import PaneledWorkspacePinAction from "./PaneledWorkspacePinAction.vue";
 import { pinnableWorkspacePages } from "./use-paneled-workspace-pins";
-import { workspaceExplorePages } from "./paneled-workspace-navigation";
+import { isWorkspaceLinkActive } from "./paneled-workspace-navigation";
 
 const props = defineProps<{
   compact: boolean;
@@ -25,7 +25,6 @@ const open = computed({ get: () => props.compact ? popupOpen.value : expanded.va
   else expanded.value = value;
 } });
 const pageLabel = (page: string) => pinnableWorkspacePages.find(item => item.page === page)?.label ?? page;
-const isCurrentPage = (page: string) => props.view === page || page === "Explore" && workspaceExplorePages.includes(props.view);
 function finalPopupFocus() {
   if (props.active) return root.value?.querySelector<HTMLElement>('[aria-label="Pinned"]') ?? null;
   const navigation = root.value?.closest('.paneled-workspace-demo__navigation');
@@ -65,7 +64,7 @@ function navigate(page: string, event: MouseEvent) {
         <p v-if="compact" class="paneled-pinned__title">Pinned</p>
         <Sidebar.MenuSub aria-label="Pinned pages" class="paneled-pinned__list">
           <Sidebar.MenuSubItem v-for="page in pinned" :key="page" class="paneled-pin-row">
-            <Sidebar.MenuButton :href="hrefForPage(page)" :active="isCurrentPage(page)" @click="navigate(page, $event)">{{ pageLabel(page) }}</Sidebar.MenuButton>
+            <Sidebar.MenuButton :href="hrefForPage(page)" :active="isWorkspaceLinkActive(view, page)" @click="navigate(page, $event)">{{ pageLabel(page) }}</Sidebar.MenuButton>
             <PaneledWorkspacePinAction :page="page" :label="pageLabel(page)" pinned @toggle="unpin" />
           </Sidebar.MenuSubItem>
         </Sidebar.MenuSub>

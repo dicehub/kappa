@@ -24,6 +24,11 @@ for (const linked of [false, true]) {
     await toggleFlag(page, "Collapsible projects");
     await expect(collapse).toHaveAttribute("aria-expanded", "true");
     await expect(collapse.locator(".paneled-project-disclosure__icon")).toHaveCSS("opacity", "1");
+    const heading = nav.getByRole("heading", { name: "Projects", exact: true });
+    await heading.hover();
+    await expect(collapse.locator(".paneled-project-disclosure__chevron")).toHaveCSS("opacity", "1");
+    await nav.getByRole("link", { name: "Dashboard", exact: true }).hover();
+    await expect(collapse.locator(".paneled-project-disclosure__icon")).toHaveCSS("opacity", "1");
     await collapse.hover();
     await expect(collapse.locator(".paneled-project-disclosure__icon")).toHaveCSS("opacity", "0");
     await expect(collapse.locator(".paneled-project-disclosure__chevron")).toHaveCSS("opacity", "1");

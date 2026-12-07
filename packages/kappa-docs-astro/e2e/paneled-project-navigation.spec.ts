@@ -42,7 +42,7 @@ test("an individual template bookmark keeps Explore and its Templates tab select
   await page.goto(`${examplePath}?view=Airfoil+aerodynamics`);
   await expect.poll(() => page.locator("astro-island").evaluate(node => node.hasAttribute("ssr"))).toBe(false);
   const nav = page.getByRole("navigation", { name: "Paneled workspace navigation", exact: true });
-  const templates = nav.getByRole("link", { name: "Explore", exact: true });
+  const templates = nav.getByRole("link", { name: "Templates", exact: true });
   await expect(templates).toHaveAttribute("aria-current", "page");
   await expect(templates).not.toHaveAttribute("aria-expanded");
   await expect(templates).toHaveAttribute("href", "?view=Explore");
@@ -80,8 +80,20 @@ for (const mode of ["expanded", "collapsed", "mobile"] as const) {
     await expect(list).toBeVisible();
     await expect(showMore).toHaveCount(0);
     await expect(list.getByRole("link", { name: "Avionics Bay Cooling", exact: true })).toBeVisible();
-    await list.getByRole("link", { name: "Rocket Nozzle", exact: true }).click();
+    const avatars = list.locator('[data-slot="avatar-fallback"]');
+    await expect(avatars).toHaveCount(24);
+    const colors = await avatars.evaluateAll(nodes => nodes.map(node => ({
+      letter: node.textContent!.trim(),
+      color: getComputedStyle(node).backgroundColor,
+    })));
+    const colorsByLetter = new Map(colors.map(({ letter, color }) => [letter, color]));
+    for (const { letter, color } of colors) expect(color).toBe(colorsByLetter.get(letter));
+    expect(new Set(colorsByLetter.values()).size).toBe(colorsByLetter.size);
+    const rocket = list.getByRole("link", { name: "Rocket Nozzle", exact: true });
+    const color = await rocket.locator('[data-slot="avatar-fallback"]').evaluate(node => getComputedStyle(node).backgroundColor);
+    await rocket.click();
     await expect(page).toHaveURL(/project=RN-12$/);
+    await expect(navigation.getByRole("button", { name: "Switch project: Rocket Nozzle" }).locator('[data-slot="avatar-fallback"]')).toHaveCSS("background-color", color);
     await navigation.getByRole("link", { name: "Back to Projects", exact: true }).click();
     if (mode === "collapsed") {
       await projects.focus();
@@ -327,8 +339,77 @@ test("project avatars preserve the first complete Unicode character", async ({ p
   await page.getByRole("button", { name: "Save changes", exact: true }).click();
   const trigger = page.getByRole("button", { name: "Switch project: 🧑🏽‍🚀 Aero", exact: true });
   await expect(trigger.locator('[data-slot="avatar-fallback"]')).toHaveText("🧑🏽‍🚀");
+  const color = await trigger.locator('[data-slot="avatar-fallback"]').evaluate(node => getComputedStyle(node).backgroundColor);
   await trigger.click();
   await expect(page.getByRole("option").filter({ hasText: "🧑🏽‍🚀 Aero" }).locator('[data-slot="avatar-fallback"]')).toHaveText("🧑🏽‍🚀");
+  await expect(page.getByRole("option").filter({ hasText: "🧑🏽‍🚀 Aero" }).locator('[data-slot="avatar-fallback"]')).toHaveCSS("background-color", color);
+});
+
+test("dot-matrix project icons follow the project across navigation, reloads, and renames", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(`${examplePath}?view=Dashboard`);
+  await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
+  const nav = page.getByRole("navigation", { name: "Paneled workspace navigation", exact: true });
+  const helicopter = nav.getByRole("link", { name: "Helicopter", exact: true });
+  const flags = page.getByRole("button", { name: "Feature flags", exact: true });
+  const flag = page.getByRole("menuitemcheckbox", { name: "Dot-matrix project icons", exact: true });
+  const avatar = '[data-slot="avatar-fallback"]';
+  await expect(helicopter.locator(avatar)).toHaveText("H");
+  await flags.click();
+  await expect(flag).not.toBeChecked();
+  await flag.click();
+  const icon = helicopter.locator(`${avatar} svg`);
+  await expect(icon).toBeVisible();
+  const pattern = await icon.innerHTML();
+  const color = await icon.evaluate(svg => getComputedStyle(svg).color);
+  await expect(nav.getByRole("link", { name: "Heat Exchanger Analysis" }).locator(`${avatar} svg`)).not.toHaveCSS("color", color);
+  await nav.getByRole("button", { name: "Show more (18)" }).click();
+  const icons = nav.locator(`${avatar} svg`);
+  await expect(icons).toHaveCount(24);
+  expect(await icons.evaluateAll(nodes => new Set(nodes.map(svg => svg.innerHTML)).size)).toBe(24);
+  await flags.click();
+  await page.getByRole("menuitemcheckbox", { name: "Project guide line" }).click();
+  await expect(helicopter.locator(avatar)).toHaveCount(0);
+  await helicopter.click();
+  await page.reload();
+  const switcher = nav.getByRole("button", { name: "Switch project: Helicopter", exact: true });
+  await expect(switcher.locator("svg circle").first()).toBeVisible();
+  expect(await switcher.locator(`${avatar} svg`).innerHTML()).toBe(pattern);
+  await switcher.click();
+  expect(await page.getByRole("option").filter({ hasText: "Helicopter" }).locator(`${avatar} svg`).innerHTML()).toBe(pattern);
+  await page.keyboard.press("Escape");
+  await nav.getByRole("link", { name: "Settings", exact: true }).click();
+  await page.getByRole("textbox", { name: /Project name/ }).fill("Rotor study");
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  const renamed = nav.getByRole("button", { name: "Switch project: Rotor study", exact: true });
+  expect(await renamed.locator(`${avatar} svg`).innerHTML()).toBe(pattern);
+  await expect(renamed.locator(`${avatar} svg`)).toHaveCSS("color", color);
+  await flags.click();
+  await expect(flag).toBeChecked();
+  await flag.click();
+  await expect(renamed.locator(avatar)).toHaveText("R");
+});
+
+test("dot icons pulse once after a pointer pause and respect reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openProject(page);
+  await page.getByRole("button", { name: "Feature flags", exact: true }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Dot-matrix project icons" }).click();
+  const switcher = page.getByRole("button", { name: "Switch project: Helicopter", exact: true });
+  const icon = switcher.locator('[data-slot="avatar-fallback"] svg');
+  await switcher.getByText("Helicopter", { exact: true }).hover();
+  await expect(icon).toBeVisible();
+  expect(await icon.evaluate(svg => svg.getAnimations({ subtree: true }).length)).toBe(0);
+  await page.mouse.move(0, 0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await switcher.getByText("Helicopter", { exact: true }).hover();
+  const timings = await icon.evaluate(svg => svg.getAnimations({ subtree: true }).map(animation => animation.effect!.getTiming()));
+  expect(timings.length).toBeGreaterThan(0);
+  expect(timings.every(timing => timing.delay! >= 500 && timing.iterations === 1)).toBe(true);
+  expect(new Set(timings.map(timing => timing.delay)).size).toBeGreaterThan(1);
+  await icon.evaluate(svg => Promise.all(svg.getAnimations({ subtree: true }).map(animation => animation.finished)).then(() => {}));
+  await expect(icon.locator("circle").first()).toHaveCSS("opacity", "1");
 });
 
 test("project switcher remains visible during its closing animation", async ({ page }) => {

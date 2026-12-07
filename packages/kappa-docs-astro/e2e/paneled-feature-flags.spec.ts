@@ -1,5 +1,107 @@
 import { expect, test } from "@playwright/test";
 
+for (const mobile of [false, true]) {
+  test(`Home and Chat toolbar switches workspace navigation on ${mobile ? "mobile" : "desktop"}`, async ({ page }) => {
+    await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/examples/appshell/paneled-workspace?view=Recents");
+    const flags = page.getByRole("button", { name: "Feature flags", exact: true });
+    const flag = page.getByRole("menuitemcheckbox", { name: "Home and Chat toolbar" });
+    await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
+    await flags.click();
+    await expect(flag).not.toBeChecked();
+    await flag.click();
+    await page.reload();
+    await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
+    const openSidebar = page.getByRole("button", { name: "Open sidebar", exact: true });
+    if (mobile) await openSidebar.click();
+    const home = page.getByRole("radio", { name: "Home", exact: true });
+    const chat = page.getByRole("radio", { name: "Chat", exact: true });
+    const dashboard = page.getByRole("link", { name: "Dashboard", exact: true });
+    await expect(home).toBeChecked();
+    await expect(home).toHaveText("Home");
+    await expect(chat).toHaveText("");
+    await expect(dashboard).toBeVisible();
+    if (mobile) await chat.click();
+    else {
+      await home.press("ArrowRight");
+      await expect(chat).toBeFocused();
+      await chat.press("Space");
+    }
+    await expect(chat).toBeChecked();
+    await expect(chat).toHaveText("Chat");
+    await expect(dashboard).toBeHidden();
+    await expect(page).toHaveURL(/view=Recents$/);
+    if (!mobile) {
+      const handle = page.getByRole("separator", { name: "Resize sidebar", exact: true });
+      const grip = (await handle.boundingBox())!;
+      const x = grip.x + grip.width / 2;
+      const y = grip.y + grip.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 100, y, { steps: 6 });
+      await expect(home).toHaveText("Home");
+      await expect(chat).toHaveText("Chat");
+      await page.mouse.move(x, y, { steps: 6 });
+      await expect(home).toHaveText("");
+      await expect(chat).toBeChecked();
+      await page.mouse.up();
+      await page.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
+      await expect(page.getByRole("region", { name: "Chat navigation" })).toBeVisible();
+      await expect(dashboard).toBeHidden();
+      await page.getByRole("button", { name: "Workspace chat", exact: true }).hover();
+      await expect(page.getByRole("tooltip", { name: "Workspace chat", exact: true })).toBeVisible();
+    }
+    await page.getByRole("button", { name: "Workspace chat", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Workspace chat", exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/view=Chat&thread=/);
+    const draft = page.getByRole("textbox", { name: "Message dicehub AI" });
+    const history = page.getByRole("log", { name: "AI chat messages" });
+    await expect(draft).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Close AI chat" })).toHaveCount(0);
+    await draft.fill("hello");
+    await draft.press("Enter");
+    await expect(history).toContainText("Hello! How can I help");
+    await expect(page.getByRole("navigation", { name: "Workspace breadcrumb" }).getByText("hello")).toBeVisible();
+    const composerTop = (await draft.boundingBox())!.y;
+    await draft.fill("Mesh checks\n".repeat(40));
+    await draft.press("Enter");
+    const latestReply = history.getByText("Check cell quality", { exact: false });
+    await expect(latestReply).toBeInViewport();
+    await expect.poll(() => history.evaluate(log => log.scrollHeight > log.clientHeight && log.scrollTop > 0)).toBe(true);
+    await expect(draft).toBeInViewport({ ratio: 1 });
+    expect((await draft.boundingBox())!.y).toBeCloseTo(composerTop, 0);
+    await draft.fill("My next question");
+    if (mobile) await openSidebar.click();
+    const chatList = page.getByRole("region", { name: "Chat navigation" });
+    await expect(chatList.getByRole("button", { name: "hello" })).toHaveAttribute("aria-current", "page");
+    await chatList.getByRole("button", { name: "New chat", exact: true }).click();
+    await expect(history).toContainText("Ask about runs");
+    await expect(draft).toHaveValue("");
+    await page.goBack();
+    await expect(history).toContainText("Hello! How can I help");
+    await expect(draft).toHaveValue("My next question");
+    await page.goForward();
+    await expect(draft).toHaveValue("");
+    if (mobile) await openSidebar.click();
+    await chatList.getByRole("button", { name: "hello", exact: true }).click();
+    await expect(draft).toHaveValue("My next question");
+    if (mobile) await openSidebar.click();
+    else await page.getByRole("button", { name: "Expand sidebar", exact: true }).click();
+    await expect(chat).toBeChecked();
+    await home.click();
+    await expect(dashboard).toBeVisible();
+    await dashboard.click();
+    await expect(page).toHaveURL(/view=Dashboard$/);
+    await flags.click();
+    await expect(flag).toBeChecked();
+    await flag.click();
+    if (mobile) await openSidebar.click();
+    await expect(page.getByText("Your work", { exact: true })).toBeVisible();
+    await expect(home).toHaveCount(0);
+  });
+}
+
 test("Compact Show more saves its setting and keeps the project count and load action", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/examples/appshell/paneled-workspace?view=Dashboard");

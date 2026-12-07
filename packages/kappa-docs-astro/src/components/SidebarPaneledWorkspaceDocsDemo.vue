@@ -18,10 +18,11 @@ import PaneledWorkspaceHeaderControls from "./PaneledWorkspaceHeaderControls.vue
 import PaneledWorkspaceSidebarSearch from "./PaneledWorkspaceSidebarSearch.vue";
 import PaneledWorkspaceHelpMenu from "./PaneledWorkspaceHelpMenu.vue";
 import PaneledWorkspaceFeatureFlags from "./PaneledWorkspaceFeatureFlags.vue";
+import PaneledWorkspaceHomeChatToolbar from "./PaneledWorkspaceHomeChatToolbar.vue";
 import PaneledWorkspaceComputePages from "./PaneledWorkspaceComputePages.vue";
 import PaneledWorkspaceAiChat from "./PaneledWorkspaceAiChat.vue";
 import { createWorkspaceNotifications, type WorkspaceNotification } from "./paneled-workspace-notifications";
-import type { WorkspaceChatState } from "./paneled-workspace-chat";
+import { usePaneledWorkspaceChats } from "./paneled-workspace-chat";
 import { workspaceCompute, runningJobs, creditAmount, runStatusVariant, type WorkspaceRun } from "./paneled-workspace-compute";
 import PaneledWorkspaceProjectPages from "./PaneledWorkspaceProjectPages.vue";
 import PaneledWorkspaceProjects from "./PaneledWorkspaceProjects.vue";
@@ -42,15 +43,18 @@ import { Activity, ArrowUpRight, ChevronsLeft, ChevronsRight, ChevronsUpDown, Ci
 
 const props = withDefaults(defineProps<{ standalone?: boolean }>(), { standalone: false });
 const root = ref<HTMLElement>();
-const { smartResize, setSmartResize, showSnapGuide, setShowSnapGuide, insetHeader, setStoredInsetHeader, centeredSearch, setCenteredSearch, sidebarSearch, setSidebarSearch, projectGuide, setProjectGuide, projectHeadingLink, setProjectHeadingLink, collapsibleProjects, setCollapsibleProjects, projectsSection, setProjectsSection, compactShowMore, setCompactShowMore, pinnedSection, setPinnedSection } = usePaneledWorkspaceLayout();
+const { smartResize, setSmartResize, showSnapGuide, setShowSnapGuide, insetHeader, setStoredInsetHeader, centeredSearch, setCenteredSearch, sidebarSearch, setSidebarSearch, homeChatToolbar, setHomeChatToolbar, dotMatrixProjectIcons, setDotMatrixProjectIcons, projectGuide, setProjectGuide, projectHeadingLink, setProjectHeadingLink, collapsibleProjects, setCollapsibleProjects, projectsSection, setProjectsSection, compactShowMore, setCompactShowMore, pinnedSection, setPinnedSection } = usePaneledWorkspaceLayout();
 const panelToolbar = ref<HTMLElement>();
 const pageContent = ref<HTMLElement>();
 usePaneledSearchCenter(panelToolbar, pageContent, computed(() => insetHeader.value && centeredSearch.value));
 const { pinnedPages, setPinnedPages } = usePaneledWorkspacePins();
 const projectSwitcher = ref<HTMLElement>();
 const namespace = ref("Ros.Space");
+const { conversations, currentChat, recentChats, selectChat, restoreThread } = usePaneledWorkspaceChats(namespace);
 const projectNames = ref<Record<string, string>>({ "Ros.Space": "Aster VTOL", Engineering: "Vega demonstrator", Research: "Orion testbed" });
-const { projects: workspaceProjects, view, selectedProject, lastProject, isProjectOverview, navigationContext, hrefForPage: breadcrumbHref, selectPage, readLocation, renameProject } = usePaneledWorkspaceLocation(props.standalone);
+const { projects: workspaceProjects, view, selectedProject, lastProject, isProjectOverview, navigationContext, hrefForPage: breadcrumbHref, selectPage, readLocation, renameProject } = usePaneledWorkspaceLocation(props.standalone, { currentId: () => currentChat.value.id, restoreThread });
+const chatNavigation = ref(false);
+watch([homeChatToolbar, navigationContext, namespace], () => { chatNavigation.value = homeChatToolbar.value && view.value === "Chat"; }, { flush: "sync" });
 const visibleProjectCount = ref(6);
 const workspaceGroupsOpen = ref<Record<string, boolean>>({});
 const workspaceCategories = computed(() => defaultWorkspaceCategories.map(group => {
@@ -66,7 +70,8 @@ const projectName = computed(() => selectedProject.value?.name ?? projectNames.v
 const isSettings = computed(() => navigationContext.value === "settings");
 const backPage = computed(() => isSettings.value ? "Dashboard" : "All projects");
 const backLabel = computed(() => isSettings.value ? "Back to Dashboard" : "Back to Projects");
-const pageTitle = computed(() => isSettings.value ? settingsPageTitle(view.value) : isProjectOverview.value ? "Applications" : isExplorePage.value ? "Explore" : view.value);
+const chatTitle = computed(() => recentChats.value.find(chat => chat.id === conversations.value.selected)!.label);
+const pageTitle = computed(() => view.value === "Chat" ? chatTitle.value : isSettings.value ? settingsPageTitle(view.value) : isProjectOverview.value ? "Applications" : isExplorePage.value ? "Explore" : view.value);
 const workspaceOptions = namespaceSwitcherAvatarItems.filter(item => Object.hasOwn(projectNames.value, item.value));
 const workspaceMenuOpen = ref(false);
 const isExplorePage = computed(() => workspaceExplorePages.includes(view.value));
@@ -96,7 +101,6 @@ const sidePanel = ref<"ai" | "activities">("activities");
 const panelTitle = computed(() => sidePanel.value === "ai" ? "AI chat" : "Activities");
 const railOnBottom = ref(false);
 let railObserver: ResizeObserver | undefined;
-const aiChat = ref<WorkspaceChatState>({ threads: {}, drafts: {} });
 const activityList = ref<HTMLElement>();
 const activityScrollStart = ref(false);
 const activityScrollEnd = ref(false);
@@ -167,7 +171,7 @@ function navigateLink(page: string, event: MouseEvent) {
   if (fromFlyout) void nextTick(focusPageHeading);
 }
 function focusPageHeading() {
-  const heading = root.value?.querySelector<HTMLElement>(".paneled-workspace-demo__page-content h2");
+  const heading = root.value?.querySelector<HTMLElement>(".paneled-workspace-demo__page-content h2, .paneled-ai-chat__title");
   heading?.setAttribute("tabindex", "-1");
   heading?.focus({ preventScroll: true });
 }
@@ -182,7 +186,7 @@ function focusWorkspaceNavigation(navigation: Element) {
   const link = [...workspace?.querySelectorAll<HTMLElement>('a[aria-current="page"]') ?? [],
     workspace?.querySelector<HTMLElement>('.paneled-project-disclosure'),
     workspace?.querySelector<HTMLElement>('[data-paneled-section-title="Projects"]'),
-    workspace?.querySelector<HTMLElement>('.paneled-projects-section__trigger')]
+    workspace?.querySelector<HTMLElement>('[aria-label="Projects section"]')]
     .find(target => target?.getClientRects().length);
   link?.focus({ preventScroll: true });
   if (!link || document.activeElement !== link) workspace?.focus({ preventScroll: true });
@@ -206,6 +210,7 @@ function syncLocation() {
   const previousContext = `${navigationContext.value}:${selectedProject.value?.code ?? ""}`;
   const wasMobileOpen = mobileOpen.value;
   readLocation();
+  if (view.value === "Chat") { chatNavigation.value = homeChatToolbar.value; asideOpen.value = false; }
   finishNavigation(previousContext !== `${navigationContext.value}:${selectedProject.value?.code ?? ""}`);
   restoreRemovedPageFocus(active, wasMobileOpen);
   if (restoreWorkspaceFocus && navigationContext.value === "workspace" && navigation) void nextTick(() => focusWorkspaceNavigation(navigation));
@@ -246,15 +251,20 @@ function cancelRun() {
   void nextTick(() => detailHeading.value?.focus({ preventScroll: true }));
 }
 function addComment() { if (currentRun.value && comment.value.trim()) { (runNotes.value[currentRun.value.id] ??= []).push({ author: "Ros.Space", text: comment.value.trim() }); comment.value = ""; } }
-function toggleTool(tool: "ai" | "activities", event: Event) {
+function toggleTool(tool: "ai" | "activities", event: Event, open = !asideOpen.value || sidePanel.value !== tool) {
   asideOpener = event.currentTarget as HTMLElement;
-  const open = !asideOpen.value || sidePanel.value !== tool;
   sidePanel.value = tool;
   updateAsideOpen(open);
   if (open) void nextTick(() => asideHeading.value?.focus({ preventScroll: true }));
 }
 function updateAsideOpen(open: boolean) { asideOpen.value = open; }
-function finalAsideFocus() { return asideOpener?.isConnected ? asideOpener : null; }
+function openSidebarChat(id?: number) {
+  selectChat(id);
+  asideOpen.value = false;
+  navigate("Chat");
+  void nextTick(focusPageHeading);
+}
+function finalAsideFocus() { return asideOpener?.isConnected && asideOpener.getClientRects().length ? asideOpener : root.value?.querySelector<HTMLElement>('[data-chat-rail-trigger]') ?? null; }
 function openNotification(notification: WorkspaceNotification) { notification.read = true; navigate(notification.page); }
 function readAllNotifications() { namespaceNotifications.value.forEach(item => { item.read = true; }); }
 function showSearch() { searchOpener = root.value?.querySelector<HTMLElement>('[data-paneled-search]'); searchKeyboard.value = false; searchQuery.value = ""; searchOpen.value = true; }
@@ -300,7 +310,7 @@ onBeforeUnmount(() => { railObserver?.disconnect(); cancelAnimationFrame(navigat
 
 <template>
   <div ref="root" class="paneled-workspace-demo" data-sidebar-block="paneled-workspace" :data-inset-header="insetHeader || undefined" :data-centered-search="insetHeader && centeredSearch || undefined" :data-standalone="props.standalone || undefined" :data-activity="asideOpen || undefined" @keydown="shortcut">
-    <AppShell.Root appearance="paneled" bloom hide-desktop-trigger resizable :smart-resize="smartResize" :show-snap-guide="showSnapGuide" :default-width="240" :min-width="200" :max-width="420" v-model:open="navigationOpen" v-model:mobile-open="mobileOpen" label="Paneled workspace navigation" :navigation-props="{ class: 'paneled-workspace-demo__navigation' }" class="paneled-workspace-demo__layout">
+    <AppShell.Root appearance="paneled" bloom hide-desktop-trigger resizable :smart-resize="smartResize" :show-snap-guide="showSnapGuide" :default-width="270" :min-width="200" :max-width="420" v-model:open="navigationOpen" v-model:mobile-open="mobileOpen" label="Paneled workspace navigation" :navigation-props="{ class: 'paneled-workspace-demo__navigation' }" class="paneled-workspace-demo__layout">
       <template #toolbar-start>
         <a class="kappa-app-shell__brand kappa-app-shell__brand--wordmark" :href="breadcrumbHref('Dashboard')" aria-label="dicehub home" @click="navigateLink('Dashboard', $event)">
           <DicehubLogo variant="glyph" aria-hidden="true" />
@@ -318,7 +328,8 @@ onBeforeUnmount(() => { railObserver?.disconnect(); cancelAnimationFrame(navigat
         <Sidebar.MenuButton v-if="navigationContext !== 'workspace'" :href="breadcrumbHref(backPage)" :tooltip="backLabel" :icon="Reply" class="paneled-workspace-demo__back" @click="navigateLink(backPage, $event)">{{ backLabel }}</Sidebar.MenuButton>
         <Sidebar.Separator v-if="navigationContext !== 'workspace'" aria-hidden="true" />
         <div class="paneled-workspace-demo__context-row" :data-collapsed="context.iconCollapsed || undefined">
-          <p v-if="!context.iconCollapsed" class="paneled-workspace-demo__context-label">{{ selectedProject ? "Project" : isSettings ? "Settings" : "Your work" }}</p>
+          <PaneledWorkspaceHomeChatToolbar v-if="homeChatToolbar && navigationContext === 'workspace' && !context.iconCollapsed" v-model="chatNavigation" :is-mobile="context.isMobile" />
+          <p v-else-if="!context.iconCollapsed" class="paneled-workspace-demo__context-label">{{ selectedProject ? "Project" : isSettings ? "Settings" : "Your work" }}</p>
           <Sidebar.Trigger v-if="!context.isMobile" class="paneled-workspace-demo__pin"
             :aria-label="navigationOpen ? 'Collapse sidebar' : 'Expand sidebar'">
             <component :is="navigationOpen ? ChevronsLeft : ChevronsRight" aria-hidden="true" />
@@ -330,9 +341,9 @@ onBeforeUnmount(() => { railObserver?.disconnect(); cancelAnimationFrame(navigat
         </div>
       </template>
       <template #navigation="context">
-        <PaneledWorkspaceNavigationViews v-model:groups-open="workspaceGroupsOpen" :context="navigationContext" :initialized="navigationInitialized"
+        <PaneledWorkspaceNavigationViews :chat-navigation="chatNavigation" :recent-chats="recentChats" :active-chat="view === 'Chat' ? conversations.selected : undefined" @open-chat="openSidebarChat" v-model:groups-open="workspaceGroupsOpen" :context="navigationContext" :initialized="navigationInitialized"
           :pinned-section="pinnedSection" :pinned-pages="pinnedPages" @update:pinned-pages="setPinnedPages"
-          :categories="workspaceCategories" :view="view" :page-title="pageTitle" :project-name="lastProject.name" :is-explore-page="isExplorePage"
+          :categories="workspaceCategories" :view="view" :page-title="pageTitle" :project-name="lastProject.name"
           :icon-collapsed="context.iconCollapsed" :is-mobile="context.isMobile" :menu-open="workspaceMenuOpen" :run-count="compute.runs.length"
           :href-for-page="breadcrumbHref" :page-label="pageLabel" :page-avatar="pageAvatar" :project-guide="projectGuide" :projects-section="projectsSection" :compact-show-more="compactShowMore"
           @navigate="navigateLink" @show-more="showMoreItems" @create-project="navigate('New project')" @create-run="createRun" />
@@ -373,7 +384,8 @@ onBeforeUnmount(() => { railObserver?.disconnect(); cancelAnimationFrame(navigat
                   @search="showSearch" @navigate="navigate" @add-credits="compute.balanceCents += $event" @open-notification="openNotification" @read-all="readAllNotifications" />
               </header>
             </template>
-                <section class="paneled-workspace-demo__list-scroll" :data-width="isLimitedPage ? 'limited' : undefined" aria-label="Workspace page">
+            <PaneledWorkspaceAiChat v-if="view === 'Chat'" :key="currentChat.id" :page-title="chatTitle" :model-value="currentChat" :namespace="namespace" :runs="compute.runs" />
+                <section v-else class="paneled-workspace-demo__list-scroll" :data-width="isLimitedPage ? 'limited' : undefined" aria-label="Workspace page">
                   <div ref="pageContent" class="paneled-workspace-demo__page-content" :data-width="isLimitedPage ? 'limited' : undefined">
                   <div class="paneled-workspace-demo__page-heading"><h2>{{ pageTitle }}</h2><Button v-if="view === 'Simulation' || view === 'Simulation runs'" size="sm" :icon="Plus" @click="createRun">{{ view === 'Simulation' ? 'Create simulation' : 'New simulation run' }}</Button><Button v-else-if="view === 'All projects'" variant="primary" class="paneled-workspace-demo__create-project" @click="navigate('New project')">New project</Button><Button v-else-if="!isExplorePage && !isSettings" size="sm" variant="outline" :icon="CirclePlay" @click="navigate('Simulation runs')">View simulation runs</Button></div>
                   <PaneledWorkspaceSettingsPages v-if="isSettings" :page="pageTitle" :namespace="namespace" :compute="compute" :project-count="workspaceProjects.length" />
@@ -458,7 +470,7 @@ onBeforeUnmount(() => { railObserver?.disconnect(); cancelAnimationFrame(navigat
           </template>
           <template #aside="{ toggleMaximized, canMaximize }">
             <header><h2 ref="asideHeading" tabindex="-1">{{ panelTitle }}</h2><Button v-if="canMaximize" class="paneled-workspace-demo__activity-size" variant="ghost" size="sm" shape="square" :icon="asideMaximized ? Minimize2 : Maximize2" :aria-label="`${asideMaximized ? 'Restore' : 'Maximize'} ${panelTitle}`" @click="toggleMaximized" /><Button variant="ghost" size="sm" shape="square" :icon="X" :aria-label="`Close ${panelTitle}`" @click="updateAsideOpen(false)" /></header>
-            <PaneledWorkspaceAiChat v-if="sidePanel === 'ai'" v-model="aiChat" :namespace="namespace" :runs="compute.runs" />
+            <PaneledWorkspaceAiChat v-if="sidePanel === 'ai'" :key="conversations.selected" v-model="conversations.chats[conversations.selected]" :namespace="namespace" :runs="compute.runs" />
             <template v-else>
               <p>Recent updates across {{ namespace }}.</p><div class="paneled-workspace-demo__activity-scroll" :data-scroll-start="activityScrollStart || undefined" :data-scroll-end="activityScrollEnd || undefined"><ol ref="activityList" @scroll="updateActivityScroll"><li v-for="(event, index) in events" :key="index"><Activity aria-hidden="true" /><div><p>{{ event }}</p><small>{{ index ? 'Earlier today' : 'Latest update' }}</small></div></li></ol></div><Button size="sm" variant="outline" @click="navigate('Activities', ''); updateAsideOpen(false)">View activity log</Button>
             </template>
@@ -473,14 +485,16 @@ onBeforeUnmount(() => { railObserver?.disconnect(); cancelAnimationFrame(navigat
         </AppShell.SearchDialog>
       </template>
       <template #rail>
-        <ToolbarButton variant="ghost" size="sm" :icon="Sparkles" tooltip="AI chat" :tooltip-placement="railOnBottom ? 'top' : 'left'" :aria-expanded="asideOpen && sidePanel === 'ai'" @click="toggleTool('ai', $event)" />
+        <ToolbarButton v-if="view !== 'Chat'" data-chat-rail-trigger variant="ghost" size="sm" :icon="Sparkles" tooltip="AI chat" :tooltip-placement="railOnBottom ? 'top' : 'left'" :aria-expanded="asideOpen && sidePanel === 'ai'" @click="toggleTool('ai', $event)" />
         <ToolbarButton variant="ghost" size="sm" :icon="Activity" tooltip="Activities" :tooltip-placement="railOnBottom ? 'top' : 'left'" :aria-expanded="asideOpen && sidePanel === 'activities'" @click="toggleTool('activities', $event)" />
         <PaneledWorkspaceFeatureFlags :rail-on-bottom="railOnBottom"
           :inset-header="insetHeader" @update:inset-header="setStoredInsetHeader"
           :centered-search="centeredSearch" @update:centered-search="setCenteredSearch"
           :sidebar-search="sidebarSearch" @update:sidebar-search="setSidebarSearch"
+          :home-chat-toolbar="homeChatToolbar" @update:home-chat-toolbar="setHomeChatToolbar"
           :smart-resize="smartResize" @update:smart-resize="setSmartResize"
           :show-snap-guide="showSnapGuide" @update:show-snap-guide="setShowSnapGuide"
+          :dot-matrix-project-icons="dotMatrixProjectIcons" @update:dot-matrix-project-icons="setDotMatrixProjectIcons"
           :project-guide="projectGuide" @update:project-guide="setProjectGuide"
           :project-heading-link="projectHeadingLink" @update:project-heading-link="setProjectHeadingLink"
           :collapsible-projects="collapsibleProjects" @update:collapsible-projects="setCollapsibleProjects"

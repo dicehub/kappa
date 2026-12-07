@@ -1,4 +1,6 @@
-import { onMounted, ref } from "vue";
+import { onMounted, provide, ref, type InjectionKey, type Ref } from "vue";
+
+export const dotMatrixProjectIconsKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol("dot-matrix-project-icons");
 
 function useLayoutOption(name: string) {
   const value = ref(false);
@@ -19,11 +21,14 @@ export function usePaneledWorkspaceLayout() {
   const [smartResize, setSmartResize] = useLayoutOption("smart-resize");
   const [showSnapGuide, setShowSnapGuide] = useLayoutOption("snap-guide");
   const [sidebarSearch, setSidebarSearch] = useLayoutOption("sidebar-search");
+  const [homeChatToolbar, setHomeChatToolbar] = useLayoutOption("home-chat-toolbar");
+  const [dotMatrixProjectIcons, setDotMatrixProjectIcons] = useLayoutOption("dot-matrix-project-icons");
+  provide(dotMatrixProjectIconsKey, dotMatrixProjectIcons);
   const [projectGuide, setProjectGuide] = useLayoutOption("project-guide");
   const [projectHeadingLink, setProjectHeadingLink] = useLayoutOption("project-heading-link");
   const [collapsibleProjects, setCollapsibleProjects] = useLayoutOption("collapsible-projects");
   const [projectsSection, setProjectsSection] = useLayoutOption("projects-section");
   const [compactShowMore, setCompactShowMore] = useLayoutOption("compact-show-more");
   const [pinnedSection, setPinnedSection] = useLayoutOption("pinned-section");
-  return { smartResize, setSmartResize, showSnapGuide, setShowSnapGuide, insetHeader, setStoredInsetHeader, centeredSearch, setCenteredSearch, sidebarSearch, setSidebarSearch, projectGuide, setProjectGuide, projectHeadingLink, setProjectHeadingLink, collapsibleProjects, setCollapsibleProjects, projectsSection, setProjectsSection, compactShowMore, setCompactShowMore, pinnedSection, setPinnedSection };
+  return { smartResize, setSmartResize, showSnapGuide, setShowSnapGuide, insetHeader, setStoredInsetHeader, centeredSearch, setCenteredSearch, sidebarSearch, setSidebarSearch, homeChatToolbar, setHomeChatToolbar, dotMatrixProjectIcons, setDotMatrixProjectIcons, projectGuide, setProjectGuide, projectHeadingLink, setProjectHeadingLink, collapsibleProjects, setCollapsibleProjects, projectsSection, setProjectsSection, compactShowMore, setCompactShowMore, pinnedSection, setPinnedSection };
 }

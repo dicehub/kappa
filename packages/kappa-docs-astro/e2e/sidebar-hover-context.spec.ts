@@ -5,7 +5,7 @@ const tab = (page: Page, name: string) => nav(page).getByRole('tab', { name, exa
 const panel = (page: Page, name: string) => nav(page).getByRole('tabpanel', { name, exact: true });
 const article = (page: Page) => page.locator('.sidebar-hover-demo__article');
 const outside = (page: Page) => page.locator('.kappa-sidebar-layout__toolbar [data-slot="sidebar-trigger"]');
-const names = ['Home', 'AI Chat', 'Projects', 'Inbox'];
+const names = ['Home', 'Chat', 'Projects', 'Inbox'];
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -45,8 +45,8 @@ test('four contexts share one row, reveal only the active label, and preserve th
 test('native tab keyboard controls keep focus and work in both directions', async ({ page }) => {
   await tab(page, 'Home').focus();
   await page.keyboard.press('ArrowRight');
-  await expect(tab(page, 'AI Chat')).toBeFocused();
-  await expect(tab(page, 'AI Chat')).toHaveAttribute('aria-selected', 'true');
+  await expect(tab(page, 'Chat')).toBeFocused();
+  await expect(tab(page, 'Chat')).toHaveAttribute('aria-selected', 'true');
   await page.keyboard.press('End');
   await expect(tab(page, 'Inbox')).toBeFocused();
   await page.keyboard.press('Home');
@@ -54,27 +54,27 @@ test('native tab keyboard controls keep focus and work in both directions', asyn
   await page.getByRole('button', { name: 'Use RTL', exact: true }).click();
   await tab(page, 'Home').focus();
   await page.keyboard.press('ArrowLeft');
-  await expect(tab(page, 'AI Chat')).toBeFocused();
-  await expect(tab(page, 'AI Chat')).toHaveAttribute('aria-selected', 'true');
+  await expect(tab(page, 'Chat')).toBeFocused();
+  await expect(tab(page, 'Chat')).toHaveAttribute('aria-selected', 'true');
   await expect(article(page).locator('h2')).toHaveText('Create a project');
 });
 
 test('inactive icons have tooltips and hidden context links stay outside keyboard navigation', async ({ page }) => {
-  await tab(page, 'AI Chat').hover();
-  await expect(page.getByRole('tooltip', { name: 'AI Chat', exact: true })).toBeVisible();
-  await tab(page, 'AI Chat').click();
-  await expect(page.getByRole('tooltip', { name: 'AI Chat', exact: true })).toBeHidden();
+  await tab(page, 'Chat').hover();
+  await expect(page.getByRole('tooltip', { name: 'Chat', exact: true })).toBeVisible();
+  await tab(page, 'Chat').click();
+  await expect(page.getByRole('tooltip', { name: 'Chat', exact: true })).toBeHidden();
   await expect(nav(page).getByRole('link', { name: 'Create a project', exact: true })).toHaveCount(0);
   await page.keyboard.press('Tab');
   await expect(nav(page).getByRole('button', { name: 'Search workspace pages', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(panel(page, 'AI Chat').getByRole('button', { name: 'Recent chats', exact: true })).toBeFocused();
+  await expect(panel(page, 'Chat').getByRole('button', { name: 'Recent chats', exact: true })).toBeFocused();
 });
 
 test('context groups keep their state through selection, hover reveal, and mobile changes', async ({ page }) => {
   await panel(page, 'Home').getByRole('button', { name: 'Reference', exact: true }).click();
-  await tab(page, 'AI Chat').click();
-  await panel(page, 'AI Chat').getByRole('button', { name: 'Recent chats', exact: true }).click();
+  await tab(page, 'Chat').click();
+  await panel(page, 'Chat').getByRole('button', { name: 'Recent chats', exact: true }).click();
   await tab(page, 'Projects').click();
   await panel(page, 'Projects').getByRole('link', { name: 'Rotor study', exact: true }).click();
   await expect(article(page).locator('h2')).toHaveText('Rotor study');
@@ -87,14 +87,14 @@ test('context groups keep their state through selection, hover reveal, and mobil
   await expect(nav(page)).toHaveAttribute('data-state', 'collapsed');
   await outside(page).hover();
   await expect(nav(page)).toHaveAttribute('data-state', 'peeking');
-  await tab(page, 'AI Chat').click();
+  await tab(page, 'Chat').click();
   await expect(nav(page)).toHaveAttribute('data-state', 'peeking');
-  await expect(panel(page, 'AI Chat').getByRole('button', { name: 'Recent chats', exact: true })).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel(page, 'Chat').getByRole('button', { name: 'Recent chats', exact: true })).toHaveAttribute('aria-expanded', 'false');
   await outside(page).click();
   await page.setViewportSize({ width: 390, height: 844 });
   await outside(page).click();
-  await expect(tab(page, 'AI Chat')).toHaveAttribute('aria-selected', 'true');
-  await expect(panel(page, 'AI Chat').getByRole('button', { name: 'Recent chats', exact: true })).toHaveAttribute('aria-expanded', 'false');
+  await expect(tab(page, 'Chat')).toHaveAttribute('aria-selected', 'true');
+  await expect(panel(page, 'Chat').getByRole('button', { name: 'Recent chats', exact: true })).toHaveAttribute('aria-expanded', 'false');
   await tab(page, 'Inbox').click();
   await expect(page.getByRole('dialog', { name: 'Hover navigation', exact: true })).toBeVisible();
   await panel(page, 'Inbox').getByRole('link', { name: 'Geometry files uploaded', exact: true }).click();
@@ -161,7 +161,7 @@ for (const rtl of [false, true]) {
 test('active labels animate their width and respect reduced motion', async ({ page }) => {
   await expect(tab(page, 'Home').locator('.sidebar-hover-demo__context-label')).toHaveCSS('transition-duration', '0s');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  const label = tab(page, 'AI Chat').locator('.sidebar-hover-demo__context-label');
+  const label = tab(page, 'Chat').locator('.sidebar-hover-demo__context-label');
   await expect(label).toHaveCSS('transition-duration', '0.16s, 0.16s, 0.16s');
   await label.evaluate(el => {
     el.addEventListener('transitionrun', () => {
@@ -169,7 +169,7 @@ test('active labels animate their width and respect reduced motion', async ({ pa
       el.setAttribute('data-animation-paused', '');
     }, { once: true });
   });
-  await tab(page, 'AI Chat').click();
+  await tab(page, 'Chat').click();
   await expect(label).toHaveAttribute('data-animation-paused');
   const middle = await label.evaluate(el => ({ width: el.getBoundingClientRect().width, textWidth: el.firstElementChild!.scrollWidth, opacity: Number(getComputedStyle(el).opacity) }));
   expect(middle.width).toBeGreaterThan(0);
@@ -191,7 +191,7 @@ test('resizing reveals every context label when wide and restores compact labels
     await page.mouse.up();
     await expect(handle).toHaveAttribute('aria-valuenow', String(width));
   }
-  for (const width of [360, 380, 400, 420, 500, 600, 360, 260]) {
+  for (const width of [320, 340, 400, 420, 500, 600, 340, 260]) {
     await resizeTo(width);
     const wide = width >= 400;
     for (const name of names) {
@@ -211,9 +211,9 @@ test('resizing reveals every context label when wide and restores compact labels
   }
   await resizeTo(500);
   await page.clock.install();
-  await tab(page, 'AI Chat').hover();
+  await tab(page, 'Chat').hover();
   await page.clock.runFor(800);
-  await expect(page.getByRole('tooltip', { name: 'AI Chat', exact: true })).toBeHidden();
+  await expect(page.getByRole('tooltip', { name: 'Chat', exact: true })).toBeHidden();
   await tab(page, 'Projects').click();
   await page.keyboard.press('ArrowRight');
   await expect(tab(page, 'Inbox')).toBeFocused();
@@ -221,9 +221,9 @@ test('resizing reveals every context label when wide and restores compact labels
   await resizeTo(320);
   await expect(tab(page, 'Inbox').locator('.sidebar-hover-demo__context-label')).toHaveCSS('opacity', '1');
   await expect(tab(page, 'Home').locator('.sidebar-hover-demo__context-label')).toHaveCSS('opacity', '0');
-  await tab(page, 'AI Chat').hover();
+  await tab(page, 'Chat').hover();
   await page.clock.runFor(800);
-  await expect(page.getByRole('tooltip', { name: 'AI Chat', exact: true })).toBeVisible();
+  await expect(page.getByRole('tooltip', { name: 'Chat', exact: true })).toBeVisible();
   await expect(article(page).locator('h2')).toHaveText('Create a project');
 });
 
@@ -234,17 +234,17 @@ test('a saved wide desktop width returns to compact context labels inside the mo
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 240, box.y + box.height / 2, { steps: 8 });
   await page.mouse.up();
-  await expect(tab(page, 'AI Chat').locator('.sidebar-hover-demo__context-label')).toHaveCSS('opacity', '1');
+  await expect(tab(page, 'Chat').locator('.sidebar-hover-demo__context-label')).toHaveCSS('opacity', '1');
   await page.setViewportSize({ width: 390, height: 844 });
   await outside(page).click();
-  await expect(tab(page, 'AI Chat').locator('.sidebar-hover-demo__context-label')).toHaveCSS('opacity', '0');
-  await tab(page, 'AI Chat').click();
-  await expect(tab(page, 'AI Chat').locator('.sidebar-hover-demo__context-label')).toHaveCSS('opacity', '1');
+  await expect(tab(page, 'Chat').locator('.sidebar-hover-demo__context-label')).toHaveCSS('opacity', '0');
+  await tab(page, 'Chat').click();
+  await expect(tab(page, 'Chat').locator('.sidebar-hover-demo__context-label')).toHaveCSS('opacity', '1');
   await expect(tab(page, 'Home').locator('.sidebar-hover-demo__context-label')).toHaveCSS('opacity', '0');
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const name of names) await expect(tab(page, name).locator('.sidebar-hover-demo__context-label')).toHaveCSS('opacity', '1');
-  await expect(tab(page, 'AI Chat')).toHaveAttribute('aria-selected', 'true');
+  await expect(tab(page, 'Chat')).toHaveAttribute('aria-selected', 'true');
 });
 
 test('label expansion follows the text size instead of a fixed sidebar breakpoint', async ({ page }) => {
@@ -254,9 +254,9 @@ test('label expansion follows the text size instead of a fixed sidebar breakpoin
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 160, box.y + box.height / 2, { steps: 8 });
   await page.mouse.up();
-  const label = tab(page, 'AI Chat').locator('.sidebar-hover-demo__context-label');
+  const label = tab(page, 'Chat').locator('.sidebar-hover-demo__context-label');
   await expect(label).toHaveCSS('opacity', '1');
-  const style = await page.addStyleTag({ content: '.sidebar-hover-demo__context-tab.kappa-tabs__trigger { font-size: 18px; line-height: 20px; }' });
+  const style = await page.addStyleTag({ content: '.sidebar-hover-demo__context-tab.kappa-tabs__trigger { font-size: 22px; line-height: 24px; }' });
   await expect(label).toHaveCSS('opacity', '0');
   await style.evaluate(el => el.parentNode?.removeChild(el));
   await expect(label).toHaveCSS('opacity', '1');

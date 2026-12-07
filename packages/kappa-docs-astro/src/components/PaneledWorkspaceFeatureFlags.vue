@@ -7,8 +7,10 @@ defineProps<{ railOnBottom: boolean }>();
 const insetHeader = defineModel<boolean>("insetHeader", { required: true });
 const centeredSearch = defineModel<boolean>("centeredSearch", { required: true });
 const sidebarSearch = defineModel<boolean>("sidebarSearch", { required: true });
+const homeChatToolbar = defineModel<boolean>("homeChatToolbar", { required: true });
 const smartResize = defineModel<boolean>("smartResize", { required: true });
 const showSnapGuide = defineModel<boolean>("showSnapGuide", { required: true });
+const dotMatrixProjectIcons = defineModel<boolean>("dotMatrixProjectIcons", { required: true });
 const projectGuide = defineModel<boolean>("projectGuide", { required: true });
 const projectHeadingLink = defineModel<boolean>("projectHeadingLink", { required: true });
 const collapsibleProjects = defineModel<boolean>("collapsibleProjects", { required: true });
@@ -36,11 +38,17 @@ const pinnedSection = defineModel<boolean>("pinnedSection", { required: true });
           <Dropdown.CheckboxItem v-model:checked="sidebarSearch" value="sidebar-search" close-on-select>
             Search in sidebar
           </Dropdown.CheckboxItem>
+          <Dropdown.CheckboxItem v-model:checked="homeChatToolbar" value="home-chat-toolbar" close-on-select>
+            Home and Chat toolbar
+          </Dropdown.CheckboxItem>
           <Dropdown.CheckboxItem v-model:checked="smartResize" value="smart-resize" close-on-select>
             Smart sidebar resizing
           </Dropdown.CheckboxItem>
           <Dropdown.CheckboxItem v-model:checked="showSnapGuide" value="snap-guide" close-on-select>
             Show snap guide
+          </Dropdown.CheckboxItem>
+          <Dropdown.CheckboxItem v-model:checked="dotMatrixProjectIcons" value="dot-matrix-project-icons" close-on-select>
+            Dot-matrix project icons
           </Dropdown.CheckboxItem>
           <Dropdown.CheckboxItem v-model:checked="projectGuide" value="project-guide" close-on-select>
             Project guide line

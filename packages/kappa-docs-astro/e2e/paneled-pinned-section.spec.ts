@@ -20,7 +20,7 @@ test("Pinned is optional and stays in workspace navigation", async ({ page }) =>
   const nav = navigation(page);
   await expect(nav.getByRole("button", { name: "Pinned", exact: true })).toHaveCount(0);
   await toggleFeature(page);
-  await expect(pinned(page).getByRole("link")).toHaveText(["Simulation runs", "All projects", "Explore"]);
+  await expect(pinned(page).getByRole("link")).toHaveText(["Simulation runs", "All projects", "Templates"]);
   const toggle = nav.getByRole("button", { name: "Pinned", exact: true });
   await toggle.focus();
   await toggle.press("Enter");
@@ -43,7 +43,7 @@ test("Pinned is optional and stays in workspace navigation", async ({ page }) =>
   await toggleFeature(page);
   await expect(pinned(page)).toHaveCount(0);
   await toggleFeature(page);
-  await expect(pinned(page).getByRole("link")).toHaveText(["Simulation runs", "All projects", "Explore"]);
+  await expect(pinned(page).getByRole("link")).toHaveText(["Simulation runs", "All projects", "Templates"]);
   await toggleFeature(page);
   await page.reload();
   await expect(nav.getByRole("button", { name: "Pinned", exact: true })).toHaveCount(0);
@@ -91,7 +91,7 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
     }
     const nav = navigation(page);
     const heading = nav.getByRole("link", { name: "My Projects", exact: true });
-    const source = nav.locator(".paneled-workspace-demo__nav-group");
+    const source = nav.locator(".paneled-nav-section__content");
     const pin = source.getByRole("button", { name: "Unpin All projects", exact: true });
     const create = source.getByRole("button", { name: "Create project", exact: true });
     await page.mouse.click(700, 300);
@@ -161,8 +161,8 @@ test("pin choices survive reload and removing the final pin keeps focus", async 
   await expect(workspaceLinks(page).getByRole("button", { name: "Unpin Activities", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/view=Dashboard$/);
   await page.reload();
-  await expect(pinned(page).getByRole("link")).toHaveText(["Simulation runs", "All projects", "Explore", "Activities"]);
-  for (const name of ["Simulation runs", "All projects", "Explore", "Activities"]) {
+  await expect(pinned(page).getByRole("link")).toHaveText(["Simulation runs", "All projects", "Templates", "Activities"]);
+  for (const name of ["Simulation runs", "All projects", "Templates", "Activities"]) {
     const unpin = pinned(page).getByRole("button", { name: `Unpin ${name}`, exact: true });
     const link = pinned(page).getByRole("link", { name, exact: true });
     await link.focus();
@@ -173,6 +173,7 @@ test("pin choices survive reload and removing the final pin keeps focus", async 
   await expect(navigation(page).getByRole("button", { name: "Pinned", exact: true })).toBeFocused();
   await expect(page.getByText("No pinned pages. Use the pin beside a workspace page.", { exact: true })).toBeVisible();
   await page.reload();
+  await expect(pinned(page)).toBeAttached();
   await expect(pinned(page).getByRole("link")).toHaveCount(0);
   const settingsLink = workspaceLinks(page).getByRole("link", { name: "Settings", exact: true });
   await settingsLink.focus();

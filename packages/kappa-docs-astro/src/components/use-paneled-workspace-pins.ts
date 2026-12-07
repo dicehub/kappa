@@ -1,9 +1,9 @@
 import { onMounted, ref } from "vue";
-import { workspaceLinks } from "./paneled-workspace-navigation";
+import { exploreLinks, workspaceLinks } from "./paneled-workspace-navigation";
 
 export const pinnableWorkspacePages = [
   ...["Dashboard", "Recents", "Activities", "Simulation runs", "All projects"].map(page => ({ page, label: page })),
-  ...workspaceLinks.map(({ page, label }) => ({ page, label })),
+  ...[...workspaceLinks, ...exploreLinks].map(({ page, label }) => ({ page, label })),
 ];
 
 export function usePaneledWorkspacePins() {
