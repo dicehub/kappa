@@ -1,0 +1,65 @@
+@media (prefers-reduced-motion: no-preference) {
+  .paneled-workspace-demo[data-logo-sidebar-toggle] > .kappa-app-shell:not([data-mobile]) {
+    --paneled-sidebar-duration: 450ms;
+    --paneled-sidebar-ease: linear(0, .034 6.4%, .10 10.3%, .23 14.2%, .54 18.3%, .74 23.4%, .845 30.4%, .915 40.6%, .953 51%, .98 64%, .995 80%, 1);
+  }
+  .paneled-workspace-demo[data-logo-sidebar-toggle] > .kappa-app-shell[data-state="collapsed"] {
+    --paneled-sidebar-duration: 300ms;
+  }
+  .paneled-workspace-demo[data-logo-sidebar-toggle] .kappa-app-shell:not([data-mobile])
+    :is(.kappa-sidebar__shell, .kappa-sidebar):not([data-resizing], :has(.kappa-sidebar__resize-handle:focus)) {
+    transition: inline-size var(--paneled-sidebar-duration) var(--paneled-sidebar-ease);
+  }
+
+  /* The shell reserves space for the page. Each navigation layer slides at its own width. */
+  .kappa-sidebar__shell[data-paneled-snapshot] {
+    contain: layout;
+    --paneled-full-offset: calc(var(--kappa-sidebar-collapsed-width) - var(--kappa-sidebar-width));
+    --paneled-rail-offset: calc(var(--paneled-full-offset) * -.45);
+    --paneled-fade-in: cubic-bezier(.05, .7, .1, 1);
+    --paneled-fade-out: cubic-bezier(.3, 0, .8, .15);
+  }
+  .paneled-workspace-demo[data-logo-sidebar-toggle] .kappa-app-shell:not([data-mobile])
+    .kappa-sidebar__shell[data-paneled-snapshot] > .kappa-sidebar {
+    view-transition-name: paneled-navigation;
+    transition: none;
+  }
+  .kappa-sidebar__shell[data-paneled-snapshot]::view-transition { overflow: clip; pointer-events: none; }
+  .kappa-sidebar__shell[data-paneled-snapshot]::view-transition-group(root),
+  .kappa-sidebar__shell[data-paneled-snapshot]::view-transition-new(root) { animation: none; }
+  .kappa-sidebar__shell[data-paneled-snapshot]::view-transition-old(root) { display: none; }
+  .kappa-sidebar__shell[data-paneled-snapshot]::view-transition-group(paneled-navigation) {
+    animation: none;
+    transform: none;
+    inset: 0;
+  }
+  .kappa-sidebar__shell[data-paneled-snapshot]::view-transition-image-pair(paneled-navigation) { isolation: auto; }
+  .kappa-sidebar__shell[data-paneled-snapshot]::view-transition-old(paneled-navigation),
+  .kappa-sidebar__shell[data-paneled-snapshot]::view-transition-new(paneled-navigation) {
+    block-size: 100%;
+    max-inline-size: none;
+    mix-blend-mode: normal;
+  }
+  .kappa-sidebar__shell[data-state="expanded"]::view-transition-old(paneled-navigation) {
+    inline-size: var(--kappa-sidebar-collapsed-width);
+    animation: paneled-rail-out 450ms var(--paneled-sidebar-ease) both, paneled-nav-fade-out 100ms var(--paneled-fade-out) both;
+  }
+  .kappa-sidebar__shell[data-state="expanded"]::view-transition-new(paneled-navigation) {
+    inline-size: var(--kappa-sidebar-width);
+    animation: paneled-full-in 450ms var(--paneled-sidebar-ease) both, paneled-nav-fade-in 350ms var(--paneled-fade-in) 100ms both;
+  }
+  .kappa-sidebar__shell[data-state="collapsed"]::view-transition-old(paneled-navigation) {
+    inline-size: var(--kappa-sidebar-width);
+    animation: paneled-full-out 300ms var(--paneled-sidebar-ease) both, paneled-nav-fade-out 50ms var(--paneled-fade-out) both;
+  }
+  .kappa-sidebar__shell[data-state="collapsed"]::view-transition-new(paneled-navigation) {
+    inline-size: var(--kappa-sidebar-collapsed-width);
+    animation: paneled-rail-in 300ms var(--paneled-sidebar-ease) both, paneled-nav-fade-in 250ms var(--paneled-fade-in) 50ms both;
+  }
+}
+@keyframes paneled-full-in { from { translate: var(--paneled-full-offset) 0; } to { translate: 0; } }
+@keyframes paneled-full-out { from { translate: 0; } to { translate: var(--paneled-full-offset) 0; } }
+@keyframes paneled-rail-in { from { translate: var(--paneled-rail-offset) 0; } to { translate: 0; } }
+@keyframes paneled-rail-out { from { translate: 0; } to { translate: var(--paneled-rail-offset) 0; } }
+@keyframes paneled-nav-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes paneled-nav-fade-out { from { opacity: 1; } to { opacity: 0; } }

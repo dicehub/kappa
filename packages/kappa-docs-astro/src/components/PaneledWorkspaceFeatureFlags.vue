@@ -6,6 +6,7 @@ import { Flag } from "@lucide/vue";
 defineProps<{ railOnBottom: boolean }>();
 const insetHeader = defineModel<boolean>("insetHeader", { required: true });
 const centeredSearch = defineModel<boolean>("centeredSearch", { required: true });
+const logoSidebarToggle = defineModel<boolean>("logoSidebarToggle", { required: true });
 const sidebarSearch = defineModel<boolean>("sidebarSearch", { required: true });
 const homeChatToolbar = defineModel<boolean>("homeChatToolbar", { required: true });
 const smartResize = defineModel<boolean>("smartResize", { required: true });
@@ -34,6 +35,9 @@ const pinnedSection = defineModel<boolean>("pinnedSection", { required: true });
           </Dropdown.CheckboxItem>
           <Dropdown.CheckboxItem v-if="insetHeader" v-model:checked="centeredSearch" value="centered-search" inset :disabled="sidebarSearch" close-on-select>
             Centered search
+          </Dropdown.CheckboxItem>
+          <Dropdown.CheckboxItem v-model:checked="logoSidebarToggle" value="logo-sidebar-toggle" close-on-select>
+            Logo sidebar toggle
           </Dropdown.CheckboxItem>
           <Dropdown.CheckboxItem v-model:checked="sidebarSearch" value="sidebar-search" close-on-select>
             Search in sidebar

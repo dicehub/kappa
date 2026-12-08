@@ -17,6 +17,8 @@ import { Kbd, KbdGroup } from "@dicehub/kappa/components/kbd";
 import PaneledWorkspaceHeaderControls from "./PaneledWorkspaceHeaderControls.vue";
 import PaneledWorkspaceSidebarSearch from "./PaneledWorkspaceSidebarSearch.vue";
 import PaneledWorkspaceHelpMenu from "./PaneledWorkspaceHelpMenu.vue";
+import { usePaneledSidebarMotion } from "./use-paneled-sidebar-motion";
+import PaneledWorkspaceBrandToggle from "./PaneledWorkspaceBrandToggle.vue";
 import PaneledWorkspaceFeatureFlags from "./PaneledWorkspaceFeatureFlags.vue";
 import PaneledWorkspaceHomeChatToolbar from "./PaneledWorkspaceHomeChatToolbar.vue";
 import PaneledWorkspaceComputePages from "./PaneledWorkspaceComputePages.vue";
@@ -43,7 +45,7 @@ import { Activity, ArrowUpRight, ChevronsLeft, ChevronsRight, ChevronsUpDown, Ci
 
 const props = withDefaults(defineProps<{ standalone?: boolean }>(), { standalone: false });
 const root = ref<HTMLElement>();
-const { smartResize, setSmartResize, showSnapGuide, setShowSnapGuide, insetHeader, setStoredInsetHeader, centeredSearch, setCenteredSearch, sidebarSearch, setSidebarSearch, homeChatToolbar, setHomeChatToolbar, dotMatrixProjectIcons, setDotMatrixProjectIcons, projectGuide, setProjectGuide, projectHeadingLink, setProjectHeadingLink, collapsibleProjects, setCollapsibleProjects, projectsSection, setProjectsSection, compactShowMore, setCompactShowMore, pinnedSection, setPinnedSection } = usePaneledWorkspaceLayout();
+const { logoSidebarToggle, setLogoSidebarToggle, smartResize, setSmartResize, showSnapGuide, setShowSnapGuide, insetHeader, setStoredInsetHeader, centeredSearch, setCenteredSearch, sidebarSearch, setSidebarSearch, homeChatToolbar, setHomeChatToolbar, dotMatrixProjectIcons, setDotMatrixProjectIcons, projectGuide, setProjectGuide, projectHeadingLink, setProjectHeadingLink, collapsibleProjects, setCollapsibleProjects, projectsSection, setProjectsSection, compactShowMore, setCompactShowMore, pinnedSection, setPinnedSection } = usePaneledWorkspaceLayout();
 const panelToolbar = ref<HTMLElement>();
 const pageContent = ref<HTMLElement>();
 usePaneledSearchCenter(panelToolbar, pageContent, computed(() => insetHeader.value && centeredSearch.value));
@@ -79,6 +81,7 @@ const isCalculatorPage = computed(() => workspaceCalculatorPages.includes(view.v
 const utilityDescription = computed(() => workspaceUtilityDescriptions[view.value]);
 const isLimitedPage = computed(() => isSettings.value || limitedWorkspacePages.includes(view.value) || !!selectedProject.value && view.value === "Settings");
 const navigationOpen = ref(true);
+const setNavigationOpen = usePaneledSidebarMotion(root, logoSidebarToggle, navigationOpen);
 const navigationInitialized = ref(!props.standalone);
 let navigationInitFrame = 0;
 const mobileOpen = ref(false);
@@ -309,15 +312,17 @@ onBeforeUnmount(() => { railObserver?.disconnect(); cancelAnimationFrame(navigat
 </script>
 
 <template>
-  <div ref="root" class="paneled-workspace-demo" data-sidebar-block="paneled-workspace" :data-inset-header="insetHeader || undefined" :data-centered-search="insetHeader && centeredSearch || undefined" :data-standalone="props.standalone || undefined" :data-activity="asideOpen || undefined" @keydown="shortcut">
-    <AppShell.Root appearance="paneled" bloom hide-desktop-trigger resizable :smart-resize="smartResize" :show-snap-guide="showSnapGuide" :default-width="270" :min-width="200" :max-width="420" v-model:open="navigationOpen" v-model:mobile-open="mobileOpen" label="Paneled workspace navigation" :navigation-props="{ class: 'paneled-workspace-demo__navigation' }" class="paneled-workspace-demo__layout">
-      <template #toolbar-start>
-        <a class="kappa-app-shell__brand kappa-app-shell__brand--wordmark" :href="breadcrumbHref('Dashboard')" aria-label="dicehub home" @click="navigateLink('Dashboard', $event)">
-          <DicehubLogo variant="glyph" aria-hidden="true" />
-          <svg class="kappa-app-shell__wordmark kappa-dicehub-logo kappa-dicehub-logo--color" :viewBox="DICEHUB_WORDMARK_VIEWBOX" aria-hidden="true" focusable="false">
-            <path :d="DICEHUB_WORDMARK_PATH" fill="currentColor" />
-          </svg>
-        </a>
+  <div ref="root" class="paneled-workspace-demo" data-sidebar-block="paneled-workspace" :data-logo-sidebar-toggle="logoSidebarToggle || undefined" :data-inset-header="insetHeader || undefined" :data-centered-search="insetHeader && centeredSearch || undefined" :data-standalone="props.standalone || undefined" :data-activity="asideOpen || undefined" @keydown="shortcut">
+    <AppShell.Root appearance="paneled" bloom hide-desktop-trigger resizable :smart-resize="smartResize" :show-snap-guide="showSnapGuide" :default-width="270" :min-width="200" :max-width="420" :open="navigationOpen" @update:open="setNavigationOpen" v-model:mobile-open="mobileOpen" label="Paneled workspace navigation" :navigation-props="{ class: 'paneled-workspace-demo__navigation' }" class="paneled-workspace-demo__layout">
+      <template #toolbar-start="context">
+        <PaneledWorkspaceBrandToggle :enabled="logoSidebarToggle && !context.isMobile" :collapsed="context.iconCollapsed">
+          <a class="kappa-app-shell__brand kappa-app-shell__brand--wordmark" :href="breadcrumbHref('Dashboard')" aria-label="dicehub home" @click="navigateLink('Dashboard', $event)">
+            <DicehubLogo variant="glyph" aria-hidden="true" />
+            <svg class="kappa-app-shell__wordmark kappa-dicehub-logo kappa-dicehub-logo--color" :viewBox="DICEHUB_WORDMARK_VIEWBOX" aria-hidden="true" focusable="false">
+              <path :d="DICEHUB_WORDMARK_PATH" fill="currentColor" />
+            </svg>
+          </a>
+        </PaneledWorkspaceBrandToggle>
       </template>
       <template v-if="!insetHeader" #toolbar="context">
         <PaneledWorkspaceHeaderControls :namespace="namespace" :project-code="selectedProject?.code" :compute="compute" :credits-ready="creditsReady" :active-run-count="activeRunCount" :notifications="namespaceNotifications" :search-open="searchOpen" :inset-header="insetHeader" :is-mobile="context.isMobile" :sidebar-search="sidebarSearch"
@@ -327,10 +332,10 @@ onBeforeUnmount(() => { railObserver?.disconnect(); cancelAnimationFrame(navigat
         <PaneledWorkspaceSidebarSearch v-if="sidebarSearch && !context.isMobile" :collapsed="context.iconCollapsed" :open="searchOpen" @search="showSearch" />
         <Sidebar.MenuButton v-if="navigationContext !== 'workspace'" :href="breadcrumbHref(backPage)" :tooltip="backLabel" :icon="Reply" class="paneled-workspace-demo__back" @click="navigateLink(backPage, $event)">{{ backLabel }}</Sidebar.MenuButton>
         <Sidebar.Separator v-if="navigationContext !== 'workspace'" aria-hidden="true" />
-        <div class="paneled-workspace-demo__context-row" :data-collapsed="context.iconCollapsed || undefined">
+        <div v-if="!logoSidebarToggle || !context.iconCollapsed" class="paneled-workspace-demo__context-row" :data-collapsed="context.iconCollapsed || undefined">
           <PaneledWorkspaceHomeChatToolbar v-if="homeChatToolbar && navigationContext === 'workspace' && !context.iconCollapsed" v-model="chatNavigation" :is-mobile="context.isMobile" />
           <p v-else-if="!context.iconCollapsed" class="paneled-workspace-demo__context-label">{{ selectedProject ? "Project" : isSettings ? "Settings" : "Your work" }}</p>
-          <Sidebar.Trigger v-if="!context.isMobile" class="paneled-workspace-demo__pin"
+          <Sidebar.Trigger v-if="!context.isMobile && !logoSidebarToggle" class="paneled-workspace-demo__pin"
             :aria-label="navigationOpen ? 'Collapse sidebar' : 'Expand sidebar'">
             <component :is="navigationOpen ? ChevronsLeft : ChevronsRight" aria-hidden="true" />
           </Sidebar.Trigger>
@@ -490,6 +495,7 @@ onBeforeUnmount(() => { railObserver?.disconnect(); cancelAnimationFrame(navigat
         <PaneledWorkspaceFeatureFlags :rail-on-bottom="railOnBottom"
           :inset-header="insetHeader" @update:inset-header="setStoredInsetHeader"
           :centered-search="centeredSearch" @update:centered-search="setCenteredSearch"
+          :logo-sidebar-toggle="logoSidebarToggle" @update:logo-sidebar-toggle="setLogoSidebarToggle"
           :sidebar-search="sidebarSearch" @update:sidebar-search="setSidebarSearch"
           :home-chat-toolbar="homeChatToolbar" @update:home-chat-toolbar="setHomeChatToolbar"
           :smart-resize="smartResize" @update:smart-resize="setSmartResize"
