@@ -85,13 +85,13 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
     await open(page);
     await toggleFeature(page);
     await page.emulateMedia({ reducedMotion });
-    for (const name of ["Clickable Projects heading", "Projects section header", "Collapsible projects"]) {
+    for (const name of ["Projects section header", "Single Projects row"]) {
       await page.getByRole("button", { name: "Feature flags", exact: true }).click();
       await page.getByRole("menuitemcheckbox", { name, exact: true }).click();
     }
     const nav = navigation(page);
-    const heading = nav.getByRole("link", { name: "My Projects", exact: true });
-    const source = nav.locator(".paneled-nav-section__content");
+    const source = nav.locator(".paneled-workspace-demo__group-heading").filter({ has: page.getByRole("link", { name: "Projects", exact: true }) });
+    const heading = source.getByRole("link", { name: "Projects", exact: true });
     const pin = source.getByRole("button", { name: "Unpin All projects", exact: true });
     const create = source.getByRole("button", { name: "Create project", exact: true });
     await page.mouse.click(700, 300);
@@ -105,7 +105,7 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
     await expect(create).toHaveCSS("pointer-events", "none");
     expect(await pin.boundingBox()).toEqual(createBox);
     await pin.hover();
-    const disclosure = nav.getByRole("button", { name: "Collapse My Projects", exact: true });
+    const disclosure = nav.getByRole("button", { name: "Collapse projects", exact: true });
     await expect(disclosure).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await page.mouse.move(700, 300);
     await heading.focus();

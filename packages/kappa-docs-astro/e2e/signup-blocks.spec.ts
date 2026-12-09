@@ -63,11 +63,11 @@ test("complete signup keeps the dicehub account fields and demo actions local", 
   await expect(fullName).toHaveCSS("border-radius", "2px");
   await expect(fullName).toHaveCSS("border-width", "1px");
   await fullName.hover();
-  await expect(fullName).toHaveCSS("border-color", "rgb(36, 122, 183)");
+  await expect(fullName).toHaveCSS("border-color", "rgb(173, 173, 173)");
   await expect(fullName).toHaveCSS("box-shadow", "none");
   await fullName.click();
   await expect(fullName).toHaveCSS("border-color", "rgb(36, 122, 183)");
-  await expect(fullName).toHaveCSS("box-shadow", "rgb(36, 122, 183) 0px 0px 5px 0px");
+  await expect(fullName).toHaveCSS("box-shadow", "rgba(36, 122, 183, 0.2) 0px 0px 0px 2px");
   await expect(complete.getByLabel("First name")).toHaveCount(0);
   await expect(complete.getByLabel("Last name")).toHaveCount(0);
   await expect(complete.getByLabel("Email address")).toHaveAttribute("autocomplete", "email");

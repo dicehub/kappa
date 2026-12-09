@@ -104,12 +104,15 @@ test.describe("Input documentation", () => {
     await expect(apiKey).toHaveCSS("border-color", "rgb(220, 220, 220)");
     await expect(apiKey).toHaveCSS("box-shadow", "none");
     await apiKey.hover();
-    await expect(apiKey).toHaveCSS("border-color", "rgb(36, 122, 183)");
+    await expect(apiKey).toHaveCSS("border-color", "rgb(173, 173, 173)");
     await expect(apiKey).toHaveCSS("box-shadow", "none");
     await apiKey.click();
     await expect(apiKey).toHaveCSS("border-color", "rgb(36, 122, 183)");
-    await expect(apiKey).toHaveCSS("box-shadow", "rgb(36, 122, 183) 0px 0px 5px 0px");
+    await expect(apiKey).toHaveCSS("box-shadow", "rgba(36, 122, 183, 0.2) 0px 0px 0px 2px");
     await expect(apiKey).toBeFocused();
+    await apiKey.press("Tab");
+    await expect(apiKey).toHaveCSS("border-color", "rgb(173, 173, 173)");
+    await expect(apiKey).toHaveCSS("box-shadow", "none");
 
     const controlled = demo(page, "controlled");
     const caseName = controlled.getByRole("textbox", { name: "Case name" });
@@ -235,6 +238,9 @@ test.describe("Input documentation", () => {
     await expect
       .poll(() => input.evaluate((element) => getComputedStyle(element).backgroundColor))
       .not.toBe(lightBackground);
+    await input.hover();
+    await expect(input).toHaveCSS("border-color", "rgb(115, 115, 123)");
+    await expect(input).toHaveCSS("box-shadow", "none");
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();

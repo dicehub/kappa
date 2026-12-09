@@ -116,13 +116,8 @@ test("credential and email-only forms keep demo actions local", async ({ page })
   await expect(email).toHaveCSS("border-radius", "2px");
   await email.focus();
   await expect(email).toHaveCSS("border-color", "rgb(36, 122, 183)");
-  const emailFocus = await email.evaluate(element => {
-    const style = getComputedStyle(element);
-    return { boxShadow: style.boxShadow, outlineColor: style.outlineColor };
-  });
-  expect(emailFocus.outlineColor).toBe("rgba(0, 0, 0, 0)");
-  expect(emailFocus.boxShadow).toContain("rgb(36, 122, 183)");
-  expect(emailFocus.boxShadow).toContain("0px 0px 5px 0px");
+  await expect(email).toHaveCSS("outline-color", "rgba(0, 0, 0, 0)");
+  await expect(email).toHaveCSS("box-shadow", "rgba(36, 122, 183, 0.2) 0px 0px 0px 2px");
   await expect(email).not.toHaveAttribute("placeholder", /.+/);
   await email.fill("hey@example.com");
   const password = simple.getByLabel("Password", { exact: true });

@@ -16,6 +16,7 @@ const projectGuide = defineModel<boolean>("projectGuide", { required: true });
 const projectHeadingLink = defineModel<boolean>("projectHeadingLink", { required: true });
 const collapsibleProjects = defineModel<boolean>("collapsibleProjects", { required: true });
 const projectsSection = defineModel<boolean>("projectsSection", { required: true });
+const singleProjectsRow = defineModel<boolean>("singleProjectsRow", { required: true });
 const compactShowMore = defineModel<boolean>("compactShowMore", { required: true });
 const pinnedSection = defineModel<boolean>("pinnedSection", { required: true });
 </script>
@@ -65,6 +66,9 @@ const pinnedSection = defineModel<boolean>("pinnedSection", { required: true });
           </Dropdown.CheckboxItem>
           <Dropdown.CheckboxItem v-model:checked="projectsSection" value="projects-section" close-on-select>
             Projects section header
+          </Dropdown.CheckboxItem>
+          <Dropdown.CheckboxItem v-model:checked="singleProjectsRow" value="single-projects-row" close-on-select>
+            Single Projects row
           </Dropdown.CheckboxItem>
           <Dropdown.CheckboxItem v-model:checked="compactShowMore" value="compact-show-more" close-on-select>
             Compact Show more

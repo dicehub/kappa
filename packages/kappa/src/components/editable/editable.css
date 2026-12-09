@@ -86,7 +86,7 @@
   text-align: start;
   transition:
     background-color 120ms ease,
-    border-color 120ms ease,
+    border-color 160ms ease,
     color 120ms ease,
     outline-color 120ms ease;
 }
@@ -116,7 +116,7 @@
 
 .kappa-editable__input {
   background: var(--kappa-control, #ffffff);
-  border-color: var(--kappa-line, #e3e6eb);
+  border-color: var(--kappa-input-border, #dcdcdc);
   box-shadow: none;
   line-height: 1.35;
 }
@@ -126,13 +126,14 @@
   opacity: 1;
 }
 
-.kappa-editable__input:hover:not(:disabled, :read-only) {
-  border-color: var(--kappa-subtle, #6c7480);
+.kappa-editable__input:where(:hover:not(:disabled, :read-only)) {
+  border-color: var(--kappa-input-border-hover, #adadad);
 }
 
 .kappa-editable__input:focus-visible {
-  border-color: var(--kappa-focus, #4c63ff);
-  outline-color: var(--kappa-focus, #4c63ff);
+  border-color: var(--kappa-focus, #247ab7);
+  outline-color: var(--kappa-focus-soft, rgba(36, 122, 183, 0.2));
+  outline-offset: 0;
 }
 
 .kappa-editable__input[data-invalid],

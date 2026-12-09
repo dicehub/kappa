@@ -43,7 +43,7 @@ for (const inset of [false, true]) {
     await close.click();
     await page.mouse.move(900, 50);
     await expect(open).toHaveAttribute("aria-expanded", "false");
-    await expect(home).toBeHidden();
+    await expect(home).toHaveCount(0);
     const surface = open.locator(".paneled-brand-toggle__surface");
     await expect(glyph).toHaveCSS("opacity", "1");
     expect(await glyphCenter()).toBeCloseTo(brandPosition, 1);

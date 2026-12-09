@@ -16,6 +16,7 @@ export interface NavigationCategory {
   headingOnly?: boolean;
   headingLink?: boolean;
   iconCollapsible?: boolean;
+  singleRow?: boolean;
   remainingCount?: number;
   action?: { label: string; icon: Component };
 }

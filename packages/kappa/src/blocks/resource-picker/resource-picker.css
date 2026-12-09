@@ -28,17 +28,7 @@
 
 .kappa-resource-picker__search .kappa-input {
   padding-inline: 0.75rem;
-  border-color: var(--kappa-input-border, #dcdcdc);
   border-radius: 0.125rem;
-}
-
-.kappa-resource-picker__search .kappa-input:hover:not(:disabled),
-.kappa-resource-picker__search .kappa-input:focus-visible {
-  border-color: var(--kappa-focus, #247ab7);
-}
-
-.kappa-resource-picker__search .kappa-input:focus-visible {
-  box-shadow: 0 0 5px var(--kappa-focus, #247ab7);
 }
 
 .kappa-resource-picker__results {

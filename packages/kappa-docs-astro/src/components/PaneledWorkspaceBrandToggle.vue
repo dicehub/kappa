@@ -14,7 +14,7 @@ watch([() => props.collapsed, () => props.enabled], () => {
 <template>
   <slot v-if="!enabled" />
   <div v-else class="paneled-brand-toggle" :data-collapsed="collapsed || undefined">
-    <div class="paneled-brand-toggle__home" :inert="collapsed"><slot /></div>
+    <div class="paneled-brand-toggle__home" :inert="collapsed" :aria-hidden="collapsed || undefined"><slot /></div>
     <Tooltip.Root :open-delay="400" :close-delay="0" :positioning="{ placement: 'right', gutter: 8 }">
       <Tooltip.Trigger as-child>
         <Sidebar.Trigger

@@ -408,7 +408,15 @@ export const themeTokens: ThemeToken[] = [
     light: "#dcdcdc",
     dark: "#52525b",
     preview: "background",
-    compatibility: "Decorative boundary; interactive hover and focus use --kappa-focus.",
+    compatibility: "Decorative boundary. Editable fields use --kappa-input-border-hover on hover and --kappa-focus on focus.",
+  },
+  {
+    name: "--kappa-input-border-hover",
+    group: "border",
+    description: "Neutral border for an editable field under the pointer.",
+    light: "#adadad",
+    dark: "#73737b",
+    preview: "background",
   },
   {
     name: "--kappa-line-strong",

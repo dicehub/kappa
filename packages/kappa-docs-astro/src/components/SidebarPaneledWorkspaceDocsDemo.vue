@@ -45,7 +45,7 @@ import { Activity, ArrowUpRight, ChevronsLeft, ChevronsRight, ChevronsUpDown, Ci
 
 const props = withDefaults(defineProps<{ standalone?: boolean }>(), { standalone: false });
 const root = ref<HTMLElement>();
-const { logoSidebarToggle, setLogoSidebarToggle, smartResize, setSmartResize, showSnapGuide, setShowSnapGuide, insetHeader, setStoredInsetHeader, centeredSearch, setCenteredSearch, sidebarSearch, setSidebarSearch, homeChatToolbar, setHomeChatToolbar, dotMatrixProjectIcons, setDotMatrixProjectIcons, projectGuide, setProjectGuide, projectHeadingLink, setProjectHeadingLink, collapsibleProjects, setCollapsibleProjects, projectsSection, setProjectsSection, compactShowMore, setCompactShowMore, pinnedSection, setPinnedSection } = usePaneledWorkspaceLayout();
+const { logoSidebarToggle, setLogoSidebarToggle, smartResize, setSmartResize, showSnapGuide, setShowSnapGuide, insetHeader, setStoredInsetHeader, centeredSearch, setCenteredSearch, sidebarSearch, setSidebarSearch, homeChatToolbar, setHomeChatToolbar, dotMatrixProjectIcons, setDotMatrixProjectIcons, projectGuide, setProjectGuide, projectHeadingLink, setProjectHeadingLink, collapsibleProjects, setCollapsibleProjects, projectsSection, setProjectsSection, singleProjectsRow, setSingleProjectsRow, compactShowMore, setCompactShowMore, pinnedSection, setPinnedSection } = usePaneledWorkspaceLayout();
 const panelToolbar = ref<HTMLElement>();
 const pageContent = ref<HTMLElement>();
 usePaneledSearchCenter(panelToolbar, pageContent, computed(() => insetHeader.value && centeredSearch.value));
@@ -60,8 +60,14 @@ watch([homeChatToolbar, navigationContext, namespace], () => { chatNavigation.va
 const visibleProjectCount = ref(6);
 const workspaceGroupsOpen = ref<Record<string, boolean>>({});
 const workspaceCategories = computed(() => defaultWorkspaceCategories.map(group => {
-  if (group.label === "Projects") return { ...group, collapsible: collapsibleProjects.value, iconCollapsible: collapsibleProjects.value, headingLink: projectHeadingLink.value, pages: [...(projectHeadingLink.value ? [] : ["All projects"]), ...workspaceProjects.value.slice(0, visibleProjectCount.value).map(project => project.code)], remainingCount: Math.max(0, workspaceProjects.value.length - visibleProjectCount.value) };
-  return group;
+  if (group.label !== "Projects") return group;
+  const headingLink = singleProjectsRow.value || projectHeadingLink.value;
+  const collapsible = singleProjectsRow.value || collapsibleProjects.value;
+  return {
+    ...group, headingLink, collapsible, iconCollapsible: collapsible, singleRow: singleProjectsRow.value,
+    pages: [...(headingLink ? [] : ["All projects"]), ...workspaceProjects.value.slice(0, visibleProjectCount.value).map(project => project.code)],
+    remainingCount: Math.max(0, workspaceProjects.value.length - visibleProjectCount.value),
+  };
 }));
 function showMoreItems(category: string) {
   if (category === "Projects") visibleProjectCount.value = workspaceProjects.value.length;
@@ -350,7 +356,7 @@ onBeforeUnmount(() => { railObserver?.disconnect(); cancelAnimationFrame(navigat
           :pinned-section="pinnedSection" :pinned-pages="pinnedPages" @update:pinned-pages="setPinnedPages"
           :categories="workspaceCategories" :view="view" :page-title="pageTitle" :project-name="lastProject.name"
           :icon-collapsed="context.iconCollapsed" :is-mobile="context.isMobile" :menu-open="workspaceMenuOpen" :run-count="compute.runs.length"
-          :href-for-page="breadcrumbHref" :page-label="pageLabel" :page-avatar="pageAvatar" :project-guide="projectGuide" :projects-section="projectsSection" :compact-show-more="compactShowMore"
+          :href-for-page="breadcrumbHref" :page-label="pageLabel" :page-avatar="pageAvatar" :project-guide="projectGuide" :projects-section="projectsSection && !singleProjectsRow" :compact-show-more="compactShowMore"
           @navigate="navigateLink" @show-more="showMoreItems" @create-project="navigate('New project')" @create-run="createRun" />
       </template>
       <template #footer="context">
@@ -505,6 +511,7 @@ onBeforeUnmount(() => { railObserver?.disconnect(); cancelAnimationFrame(navigat
           :project-heading-link="projectHeadingLink" @update:project-heading-link="setProjectHeadingLink"
           :collapsible-projects="collapsibleProjects" @update:collapsible-projects="setCollapsibleProjects"
           :projects-section="projectsSection" @update:projects-section="setProjectsSection"
+          :single-projects-row="singleProjectsRow" @update:single-projects-row="setSingleProjectsRow"
           :compact-show-more="compactShowMore" @update:compact-show-more="setCompactShowMore"
           :pinned-section="pinnedSection" @update:pinned-section="setPinnedSection" />
         <PaneledWorkspaceHelpMenu :rail-on-bottom="railOnBottom" :href-for-page="breadcrumbHref" @navigate="navigate" />

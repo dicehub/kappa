@@ -29,7 +29,8 @@ export function usePaneledWorkspaceLayout() {
   const [projectHeadingLink, setProjectHeadingLink] = useLayoutOption("project-heading-link");
   const [collapsibleProjects, setCollapsibleProjects] = useLayoutOption("collapsible-projects");
   const [projectsSection, setProjectsSection] = useLayoutOption("projects-section");
+  const [singleProjectsRow, setSingleProjectsRow] = useLayoutOption("single-projects-row");
   const [compactShowMore, setCompactShowMore] = useLayoutOption("compact-show-more");
   const [pinnedSection, setPinnedSection] = useLayoutOption("pinned-section");
-  return { logoSidebarToggle, setLogoSidebarToggle, smartResize, setSmartResize, showSnapGuide, setShowSnapGuide, insetHeader, setStoredInsetHeader, centeredSearch, setCenteredSearch, sidebarSearch, setSidebarSearch, homeChatToolbar, setHomeChatToolbar, dotMatrixProjectIcons, setDotMatrixProjectIcons, projectGuide, setProjectGuide, projectHeadingLink, setProjectHeadingLink, collapsibleProjects, setCollapsibleProjects, projectsSection, setProjectsSection, compactShowMore, setCompactShowMore, pinnedSection, setPinnedSection };
+  return { logoSidebarToggle, setLogoSidebarToggle, smartResize, setSmartResize, showSnapGuide, setShowSnapGuide, insetHeader, setStoredInsetHeader, centeredSearch, setCenteredSearch, sidebarSearch, setSidebarSearch, homeChatToolbar, setHomeChatToolbar, dotMatrixProjectIcons, setDotMatrixProjectIcons, projectGuide, setProjectGuide, projectHeadingLink, setProjectHeadingLink, collapsibleProjects, setCollapsibleProjects, projectsSection, setProjectsSection, singleProjectsRow, setSingleProjectsRow, compactShowMore, setCompactShowMore, pinnedSection, setPinnedSection };
 }

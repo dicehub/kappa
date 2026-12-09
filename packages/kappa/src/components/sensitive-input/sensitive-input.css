@@ -59,13 +59,13 @@
   min-block-size: var(--kappa-sensitive-input-height);
   align-items: center;
   overflow: visible;
-  border: 1px solid var(--kappa-line, #e3e6eb);
+  border: 1px solid var(--kappa-input-border, #dcdcdc);
   border-radius: var(--kappa-sensitive-input-radius);
   background: var(--kappa-control, #ffffff);
   color: var(--kappa-default, #17191f);
   transition:
     background-color 120ms ease,
-    border-color 120ms ease,
+    border-color 160ms ease,
     box-shadow 120ms ease;
 }
 
@@ -73,14 +73,13 @@
   cursor: pointer;
 }
 
-.kappa-sensitive-input__control:hover:not([data-disabled], [data-readonly]) {
-  border-color: var(--kappa-subtle, #6c7480);
+.kappa-sensitive-input__control:where(:hover:not([data-disabled], [data-readonly])) {
+  border-color: var(--kappa-input-border-hover, #adadad);
 }
 
 .kappa-sensitive-input__control:focus-within {
-  border-color: var(--kappa-focus, #4c63ff);
-  outline: 2px solid var(--kappa-focus, #4c63ff);
-  outline-offset: 1px;
+  border-color: var(--kappa-focus, #247ab7);
+  outline: 2px solid var(--kappa-focus-soft, rgba(36, 122, 183, 0.2));
 }
 
 .kappa-sensitive-input__control[data-invalid] {

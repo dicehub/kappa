@@ -122,3 +122,41 @@ test.describe("touch navigation", () => {
     await expect(page.getByRole("button", { name: "Projects section", exact: true })).toHaveAttribute("aria-expanded", "false");
   });
 });
+
+for (const separateHeader of [false, true]) {
+  test(`Single Projects row saves its own flag and restores the previous layout (section header: ${separateHeader})`, async ({ page }) => {
+    await open(page);
+    const nav = page.getByRole("navigation", { name: "Paneled workspace navigation", exact: true });
+    const flags = page.getByRole("button", { name: "Feature flags", exact: true });
+    const singleRow = page.getByRole("menuitemcheckbox", { name: "Single Projects row", exact: true });
+    const section = nav.getByRole("button", { name: "Projects section", exact: true });
+    const projects = nav.getByRole("link", { name: "Projects", exact: true });
+    if (separateHeader) await toggleFlag(page, "Projects section header");
+    await flags.click();
+    await expect(singleRow).not.toBeChecked();
+    await singleRow.click();
+    await expect(section).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "Overview", exact: true })).toHaveCount(0);
+    const collapse = nav.getByRole("button", { name: "Collapse projects", exact: true });
+    await expect(collapse.locator("svg")).toHaveCSS("opacity", "1");
+    await collapse.press("Space");
+    await expect(nav.getByRole("link", { name: "Wind Aero Study", exact: true })).toBeHidden();
+    await projects.click();
+    await expect(projects).toHaveAttribute("aria-current", "page");
+    await expect(page).toHaveURL(/view=All\+projects$/);
+    await expect(nav.getByRole("button", { name: "Expand projects", exact: true })).toBeVisible();
+    await projects.hover();
+    await nav.getByRole("button", { name: "Create project", exact: true }).click();
+    await expect(page).toHaveURL(/view=New\+project$/);
+    await page.reload();
+    await expect(projects).toBeVisible();
+    await flags.click();
+    await expect(singleRow).toBeChecked();
+    const headerFlag = page.getByRole("menuitemcheckbox", { name: "Projects section header", exact: true });
+    await expect(headerFlag).toHaveAttribute("aria-checked", String(separateHeader));
+    await singleRow.click();
+    await expect(section).toHaveCount(separateHeader ? 1 : 0);
+    await expect(nav.getByRole("heading", { name: separateHeader ? "My Projects" : "Projects", exact: true })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Overview", exact: true })).toBeVisible();
+  });
+}
