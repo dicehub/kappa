@@ -23,6 +23,7 @@ const emit = defineEmits<{ search: [] }>();
 
 <style>
 .paneled-workspace-demo .paneled-workspace-demo__navigation .paneled-workspace-demo__sidebar-search.kappa-app-shell__search {
+  --kappa-shell-search-surface: transparent;
   position: static;
   translate: none;
   inline-size: 100%;
@@ -30,13 +31,15 @@ const emit = defineEmits<{ search: [] }>();
   max-inline-size: none;
   margin-block-end: 0.5rem;
 }
+.paneled-workspace-demo .paneled-workspace-demo__navigation .paneled-workspace-demo__sidebar-search:hover {
+  --kappa-shell-search-surface: var(--kappa-shell-nav-scroll-shadow);
+}
 .paneled-workspace-demo .paneled-workspace-demo__navigation .paneled-workspace-demo__sidebar-search[data-collapsed] {
   inline-size: 1.75rem;
   block-size: 1.75rem;
   justify-content: center;
   padding: 0.25rem;
   border-color: transparent;
-  background: transparent;
 }
 .paneled-workspace-demo__sidebar-search[data-collapsed] .kappa-button__label { display: none; }
 </style>

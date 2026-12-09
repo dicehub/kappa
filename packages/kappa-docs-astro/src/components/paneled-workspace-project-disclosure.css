@@ -37,9 +37,10 @@
 }
 .paneled-project-disclosure > svg { grid-area: 1 / 1; inline-size: 1rem; block-size: 1rem; pointer-events: none; }
 .paneled-project-disclosure__chevron { opacity: 0; }
+.paneled-project-disclosure__chevron:only-child { opacity: 1; inline-size: 0.875rem; block-size: 0.875rem; }
 .paneled-project-disclosure[data-state="open"] .paneled-project-disclosure__chevron { transform: rotate(90deg); }
-.paneled-project-disclosure:is(:hover, :focus-visible) .paneled-project-disclosure__icon { opacity: 0; }
-.paneled-project-disclosure:is(:hover, :focus-visible) .paneled-project-disclosure__chevron { opacity: 1; }
+.paneled-workspace-demo__group-heading:is(:hover, :has(:focus-visible)) .paneled-project-disclosure__icon { opacity: 0; }
+.paneled-workspace-demo__group-heading:is(:hover, :has(:focus-visible)) .paneled-project-disclosure__chevron { opacity: 1; }
 @media (hover: none) {
   .paneled-project-disclosure .paneled-project-disclosure__icon { opacity: 0; }
   .paneled-project-disclosure .paneled-project-disclosure__chevron { opacity: 1; }

@@ -13,7 +13,7 @@
   min-block-size: var(--kappa-input-group-height);
   align-items: stretch;
   overflow: hidden;
-  border: 1px solid var(--kappa-line, #e3e6eb);
+  border: 1px solid var(--kappa-input-border, #dcdcdc);
   border-radius: var(--kappa-input-group-radius);
   background: var(--kappa-control, #ffffff);
   color: var(--kappa-default, #17191f);
@@ -23,7 +23,7 @@
   line-height: 1.35;
   transition:
     background-color 120ms ease,
-    border-color 120ms ease,
+    border-color 160ms ease,
     box-shadow 120ms ease,
     color 120ms ease;
 }
@@ -54,13 +54,13 @@
   --kappa-input-group-icon-size: 1.125rem;
 }
 
-.kappa-input-group:hover:not([data-disabled]) {
-  border-color: var(--kappa-subtle, #6c7480);
+.kappa-input-group:where(:hover:not([data-disabled], :has(> [data-slot="input-group-control"]:is(:disabled, [readonly])))) {
+  border-color: var(--kappa-input-border-hover, #adadad);
 }
 
 .kappa-input-group:focus-within {
   border-color: var(--kappa-focus, #4c63ff);
-  box-shadow: 0 0 0 3px var(--kappa-focus-soft, rgba(76, 99, 255, 0.16));
+  box-shadow: 0 0 0 2px var(--kappa-focus-soft, rgba(36, 122, 183, 0.2));
 }
 
 .kappa-input-group[data-invalid],
@@ -76,7 +76,7 @@
     > [data-slot="input-group-control"][data-invalid]:focus,
     > [data-slot="input-group-control"][aria-invalid="true"]:focus
   ) {
-  box-shadow: 0 0 0 3px var(--kappa-danger-soft, rgba(180, 35, 24, 0.16));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--kappa-danger, #b42318) 30%, transparent);
 }
 
 .kappa-input-group[data-disabled] {
@@ -275,7 +275,7 @@
 
   .kappa-input-group:focus-within {
     border-color: Highlight;
-    box-shadow: 0 0 0 2px Highlight;
+    outline: 2px solid Highlight;
   }
 
   .kappa-input-group[data-invalid],

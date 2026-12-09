@@ -20,6 +20,13 @@ for (const inset of [false, true]) {
     await expect(flags).toBeFocused();
     await expect(search).toHaveCount(1);
     await expect(sidebarSearch).toBeVisible();
+    await expect(sidebarSearch).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    const shortcut = sidebarSearch.locator('[data-slot="kbd-group"]');
+    await expect(shortcut).toHaveText("Ctrl+K");
+    await expect(shortcut).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(shortcut).toHaveCSS("border-top-width", "0px");
+    await sidebarSearch.hover();
+    await expect(sidebarSearch).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await sidebarSearch.click();
     await expect(input).toBeFocused();
     await input.press("Escape");

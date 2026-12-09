@@ -4,7 +4,7 @@ import { workspaceProjects, type WorkspaceProject } from "./paneled-workspace-pr
 import { isWorkspaceSettingsPage, settingsPageTitle, type WorkspaceNavigationContext } from "./paneled-workspace-settings";
 
 // Navigation state belongs to the example. Sidebar parts do not depend on a router.
-export function usePaneledWorkspaceLocation(standalone: boolean) {
+export function usePaneledWorkspaceLocation(standalone: boolean, chat: { currentId: () => string; restoreThread: (id: string) => boolean }) {
   const projects = ref(workspaceProjects.map(project => ({ ...project })));
   const view = ref("Simulation runs");
   const selectedProject = ref<WorkspaceProject>();
@@ -34,10 +34,17 @@ export function usePaneledWorkspaceLocation(standalone: boolean) {
     if (selectedProject.value && name.trim()) selectedProject.value.name = name.trim();
   }
 
-  function hrefForPage(page: string) {
-    const target = destination(page);
-    const params = new URLSearchParams({ view: target.page });
+  function writePage(params: URLSearchParams, target: ReturnType<typeof destination>) {
+    params.set("view", target.page);
     if (target.project) params.set("project", target.project.code);
+    else params.delete("project");
+    if (target.page === "Chat") params.set("thread", chat.currentId());
+    else params.delete("thread");
+  }
+
+  function hrefForPage(page: string) {
+    const params = new URLSearchParams();
+    writePage(params, destination(page));
     return `${standalone ? "" : "/examples/appshell/paneled-workspace"}?${params}`;
   }
 
@@ -50,9 +57,7 @@ export function usePaneledWorkspaceLocation(standalone: boolean) {
     if (target.project) lastProject.value = target.project;
     if (standalone && updateLocation) {
       const url = new URL(window.location.href);
-      url.searchParams.set("view", target.page);
-      if (target.project) url.searchParams.set("project", target.project.code);
-      else url.searchParams.delete("project");
+      writePage(url.searchParams, target);
       if (url.href !== window.location.href) window.history.pushState(null, "", url);
     }
     return contextChanged;
@@ -60,11 +65,12 @@ export function usePaneledWorkspaceLocation(standalone: boolean) {
 
   function readLocation() {
     const url = new URL(window.location.href);
-    // An empty code explicitly leaves the previous project on browser Back.
-    selectPage(url.searchParams.get("view") ?? "Simulation runs", false, url.searchParams.get("project") ?? "");
-    url.searchParams.set("view", view.value);
-    if (selectedProject.value) url.searchParams.set("project", selectedProject.value.code);
-    else url.searchParams.delete("project");
+    let page = url.searchParams.get("view") ?? "Simulation runs";
+    const thread = url.searchParams.get("thread");
+    // Threads belong to this session. An expired bookmark opens the dashboard.
+    if (page === "Chat" && thread !== null && !chat.restoreThread(thread)) page = "Dashboard";
+    selectPage(page, false, url.searchParams.get("project") ?? "");
+    writePage(url.searchParams, { page: view.value, project: selectedProject.value });
     if (url.href !== window.location.href) window.history.replaceState(null, "", url);
   }
 

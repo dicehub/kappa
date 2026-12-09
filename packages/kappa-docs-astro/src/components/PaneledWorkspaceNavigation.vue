@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, useId, watch, type ComponentPublicInstance } from "vue";
+import type { WorkspaceProject } from "./paneled-workspace-projects";
 import { Sidebar } from "@dicehub/kappa/components/sidebar";
-import { Avatar } from "@dicehub/kappa/components/avatar";
+import PaneledWorkspaceProjectAvatar from "./PaneledWorkspaceProjectAvatar.vue";
 import { ToolbarButton } from "@dicehub/kappa/components/button";
 import { HoverCard } from "@dicehub/kappa/components/hover-card";
 import { ChevronDown, ChevronRight, Folders } from "@lucide/vue";
 import type { NavigationCategory } from "./paneled-workspace-navigation";
 import { usePaneledFlyoutIntent } from "./use-paneled-flyout-intent";
 import PaneledWorkspaceProjectDisclosure from "./PaneledWorkspaceProjectDisclosure.vue";
-import PaneledWorkspaceProjectsSection from "./PaneledWorkspaceProjectsSection.vue";
+import PaneledWorkspaceNavSection from "./PaneledWorkspaceNavSection.vue";
 import PaneledWorkspacePinAction from "./PaneledWorkspacePinAction.vue";
 import { pinnableWorkspacePages } from "./use-paneled-workspace-pins";
 
@@ -23,7 +24,7 @@ const props = defineProps<{
   label: string;
   hrefForPage: (page: string) => string;
   pageLabel?: (page: string) => string;
-  pageAvatar?: (page: string) => { name: string; avatarSrc?: string } | undefined;
+  pageAvatar?: (page: string) => WorkspaceProject | undefined;
   projectGuide?: boolean;
   projectsSection?: boolean;
   compactShowMore?: boolean;
@@ -39,14 +40,13 @@ const isGroupOpen = (group: NavigationCategory) => group.collapsible === false |
 const hasFlyout = (group: NavigationCategory) => props.iconCollapsed || (!group.iconCollapsible && !isGroupOpen(group));
 const isGroupPage = (group: NavigationCategory) => props.view === (group.page ?? group.label);
 const hasProjectsSection = (group: NavigationCategory) => props.projectsSection && group.label === "Projects";
+const showProjectsSeparator = (group: NavigationCategory) => group.headingLink && !group.singleRow && !hasProjectsSection(group);
 const groupLabel = (group: NavigationCategory) => hasProjectsSection(group) ? "My Projects" : group.label;
 const flyout = ref("");
 const flyoutOwner = useId();
 const { corridor, pointTrigger, leaveTrigger, enterContent } = usePaneledFlyoutIntent(flyout, flyoutOwner);
 let focusFrame = 0;
 const navigationLabel = (page: string) => page === "All projects" ? "Overview" : props.pageLabel?.(page) ?? page;
-const characters = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-const avatarInitial = (page: string) => characters.segment(props.pageAvatar?.(page)?.name.trim() ?? "")[Symbol.iterator]().next().value?.segment.toUpperCase() ?? "";
 function runGroupAction(group: NavigationCategory) {
   if (flyout.value === group.label) closeFlyout(group.label);
   else flyout.value = "";
@@ -102,14 +102,18 @@ onBeforeUnmount(() => cancelAnimationFrame(focusFrame));
   <Sidebar.Content ref="root" :aria-label="label">
     <slot name="before" />
     <Sidebar.Menu><slot /></Sidebar.Menu>
-    <div v-for="group in categories" :key="group.label" class="paneled-workspace-demo__nav-group" :data-heading-link="group.headingLink && !hasProjectsSection(group) || undefined">
-      <Sidebar.Separator v-if="group.headingLink && !hasProjectsSection(group)" class="paneled-workspace-demo__projects-separator" aria-hidden="true" />
-      <PaneledWorkspaceProjectsSection :enabled="!!hasProjectsSection(group) && !iconCollapsed" :open="groupsOpen['Projects section'] ?? true" @update:open="setGroupOpen('Projects section', $event); flyout = ''">
+    <slot name="sections" />
+    <div v-for="group in categories" :key="group.label" class="paneled-workspace-demo__nav-group" :data-heading-link="showProjectsSeparator(group) || undefined">
+      <Sidebar.Separator v-if="showProjectsSeparator(group)" class="paneled-workspace-demo__projects-separator" aria-hidden="true" />
+      <PaneledWorkspaceNavSection label="Projects" :enabled="!!hasProjectsSection(group) && !iconCollapsed" :open="groupsOpen['Projects section'] ?? true" @update:open="setGroupOpen('Projects section', $event); flyout = ''">
+      <template #action>
+        <ToolbarButton v-if="group.action" size="sm" :icon="group.action.icon" :tooltip="group.action.label" @click="runGroupAction(group)" />
+      </template>
       <HoverCard.Root :open="active && flyout === group.label && !isMobile && hasFlyout(group)" :disabled="!active || isMobile || !hasFlyout(group)" :open-delay="0" :close-delay="5" :positioning="{ placement: 'right-start', strategy: 'fixed', gutter: 10 }" @update:open="updateFlyout(group.label, $event)">
         <HoverCard.Trigger v-if="iconCollapsed" as-child><Sidebar.MenuButton :icon="group.icon" :aria-label="groupLabel(group)" :href="group.page ? hrefForPage(group.page) : undefined" :active="isGroupPage(group)" :data-paneled-group="group.label" @pointermove="pointTrigger(group.label, $event)" @pointerleave="leaveTrigger" :data-active-descendant="group.pages.includes(view) || undefined" :data-flyout-open="flyout === group.label || undefined" :aria-expanded="flyout === group.label" @click="group.page ? emit('navigate', group.page, $event) : flyout = group.label" @keydown.down.capture.prevent="focusFlyout(group.label)" @keydown.esc.stop.prevent="closeFlyout(group.label)">{{ groupLabel(group) }}</Sidebar.MenuButton></HoverCard.Trigger>
         <component :is="group.collapsible === false ? 'div' : Sidebar.Collapsible" v-else v-bind="group.collapsible === false ? {} : { open: isGroupOpen(group) }" @update:open="setGroupOpen(group.label, $event); flyout = ''">
           <div v-if="group.collapsible === false || group.iconCollapsible" class="paneled-workspace-demo__group-heading" :class="{ 'paneled-workspace-demo__section-heading': group.headingOnly, 'paneled-pin-row': group.headingLink && canPin(group.page) }" :data-icon-collapse="group.iconCollapsible || undefined">
-            <PaneledWorkspaceProjectDisclosure v-if="group.iconCollapsible" :icon="group.icon" :expanded="isGroupOpen(group)" :label="hasProjectsSection(group) ? 'My Projects' : 'projects'" />
+            <PaneledWorkspaceProjectDisclosure v-if="group.iconCollapsible" :icon="group.singleRow ? undefined : group.icon" :expanded="isGroupOpen(group)" :label="hasProjectsSection(group) ? 'My Projects' : 'projects'" />
             <h3 v-if="group.headingOnly" :data-paneled-section-title="group.label" :data-linked="group.headingLink || undefined" :tabindex="group.headingLink ? undefined : -1">
               <Sidebar.MenuButton v-if="group.headingLink && group.page" :icon="group.iconCollapsible ? undefined : group.icon" class="paneled-workspace-demo__section-link" :href="hrefForPage(group.page)" :active="isGroupPage(group)" @click="emit('navigate', group.page, $event)">{{ groupLabel(group) }}</Sidebar.MenuButton>
               <template v-else>{{ groupLabel(group) }}</template>
@@ -124,10 +128,7 @@ onBeforeUnmount(() => cancelAnimationFrame(focusFrame));
             <Sidebar.MenuSubItem v-for="page in group.pages" :key="page" :class="{ 'paneled-pin-row': canPin(page) }">
               <Sidebar.MenuButton :href="hrefForPage(page)" :icon="!projectGuide && page === 'All projects' ? Folders : undefined" :active="view === page && (group.headingOnly || page !== group.page)" :class="{ 'paneled-workspace-demo__project-entry': pageAvatar?.(page) || page === 'All projects' }" @click="emit('navigate', page, $event)">
                 <template v-if="!projectGuide && pageAvatar?.(page)" #icon>
-                  <Avatar.Root class="paneled-workspace-demo__project-avatar kappa-app-shell__project-avatar" aria-hidden="true">
-                    <Avatar.Image v-if="pageAvatar?.(page)?.avatarSrc" :src="pageAvatar?.(page)?.avatarSrc" alt="" />
-                    <Avatar.Fallback>{{ avatarInitial(page) }}</Avatar.Fallback>
-                  </Avatar.Root>
+                  <PaneledWorkspaceProjectAvatar class="paneled-workspace-demo__project-avatar" :project="pageAvatar(page)!" />
                 </template>
                 <span :title="navigationLabel(page)">{{ navigationLabel(page) }}</span><span v-if="page === 'Simulation runs'" class="paneled-workspace-demo__count" aria-hidden="true">{{ runCount }}</span>
               </Sidebar.MenuButton>
@@ -152,10 +153,7 @@ onBeforeUnmount(() => cancelAnimationFrame(focusFrame));
             <div v-for="page in group.pages" :key="page" :class="{ 'paneled-pin-row': canPin(page) }">
             <a :href="hrefForPage(page)" :aria-current="view === page && (group.headingOnly || page !== group.page) ? 'page' : undefined" @click="emit('navigate', page, $event)">
               <Folders v-if="!projectGuide && page === 'All projects'" class="paneled-workspace-demo__overview-icon" aria-hidden="true" />
-              <Avatar.Root v-if="!projectGuide && pageAvatar?.(page)" class="paneled-workspace-demo__project-avatar kappa-app-shell__project-avatar" aria-hidden="true">
-                <Avatar.Image v-if="pageAvatar?.(page)?.avatarSrc" :src="pageAvatar?.(page)?.avatarSrc" alt="" />
-                <Avatar.Fallback>{{ avatarInitial(page) }}</Avatar.Fallback>
-              </Avatar.Root>
+              <PaneledWorkspaceProjectAvatar v-if="!projectGuide && pageAvatar?.(page)" class="paneled-workspace-demo__project-avatar" :project="pageAvatar(page)!" />
               <span :title="navigationLabel(page)">{{ navigationLabel(page) }}</span><span v-if="page === 'Simulation runs'" class="paneled-workspace-demo__count" aria-hidden="true">{{ runCount }}</span>
             </a>
             <PaneledWorkspacePinAction v-if="canPin(page)" :page="page" :label="page" :pinned="!!pinnedPages?.includes(page)" @toggle="emit('togglePin', $event)" />
@@ -164,7 +162,7 @@ onBeforeUnmount(() => cancelAnimationFrame(focusFrame));
           </nav>
         </HoverCard.Content>
       </HoverCard.Root>
-      </PaneledWorkspaceProjectsSection>
+      </PaneledWorkspaceNavSection>
     </div>
     <Sidebar.Menu v-if="$slots.after" class="paneled-workspace-demo__nav-footer"><slot name="after" /></Sidebar.Menu>
   </Sidebar.Content>

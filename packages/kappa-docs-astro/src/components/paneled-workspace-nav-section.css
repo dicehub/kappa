@@ -1,0 +1,30 @@
+.paneled-nav-section__heading { margin-block-end: 0.25rem; }
+.paneled-workspace-demo__navigation.kappa-sidebar .paneled-nav-section__trigger {
+  justify-content: flex-start;
+  gap: 0.25rem;
+  padding-inline: 0.5rem;
+  color: var(--kappa-subtle);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.paneled-workspace-demo__navigation.kappa-sidebar .paneled-nav-section__trigger > svg {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  transition: transform 100ms ease;
+}
+.paneled-nav-section__trigger[data-state="open"] > svg { transform: rotate(90deg); }
+.paneled-workspace-demo__navigation.kappa-sidebar .paneled-nav-section > .paneled-nav-section__content[data-state] { animation-duration: 100ms; }
+@media (prefers-reduced-motion: reduce) {
+  .paneled-workspace-demo__navigation.kappa-sidebar .paneled-nav-section__trigger > svg { transition: none; }
+}
+
+/* Let the scrollable navigation contain the sticky heading. */
+.paneled-nav-section[data-sticky] { display: contents; }
+.paneled-nav-section[data-sticky] > .paneled-nav-section__heading {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  margin-block-start: 0.75rem;
+  background: var(--kappa-paneled-chrome);
+}
+.paneled-workspace-demo__navigation .kappa-sidebar__content:has(> .paneled-nav-section[data-sticky]) { scroll-padding-block-start: 2rem; }

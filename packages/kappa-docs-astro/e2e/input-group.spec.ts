@@ -71,13 +71,16 @@ test.describe("Input Group documentation", () => {
     await expect(addons.nth(0)).toHaveAttribute("data-align", "inline-start");
     await expect(addons.nth(1)).toHaveAttribute("data-align", "inline-end");
     await expect(group.locator('[data-input-group-button]')).toHaveCount(1);
+    await input.hover();
+    await expect(group).toHaveCSS("border-color", "rgb(173, 173, 173)");
     await addons.nth(0).locator('[data-slot="input-group-text"]').click();
     await expect(input).toBeFocused();
 
     await input.fill("runs.example/api");
     await expect(preview.getByText("Ready to inspect runs.example/api")).toBeVisible();
     await input.focus();
-    await expect(group).toHaveCSS("border-color", /rgb\(/);
+    await input.hover();
+    await expect(group).toHaveCSS("border-color", "rgb(36, 122, 183)");
     const prefixGap = await preview.locator('[data-slot="input-group-text"]').evaluate((element) => {
       const icon = element.querySelector("svg");
       const textNode = [...element.childNodes].find(

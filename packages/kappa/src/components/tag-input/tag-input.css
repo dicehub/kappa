@@ -79,7 +79,7 @@
   gap: var(--kappa-tag-input-gap);
   padding-block: var(--kappa-tag-input-padding-block);
   padding-inline: var(--kappa-tag-input-padding-inline);
-  border: 1px solid var(--kappa-line, #e3e6eb);
+  border: 1px solid var(--kappa-input-border, #dcdcdc);
   border-radius: var(--kappa-tag-input-radius);
   background: var(--kappa-control, #ffffff);
   color: var(--kappa-default, #17191f);
@@ -87,17 +87,18 @@
   outline-offset: 1px;
   transition:
     background-color 120ms ease,
-    border-color 120ms ease,
+    border-color 160ms ease,
     outline-color 120ms ease;
 }
 
-.kappa-tag-input__control:hover:not([data-disabled], [data-readonly]) {
-  border-color: var(--kappa-subtle, #6c7480);
+.kappa-tag-input__control:where(:hover:not([data-disabled], [data-readonly])) {
+  border-color: var(--kappa-input-border-hover, #adadad);
 }
 
 .kappa-tag-input__control:where([data-focus], :focus-within) {
-  border-color: var(--kappa-focus, #4c63ff);
-  outline-color: var(--kappa-focus, #4c63ff);
+  border-color: var(--kappa-focus, #247ab7);
+  outline-color: var(--kappa-focus-soft, rgba(36, 122, 183, 0.2));
+  outline-offset: 0;
 }
 
 .kappa-tag-input__control[data-invalid] {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from "vue";
 import { Check, ChevronsUpDown, Search } from "@lucide/vue";
-import { Avatar } from "@dicehub/kappa/components/avatar";
+import PaneledWorkspaceProjectAvatar from "./PaneledWorkspaceProjectAvatar.vue";
 import { ToolbarButton } from "@dicehub/kappa/components/button";
 import { Breadcrumbs } from "@dicehub/kappa/components/breadcrumbs";
 import { CommandPalette, type CommandPaletteSelectOptions } from "@dicehub/kappa/components/command-palette";
@@ -25,8 +25,6 @@ const triggerId = useId();
 const sortedProjects = computed(() => [...props.projects].sort((a, b) => a.name.localeCompare(b.name, "en")));
 const projectLabel = (item: unknown) => (item as WorkspaceProject).name;
 const projectCode = (item: unknown) => (item as WorkspaceProject).code;
-const characters = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-const projectInitial = (name: string) => characters.segment(name.trim())[Symbol.iterator]().next().value?.segment.toUpperCase() ?? "";
 const matchesProject = (item: unknown, search: string) => {
   const project = item as WorkspaceProject;
   return `${project.name} ${project.code}`.toLowerCase().includes(search.trim().toLowerCase());
@@ -72,10 +70,7 @@ function allProjects(event: MouseEvent) {
     <Popover.Trigger v-else as-child>
       <ToolbarButton class="paneled-project-switcher__trigger" :data-compact="compact || undefined" :data-mobile="isMobile || undefined"
         :aria-label="`Switch project: ${project.name}`" :tooltip="`Switch project: ${project.name}`">
-        <Avatar.Root class="paneled-project-switcher__avatar kappa-app-shell__project-avatar" aria-hidden="true">
-          <Avatar.Image v-if="project.avatarSrc" :src="project.avatarSrc" alt="" />
-          <Avatar.Fallback>{{ projectInitial(project.name) }}</Avatar.Fallback>
-        </Avatar.Root>
+        <PaneledWorkspaceProjectAvatar class="paneled-project-switcher__avatar" :project="project" />
         <span class="paneled-project-switcher__name">{{ project.name }}</span>
         <ChevronsUpDown class="paneled-project-switcher__chevrons" :size="14" aria-hidden="true" />
       </ToolbarButton>
@@ -93,10 +88,7 @@ function allProjects(event: MouseEvent) {
             <CommandPalette.Item v-for="item in items" :key="projectCode(item)" :value="item"
               :data-current="projectCode(item) === project.code || undefined" :aria-current="projectCode(item) === project.code || undefined">
               <a :href="hrefForPage(projectCode(item))" :data-project-code="projectCode(item)" class="paneled-project-switcher__link" tabindex="-1">
-              <Avatar.Root class="paneled-project-switcher__avatar kappa-app-shell__project-avatar" aria-hidden="true">
-                <Avatar.Image v-if="(item as WorkspaceProject).avatarSrc" :src="(item as WorkspaceProject).avatarSrc" alt="" />
-                <Avatar.Fallback>{{ projectInitial(projectLabel(item)) }}</Avatar.Fallback>
-              </Avatar.Root>
+              <PaneledWorkspaceProjectAvatar class="paneled-project-switcher__avatar" :project="item as WorkspaceProject" />
               <span class="paneled-project-switcher__option-name">{{ projectLabel(item) }}</span>
               <span class="paneled-project-switcher__code">{{ projectCode(item) }}</span>
               <Check v-if="projectCode(item) === project.code" :size="16" class="paneled-project-switcher__check" aria-hidden="true" />

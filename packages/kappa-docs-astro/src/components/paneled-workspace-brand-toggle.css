@@ -1,0 +1,164 @@
+.paneled-workspace-demo .kappa-app-shell > .kappa-sidebar-layout__site-header:has(> .paneled-brand-toggle) {
+  padding-inline-start: 0;
+}
+.paneled-brand-toggle {
+  position: relative;
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--kappa-sidebar-width);
+  block-size: 2.5rem;
+  align-items: center;
+  justify-content: flex-end;
+  padding-inline-end: 0.5rem;
+}
+.paneled-brand-toggle[data-collapsed] { inline-size: var(--kappa-sidebar-collapsed-width); }
+.paneled-workspace-demo[data-inset-header] .paneled-brand-toggle {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-start: 0;
+  pointer-events: auto;
+}
+.paneled-brand-toggle__home {
+  position: absolute;
+  inset-inline-start: calc((var(--kappa-sidebar-collapsed-width) - 1.5rem) / 2);
+  display: flex;
+  align-items: center;
+}
+.paneled-brand-toggle[data-collapsed] .kappa-app-shell__wordmark { visibility: hidden; opacity: 0; }
+.paneled-brand-toggle__home .kappa-dicehub-logo--glyph { transform-origin: center; }
+
+.paneled-brand-toggle .paneled-brand-toggle__button {
+  position: relative;
+  display: grid;
+  inline-size: 2.5rem;
+  block-size: 3rem;
+  place-items: center;
+  padding: 0;
+  border-radius: 0;
+  color: var(--kappa-subtle);
+}
+.paneled-brand-toggle .paneled-brand-toggle__button:hover:not(:disabled) { background: transparent; }
+.paneled-brand-toggle__surface {
+  display: grid;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  place-items: center;
+  border-radius: 0.75rem;
+  pointer-events: none;
+}
+.paneled-brand-toggle__button:is([data-hovered], :focus-visible) .paneled-brand-toggle__surface {
+  background: color-mix(in srgb, var(--kappa-default) 6%, transparent);
+}
+.paneled-brand-toggle .paneled-brand-toggle__button:focus-visible {
+  outline: none;
+}
+.paneled-brand-toggle__button:focus-visible::after {
+  content: "";
+  position: absolute;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 0.75rem;
+  outline: 2px solid var(--kappa-focus);
+  outline-offset: -2px;
+  pointer-events: none;
+}
+.paneled-brand-toggle__button .paneled-brand-toggle__icon {
+  display: block;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  fill: currentColor;
+  stroke: none;
+}
+.paneled-brand-toggle__bar-in, .paneled-brand-toggle__chevron { opacity: 0; }
+.paneled-brand-toggle__chevron { transform-box: fill-box; transform-origin: left center; }
+
+.paneled-brand-toggle[data-collapsed] .paneled-brand-toggle__button {
+  position: absolute;
+  inset-inline-start: calc((var(--kappa-sidebar-collapsed-width) - 2.5rem) / 2);
+  block-size: 2.5rem;
+  border-radius: 0.75rem;
+  color: var(--kappa-default);
+}
+.paneled-brand-toggle[data-collapsed] .paneled-brand-toggle__surface { opacity: 0; }
+.paneled-brand-toggle[data-collapsed] .paneled-brand-toggle__button:is([data-hovered], :focus-visible) .paneled-brand-toggle__surface {
+  opacity: 1;
+  background: color-mix(in srgb, var(--kappa-default) 8.24%, transparent);
+}
+.paneled-brand-toggle[data-collapsed]:has(.paneled-brand-toggle__button:is([data-hovered], :focus-visible)) .kappa-dicehub-logo--glyph {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .paneled-brand-toggle {
+    --paneled-toggle-spring: cubic-bezier(.4, 1.38, .22, .96);
+    --paneled-toggle-grow: 180ms var(--paneled-toggle-spring) 52ms;
+    --paneled-toggle-shrink: 130ms var(--paneled-toggle-spring);
+    --paneled-toggle-fade-in: 28ms linear 52ms;
+    --paneled-toggle-fade-out: 25ms linear 40ms;
+    transition: inline-size var(--paneled-sidebar-duration) var(--paneled-sidebar-ease);
+  }
+  .kappa-app-shell:is([data-resizing], :has(.kappa-sidebar__resize-handle:focus)) .paneled-brand-toggle { transition: none; }
+  .paneled-brand-toggle__home .kappa-app-shell__wordmark { transition: opacity 50ms linear 40ms, visibility 0s; }
+  .paneled-brand-toggle[data-collapsed] .kappa-app-shell__wordmark { transition: opacity 55ms linear 40ms, visibility 0s 95ms; }
+
+  .paneled-brand-toggle__home .kappa-dicehub-logo--glyph {
+    transition: opacity var(--paneled-toggle-fade-in), scale var(--paneled-toggle-grow);
+  }
+  .paneled-brand-toggle[data-collapsed]:has(.paneled-brand-toggle__button:is([data-hovered], :focus-visible)) .kappa-dicehub-logo--glyph {
+    scale: .64;
+    transition: opacity var(--paneled-toggle-fade-out), scale var(--paneled-toggle-shrink);
+  }
+  .paneled-brand-toggle[data-collapsed] .paneled-brand-toggle__surface { transition: opacity var(--paneled-toggle-fade-out); }
+  .paneled-brand-toggle[data-collapsed] .paneled-brand-toggle__icon {
+    scale: .76;
+    transition: scale var(--paneled-toggle-shrink);
+  }
+  .paneled-brand-toggle[data-collapsed] .paneled-brand-toggle__button:is([data-hovered], :focus-visible) .paneled-brand-toggle__surface {
+    transition: opacity var(--paneled-toggle-fade-in);
+  }
+  .paneled-brand-toggle[data-collapsed] .paneled-brand-toggle__button:is([data-hovered], :focus-visible) .paneled-brand-toggle__icon {
+    scale: 1;
+    transition: scale var(--paneled-toggle-grow);
+  }
+  .paneled-brand-toggle[data-collapsed] .paneled-brand-toggle__button:enabled:active .paneled-brand-toggle__icon {
+    scale: .875;
+    transition: scale 100ms cubic-bezier(.05, .7, .1, 1);
+  }
+
+  /* Removing hover cancels all three tracks and restores the resting icon immediately. */
+  .paneled-brand-toggle__button:is([data-hovered], :focus-visible) .paneled-brand-toggle__bar-out {
+    animation: paneled-toggle-bar-out 83ms linear(0, .03 17%, .115 33%, .27 49%, .52 65%, .86 82%, .98 91%, 1) 42ms forwards;
+  }
+  .paneled-brand-toggle__button:is([data-hovered], :focus-visible) .paneled-brand-toggle__bar-in {
+    animation: paneled-toggle-bar-in 250ms linear(0, .01 5%, .09 11%, .25 16%, .48 25%, .64 33%, .81 47%, .91 63%, .97 77%, 1) 83ms forwards;
+  }
+  .paneled-brand-toggle__button:is([data-hovered], :focus-visible) .paneled-brand-toggle__chevron {
+    animation: paneled-toggle-chevron 420ms linear 142ms forwards;
+  }
+}
+@keyframes paneled-toggle-bar-out {
+  from { transform: none; }
+  to { transform: translateX(-3.35px); }
+}
+@keyframes paneled-toggle-bar-in {
+  from { opacity: 1; transform: translateX(9.15px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes paneled-toggle-chevron {
+  from {
+    opacity: 1;
+    transform: translateX(3.72px) scale(1.1, 1);
+    animation-timing-function: linear(0, .08 5%, .35 13%, .54 20%, .72 31%, .84 46%, .94 66%, .99 84%, 1);
+  }
+  45%, 50% {
+    opacity: 1;
+    transform: translate(-.65px, -.05px) scale(1.065, .765);
+    animation-timing-function: ease-in-out;
+  }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paneled-brand-toggle__button:is([data-hovered], :focus-visible) .paneled-brand-toggle__bar-out { transform: translateX(-3.35px); }
+  .paneled-brand-toggle__button:is([data-hovered], :focus-visible) :is(.paneled-brand-toggle__bar-in, .paneled-brand-toggle__chevron) { opacity: 1; }
+}

@@ -88,11 +88,11 @@ test("header stays centered and navigation categories work in expanded and colla
   await page.setViewportSize({ width: 1440, height: 1000 });
 
   const nav = navigation(page);
-  await expect(nav).toHaveCSS("width", "240px");
+  await expect(nav).toHaveCSS("width", "270px");
   const frameBefore = (await block(page).locator(".kappa-app-shell__panel-frame").boundingBox())!;
-  expect(frameBefore.x).toBeCloseTo(240, 0);
+  expect(frameBefore.x).toBeCloseTo(270, 0);
   expect(frameBefore.y).toBeCloseTo(48, 0);
-  expect(frameBefore.width).toBeCloseTo(1160, 0);
+  expect(frameBefore.width).toBeCloseTo(1130, 0);
   expect(frameBefore.height).toBeCloseTo(944, 0);
 
   await expect(nav.getByRole("button", { name: "Pinned", exact: true })).toHaveCount(0);
@@ -100,10 +100,10 @@ test("header stays centered and navigation categories work in expanded and colla
 
   await expect(nav.locator(".paneled-workspace-demo__context-label")).toHaveText("Your work");
   await expect(nav.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Explore", exact: true })).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Explore section", exact: true })).toBeVisible();
   await expect(nav.getByRole("button", { name: "Engineering tools", exact: true })).toHaveCount(0);
   await expect(nav.locator('[data-slot="sidebar-menu"]').first().getByRole("link"))
-    .toHaveText(["Dashboard", "Recents", "Activities", /^Simulation runs/, "Explore", "Settings"]);
+    .toHaveText(["Dashboard", "Recents", "Activities", /^Simulation runs/, "Settings"]);
   await nav.getByRole("link", { name: "Recents", exact: true }).click();
   await expect(shell.getByRole("table", { name: "Recent simulation runs", exact: true })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Recents", exact: true })).toHaveAttribute("aria-current", "page");
@@ -135,12 +135,16 @@ test("header stays centered and navigation categories work in expanded and colla
   await expect(createProject).toHaveCSS("opacity", "1");
   await page.mouse.move(600, 100);
   await expect(createProject).toHaveCSS("opacity", "0");
-  const explore = nav.getByRole("link", { name: "Explore", exact: true });
-  await explore.focus();
-  await explore.press("Tab");
+  const explore = nav.getByRole("button", { name: "Explore section", exact: true });
   const settings = nav.getByRole("link", { name: "Settings", exact: true });
-  await expect(settings).toBeFocused();
+  await settings.focus();
   await settings.press("Tab");
+  await expect(explore).toBeFocused();
+  await explore.press("Tab");
+  await expect(nav.getByRole("link", { name: "Templates", exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(nav.getByRole("link", { name: "Community", exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(createProject).toBeFocused();
   await expect(createProject).toHaveCSS("opacity", "1");
 
@@ -179,7 +183,7 @@ test("header stays centered and navigation categories work in expanded and colla
 test("simulation run search, status tabs, and local creation update the table", async ({ page }) => {
   await openExample(page);
   const shell = block(page);
-  const table = () => shell.getByRole("table", { name: / simulations$/ });
+  const table = (status = "All runs") => shell.getByRole("table", { name: `${status} simulations`, exact: true });
   const runs = () => table().locator("tbody tr");
   await expect(shell.getByRole("heading", { name: "Simulation runs", exact: true })).toBeVisible();
   const all = shell.getByRole("tab", { name: /^All runs/ });
@@ -199,8 +203,11 @@ test("simulation run search, status tabs, and local creation update the table", 
     const tab = shell.getByRole("tab", { name: new RegExp(`^${status} `) });
     await tab.click();
     await expect(tab).toHaveAttribute("aria-selected", "true");
-    for (const row of await runs().all()) await expect(row).toContainText(status);
-    filteredCount += await runs().count();
+    const statusTable = table(status);
+    await expect(statusTable).toBeVisible();
+    const rows = await statusTable.locator("tbody tr").all();
+    for (const row of rows) await expect(row).toContainText(status);
+    filteredCount += rows.length;
   }
   expect(filteredCount).toBe(allCount);
   await all.click();
@@ -377,9 +384,9 @@ test("activity panel resizes, maximizes, and restores while bloom motion respect
 
   await activity.getByRole("button", { name: "Maximize Activities", exact: true }).click();
   await expect.poll(() => activity.evaluate(node => node.getBoundingClientRect().width))
-    .toBeCloseTo(1158, 0);
+    .toBeCloseTo(1128, 0);
   await expect.poll(() => activity.evaluate(node => node.getBoundingClientRect().x))
-    .toBeCloseTo(241, 0);
+    .toBeCloseTo(271, 0);
   await activity.getByRole("button", { name: "Restore Activities", exact: true }).click();
   await expect.poll(() => activity.evaluate(node => node.getBoundingClientRect().width))
     .toBeCloseTo(400, 0);

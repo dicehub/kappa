@@ -27,6 +27,7 @@
   overflow: hidden;
   background: none;
 }
+.paneled-workspace-demo__navigation.kappa-sidebar[data-app-shell-appearance="paneled"][data-state="collapsed"] .kappa-sidebar-layout__primary { padding-block-start: 0.5rem; }
 .paneled-workspace-demo__sliding-views > .kappa-sidebar__sliding-view {
   transition-duration: 250ms;
   transition-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
@@ -35,6 +36,8 @@
 .paneled-workspace-demo__navigation .kappa-sidebar__menu-button.paneled-workspace-demo__back { font-weight: 500; }
 .paneled-workspace-demo__context-row,
 .paneled-workspace-demo__workspace-row { display: flex; inline-size: 100%; min-inline-size: 0; align-items: center; gap: 0.25rem; }
+.paneled-workspace-demo__context-row:not([data-collapsed]):has(> .paneled-home-chat-space) { margin-block: 0.5rem 0.25rem; }
+.paneled-workspace-demo__context-row[data-collapsed] { flex-direction: column; align-items: flex-start; }
 .paneled-workspace-demo__context-row .paneled-workspace-demo__context-label { flex: 1; }
 .paneled-workspace-demo__workspace-row .paneled-workspace-demo__workspace-switcher { flex: 1; min-inline-size: 0; }
 .paneled-workspace-demo__help { margin-block-start: auto; }
@@ -49,7 +52,7 @@
 .paneled-workspace-demo__navigation.kappa-sidebar[data-mobile] .paneled-workspace-demo__workspace-switcher { min-block-size: 2.75rem; }
 @media (hover: none) { .paneled-workspace-demo__pin { opacity: 1; } }
 .paneled-workspace-demo__workspace-switcher.kappa-sidebar__menu-button:is(:hover, :focus-visible, [aria-expanded="true"]):not([data-disabled]) { background: var(--kappa-shell-nav-highlight); }
-.paneled-workspace-demo__workspace-switcher .kappa-sidebar__menu-label > svg { opacity: 0; transition: opacity 200ms ease; }
+.paneled-workspace-demo__workspace-switcher .kappa-sidebar__menu-label > svg { opacity: 0.35; transition: opacity 200ms ease; }
 .paneled-workspace-demo__workspace-switcher:is(:hover, :focus-visible, [aria-expanded="true"]) .kappa-sidebar__menu-label > svg { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .paneled-workspace-demo__pin, .paneled-workspace-demo__workspace-switcher .kappa-sidebar__menu-label > svg { transition: none; }
@@ -68,12 +71,6 @@
 .paneled-workspace-demo__navigation .kappa-sidebar__menu-sub[data-project-guide]::before { position: absolute; z-index: 1; inset-block: 0.5rem; inset-inline-start: var(--kappa-paneled-project-guide-offset); inline-size: 1px; background: var(--kappa-shell-menu-divider); content: ""; pointer-events: none; }
 .paneled-workspace-demo__navigation.kappa-sidebar .kappa-sidebar__menu-sub[data-project-guide] .kappa-sidebar__menu-button { padding-inline-start: calc(var(--kappa-paneled-project-guide-offset) + 0.875rem); }
 .paneled-workspace-demo__navigation.kappa-sidebar .kappa-sidebar__menu-sub[data-project-guide] .kappa-sidebar__menu-button[data-active]::before { z-index: 2; inset-inline-start: calc(var(--kappa-paneled-project-guide-offset) - 1px); inset-block: 50% auto; inline-size: 3px; block-size: 1.125rem; translate: 0 -50%; border-radius: 999px; background: var(--kappa-subtle); }
-.paneled-workspace-demo__project-avatar.kappa-avatar,
-.paneled-project-switcher__avatar.kappa-avatar { --kappa-avatar-background: color-mix(in srgb, var(--kappa-info-tint) 60%, var(--kappa-control)); --kappa-avatar-foreground: color-mix(in srgb, var(--kappa-info-text) 60%, var(--kappa-default)); --kappa-avatar-border: var(--kappa-shell-avatar-border); }
-.paneled-workspace-demo__project-avatar.kappa-avatar::after,
-.paneled-project-switcher__avatar.kappa-avatar::after { border: 1px solid var(--kappa-avatar-border); }
-.paneled-workspace-demo__project-avatar.kappa-avatar { --kappa-avatar-size: 1.25rem; }
-.paneled-workspace-demo__project-avatar .kappa-avatar__fallback { font-size: 0.75rem; }
 .paneled-workspace-demo__flyout .paneled-workspace-demo__overview-icon { box-sizing: border-box; flex: none; inline-size: 1.25rem; block-size: 1.25rem; padding: 0.125rem; }
 .paneled-workspace-demo__navigation.kappa-sidebar .paneled-workspace-demo__show-more,
 .paneled-workspace-demo__flyout .paneled-workspace-demo__show-more { color: var(--kappa-subtle); font-size: 0.875rem; font-weight: 425; }

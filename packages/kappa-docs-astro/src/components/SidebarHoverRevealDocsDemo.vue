@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch, type Component } from "vue";
 import { AppShell } from "@dicehub/kappa/blocks/app-shell";
 import { WorkspaceSwitcher } from "@dicehub/kappa/blocks/workspace-switcher";
 import { namespaceSwitcherAvatarItems as workspaces } from "../data/workspace-switcher-demo";
@@ -8,10 +8,13 @@ import { Sidebar, type SidebarContextValue } from "@dicehub/kappa/components/sid
 import { CommandPalette } from "@dicehub/kappa/components/command-palette";
 import { Dropdown } from "@dicehub/kappa/components/dropdown";
 import { DirectionProvider } from "@dicehub/kappa/components/direction-provider";
-import { Button } from "@dicehub/kappa/components/button";
+import { Button, ToolbarButton } from "@dicehub/kappa/components/button";
 import { Tabs } from "@dicehub/kappa/components/tabs";
 import { Tooltip } from "@dicehub/kappa/components/tooltip";
-import { ChevronsLeft, ChevronsRight, ChevronsUpDown, Folder, House, Inbox, MessageCircle, Plus, Search, Settings, UserRound, UsersRound } from "@lucide/vue";
+import { Field } from "@dicehub/kappa/components/field";
+import PaneledWorkspaceAiChat from "./PaneledWorkspaceAiChat.vue";
+import type { WorkspaceChatState } from "./paneled-workspace-chat";
+import { CalendarDays, Library, MessageCirclePlus, SquarePen, ChevronsLeft, ChevronsRight, ChevronsUpDown, Folder, House, Inbox, MessageCircle, Plus, Search, Settings, UserRound, UsersRound } from "@lucide/vue";
 
 const props = withDefaults(defineProps<{ standalone?: boolean; applicationShell?: boolean }>(), { standalone: false, applicationShell: false });
 const minNavigationWidth = 260;
@@ -46,37 +49,73 @@ const searchOpen = ref(false);
 const searchFromSidebar = ref(false);
 const navigating = ref(false);
 const query = ref("");
-const contexts = [
-  { value: "home", label: "Home", icon: House, groups: [
-    { title: "Getting started", items: ["Introduction", "Installation", "Create a project"] },
-    { title: "Project workflow", items: ["Import geometry", "Prepare a mesh", "Run a simulation", "Review results"] },
-    { title: "Reference", items: ["Configuration", "Keyboard shortcuts", "Troubleshooting"] },
+const home = { value: "home", label: "Home", icon: House, groups: [
+  { title: "Getting started", items: ["Introduction", "Installation", "Create a project"] },
+  { title: "Project workflow", items: ["Import geometry", "Prepare a mesh", "Run a simulation", "Review results"] },
+  { title: "Reference", items: ["Configuration", "Keyboard shortcuts", "Troubleshooting"] },
+] };
+const chat = { value: "chat", label: "Chat", icon: MessageCircle, groups: [
+  { title: "Recent chats", items: ["Mesh refinement notes", "Boundary condition review", "Compare simulation results"] },
+] };
+const projects = { value: "projects", label: "Projects", icon: Folder, groups: [
+  { title: "Projects", items: ["Rotor study", "Channel flow", "Heat exchanger"] },
+] };
+const inbox = { value: "inbox", label: "Inbox", icon: Inbox, groups: [
+  { title: "Messages", items: ["Mesh review is ready", "Geometry files uploaded", "Channel flow results"] },
+] };
+const notes = ref<Record<string, Record<string, string>>>({});
+const conversations = ref<Record<string, Record<string, WorkspaceChatState>>>({});
+const noteTitles = computed(() => Object.keys(notes.value[workspace.value] ?? {}));
+const chatTitles = computed(() => Object.keys(conversations.value[workspace.value] ?? {}));
+const contexts = computed(() => props.applicationShell ? [
+  { ...home, groups: [
+    ...(noteTitles.value.length ? [{ title: "Pages", items: noteTitles.value }] : []),
+    ...home.groups, ...projects.groups,
   ] },
-  { value: "chat", label: "AI Chat", icon: MessageCircle, groups: [
-    { title: "Recent chats", items: ["Mesh refinement notes", "Boundary condition review", "Compare simulation results"] },
+  { ...chat, groups: [{ title: "Recent chats", items: [...chatTitles.value, ...chat.groups[0].items] }] },
+  { value: "meetings", label: "Meetings", icon: CalendarDays, groups: [
+    { title: "Meeting notes", items: ["Design review", "Simulation planning"] },
   ] },
-  { value: "projects", label: "Projects", icon: Folder, groups: [
-    { title: "Projects", items: ["Rotor study", "Channel flow", "Heat exchanger"] },
-  ] },
-  { value: "inbox", label: "Inbox", icon: Inbox, groups: [
-    { title: "Messages", items: ["Mesh review is ready", "Geometry files uploaded", "Channel flow results"] },
-  ] },
-];
+] : [home, chat, projects, inbox]);
+const newChat = { label: "New chat", icon: MessageCirclePlus };
+const shortcuts: Record<string, { label: string; icon: Component }[]> = {
+  home: [{ label: "New page", icon: SquarePen }, newChat, { label: "Library", icon: Library }],
+  chat: [newChat],
+};
 const activeContext = ref("home");
 const contextRow = ref<HTMLElement>();
 const expandedContextLabels = ref(false);
-const openGroups = ref<Record<string, boolean>>(Object.fromEntries(contexts.flatMap(context => context.groups.map(group => [`${context.value}:${group.title}`, true]))));
-const pages = contexts.flatMap(context => context.groups.flatMap(group => group.items));
+const openGroups = ref<Record<string, boolean>>(Object.fromEntries(contexts.value.flatMap(context => context.groups.map(group => [`${context.value}:${group.title}`, true]))));
+const pages = computed(() => contexts.value.flatMap(context => context.groups.flatMap(group => group.items)));
+const askAction = computed(() => query.value.trim() ? `Ask in a new chat: ${query.value.trim()}` : "");
+const searchItems = computed(() => props.applicationShell
+  ? [...pages.value, ...inbox.groups[0].items, ...(askAction.value ? [askAction.value] : [])]
+  : pages.value);
 const slug = (name: string) => name.toLowerCase().replaceAll(" ", "-");
 function navigate(page: string, setMobileOpen: SidebarContextValue["setMobileOpen"]) {
   selected.value = page;
-  const context = contexts.find(context => context.groups.some(group => group.items.includes(page)));
+  const context = contexts.value.find(context => context.groups.some(group => group.items.includes(page)));
   const group = context?.groups.find(group => group.items.includes(page));
   if (context && group) {
     activeContext.value = context.value;
     openGroups.value[`${context.value}:${group.title}`] = true;
   }
   setMobileOpen(false);
+}
+function openShortcut(action: string, setMobileOpen: SidebarContextValue["setMobileOpen"], prompt = "") {
+  if (action === "New page") {
+    const title = noteTitles.value.length ? `Untitled page ${noteTitles.value.length + 1}` : "Untitled page";
+    notes.value[workspace.value] = { ...notes.value[workspace.value], [title]: "" };
+    navigate(title, setMobileOpen);
+  } else if (action === "New chat") {
+    const title = `Chat ${chatTitles.value.length + 1}`;
+    conversations.value[workspace.value] = {
+      ...conversations.value[workspace.value], [title]: { drafts: { [workspace.value]: prompt }, threads: {} },
+    };
+    navigate(title, setMobileOpen);
+  } else {
+    navigate(action, setMobileOpen);
+  }
 }
 function resetWorkspace() {
   activeContext.value = "home";
@@ -95,17 +134,14 @@ watch([activeContext, contextRow], () => nextTick(keepContextVisible), { flush: 
 watch(contextRow, (row, _, onCleanup) => {
   if (!row) { expandedContextLabels.value = false; return; }
   const measure = row.querySelector<HTMLElement>('[data-context-measure]');
-  const search = row.querySelector<HTMLElement>('[data-hover-search-trigger]');
-  if (!measure || !search) return;
+  const list = row.querySelector<HTMLElement>('[role="tablist"]');
+  if (!measure || !list) return;
   const observer = new ResizeObserver(() => {
-    const gap = Number.parseFloat(getComputedStyle(row).columnGap) || 0;
-    const required = Number.parseFloat(getComputedStyle(measure).width) + Number.parseFloat(getComputedStyle(search).width) + gap;
-    expandedContextLabels.value = Math.ceil(required) <= row.clientWidth;
+    expandedContextLabels.value = measure.getBoundingClientRect().width <= list.getBoundingClientRect().width;
     keepContextVisible();
   });
-  observer.observe(row);
+  observer.observe(list);
   observer.observe(measure);
-  observer.observe(search);
   onCleanup(() => observer.disconnect());
 }, { flush: "post" });
 function updateOpen(value: boolean) { if (!locked.value) open.value = value; }
@@ -117,20 +153,26 @@ function search(fromSidebar: boolean, event?: MouseEvent) {
   searchOpen.value = true;
 }
 async function selectPage(item: unknown, context: SidebarContextValue) {
+  const prompt = props.applicationShell && item === askAction.value ? query.value.trim() : "";
   navigating.value = true;
   searchOpen.value = false;
   await nextTick();
-  navigate(String(item), context.setMobileOpen);
+  if (prompt) openShortcut("New chat", context.setMobileOpen, prompt);
+  else navigate(String(item), context.setMobileOpen);
 }
 function shortcut(event: KeyboardEvent) {
   if (event.key.toLowerCase() !== "k" || !event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.defaultPrevented || event.repeat || event.isComposing || searchOpen.value) return;
   const target = event.composedPath().find(node => node instanceof HTMLElement) as HTMLElement | undefined;
-  if (!props.standalone && (!target || !host.value?.contains(target))) return;
-  if (document.querySelector('[role="dialog"][data-state="open"], [role="menu"][data-state="open"]')) return;
-  if (target?.isContentEditable || target?.closest('input, textarea, select, [role="textbox"], [role="combobox"], [role="searchbox"], [role="dialog"], [role="menu"], [role="listbox"]')) return;
+  const sidebar = contextRow.value?.closest('[data-slot="sidebar"]');
+  const inSidebar = Boolean(target && sidebar?.contains(target));
+  if (!props.standalone && !inSidebar && (!target || !host.value?.contains(target))) return;
+  const drawer = inSidebar ? sidebar?.closest('[data-slot="sidebar-dialog"]') : null;
+  const overlays = document.querySelectorAll('[role="dialog"][data-state="open"], [role="menu"][data-state="open"]');
+  if (Array.from(overlays).some(layer => layer !== drawer)) return;
+  if (target?.isContentEditable || target?.closest('input, textarea, select, [role="textbox"], [role="combobox"], [role="searchbox"], [role="dialog"]:not([data-slot="sidebar-dialog"]), [role="menu"], [role="listbox"]')) return;
   event.preventDefault();
   event.stopPropagation();
-  search(Boolean(target && host.value?.querySelector('[data-slot="sidebar"]')?.contains(target)));
+  search(inSidebar);
 }
 onMounted(() => window.addEventListener("keydown", shortcut));
 onBeforeUnmount(() => window.removeEventListener("keydown", shortcut));
@@ -140,19 +182,27 @@ onBeforeUnmount(() => window.removeEventListener("keydown", shortcut));
   <div ref="host" class="sidebar-hover-demo" :data-standalone="props.standalone || undefined" :data-sidebar-block="props.applicationShell ? 'hover-reveal' : undefined" data-sidebar-demo="hover-reveal" @keydown="shortcut">
     <DirectionProvider :locale="rtl ? 'ar' : 'en'">
       <AppShell.Root :open="open" peekable collapsible="offcanvas" content-max-width="42rem" resizable :full-screen-on-mobile="props.applicationShell"
-        :min-width="minNavigationWidth" :max-width="maxWidth" :collapse-on-resize="false"
+        :default-width="props.applicationShell ? 270 : undefined" :min-width="minNavigationWidth" :max-width="maxWidth" :collapse-on-resize="false"
         :mobile-breakpoint-reference="props.standalone ? 'viewport' : 'container'"
         :mobile-breakpoint="props.standalone ? undefined : minNavigationWidth + readingSpace"
         :side="end ? 'end' : 'start'" :dir="rtl ? 'rtl' : 'ltr'" label="Hover navigation"
-        :trigger-props="{ peek: true, expandLabel: 'Pin sidebar open' }" :navigation-props="{ class: 'sidebar-hover-demo__navigation' }" class="sidebar-hover-demo__layout"
+        :trigger-props="{ peek: true, expandLabel: 'Pin sidebar open' }" :navigation-props="{ class: ['sidebar-hover-demo__navigation', { 'sidebar-hover-demo__navigation--shell': props.applicationShell }] }" class="sidebar-hover-demo__layout"
         @update:open="updateOpen" @open-change="requests += 1">
-        <template #header="{ isMobile, open }">
-          <Sidebar.Trigger v-if="!isMobile" :expand-label="'Pin sidebar open'" class="sidebar-hover-demo__pin">
+        <template #header="{ isMobile, open, setMobileOpen }">
+          <Sidebar.Trigger v-if="props.applicationShell && !isMobile" expand-label="Pin sidebar open" />
+          <Sidebar.Trigger v-else-if="!isMobile" :expand-label="'Pin sidebar open'" class="sidebar-hover-demo__pin">
             <component :is="open !== (end !== rtl) ? ChevronsLeft : ChevronsRight" aria-hidden="true" />
             <span class="sidebar-hover-demo__sr-only">{{ open ? 'Collapse sidebar' : 'Pin sidebar open' }}</span>
           </Sidebar.Trigger>
+          <div v-if="props.applicationShell" class="sidebar-hover-demo__header-actions">
+            <ToolbarButton :icon="Inbox" tooltip="Inbox" @click="navigate('Inbox', setMobileOpen)" />
+            <ToolbarButton :icon="SquarePen" tooltip="New page" @click="openShortcut('New page', setMobileOpen)" />
+          </div>
         </template>
         <template #navigation="{ setMobileOpen, isMobile }">
+          <AppShell.SearchTrigger v-if="props.applicationShell" class="sidebar-hover-demo__search-field" data-hover-search-trigger
+            label="Search or ask" shortcut="Ctrl+K" aria-keyshortcuts="Control+K" :aria-expanded="searchOpen"
+            :aria-controls="!searchOpen || searchFromSidebar ? searchId : undefined" @click="search(true, $event)" />
           <Tabs.Root v-model="activeContext" :lazy-mount="false" :unmount-on-exit="false" class="sidebar-hover-demo__contexts">
             <Tabs.Context v-slot="tabs"><div ref="contextRow" class="sidebar-hover-demo__context-row" :data-labels-expanded="expandedContextLabels || undefined" @transitionend="keepContextVisible">
               <div class="sidebar-hover-demo__context-measure-clip" aria-hidden="true" inert><div class="sidebar-hover-demo__context-list kappa-tabs__list sidebar-hover-demo__context-measure" data-context-measure>
@@ -173,7 +223,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", shortcut));
                   <Tooltip.Content :teleport="!isMobile">{{ context.label }}</Tooltip.Content>
                 </Tooltip.Root>
               </Tabs.List>
-              <Tooltip.Root>
+              <Tooltip.Root v-if="!props.applicationShell">
                 <Tooltip.Trigger as-child>
                   <Button variant="ghost" :icon="Search" class="sidebar-hover-demo__search" data-hover-search-trigger
                     aria-label="Search workspace pages" aria-keyshortcuts="Control+K" aria-haspopup="dialog" :aria-expanded="searchOpen"
@@ -183,6 +233,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", shortcut));
               </Tooltip.Root>
             </div></Tabs.Context>
             <Tabs.Content v-for="context in contexts" :key="context.value" :value="context.value" class="sidebar-hover-demo__context-panel">
+              <Sidebar.Menu v-if="props.applicationShell && shortcuts[context.value]" aria-label="Quick actions" class="sidebar-hover-demo__shortcuts">
+                <Sidebar.MenuItem v-for="action in shortcuts[context.value]" :key="action.label">
+                  <Sidebar.MenuButton :icon="action.icon" @click="openShortcut(action.label, setMobileOpen)">{{ action.label }}</Sidebar.MenuButton>
+                </Sidebar.MenuItem>
+              </Sidebar.Menu>
               <Sidebar.Group v-for="group in context.groups" :key="group.title">
                 <Sidebar.Collapsible v-model:open="openGroups[`${context.value}:${group.title}`]">
                   <Sidebar.CollapsibleTrigger class="sidebar-hover-demo__group-trigger" :data-active-descendant="!openGroups[`${context.value}:${group.title}`] && group.items.includes(selected) || undefined"><Sidebar.MenuChevron />{{ group.title }}</Sidebar.CollapsibleTrigger>
@@ -235,7 +290,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", shortcut));
         <template #default="context">
           <CommandPalette.Dialog :ids="{ content: searchId }" v-model:open="searchOpen" aria-label="Search workspace pages"
             :restore-focus="!navigating || !context.isMobile">
-            <CommandPalette.Panel v-model:value="query" :open="searchOpen" :items="pages"
+            <CommandPalette.Panel v-model:value="query" :open="searchOpen" :items="searchItems"
               @close="searchOpen = false" @select="item => selectPage(item, context)">
               <CommandPalette.Input placeholder="Search workspace pages…" />
               <CommandPalette.List>
@@ -248,7 +303,18 @@ onBeforeUnmount(() => window.removeEventListener("keydown", shortcut));
           <article class="sidebar-hover-demo__article">
             <span class="sidebar-hover-demo__eyebrow">{{ workspace }}</span>
             <h2>{{ selected }}</h2>
-            <template v-if="props.applicationShell">
+            <Field.Root v-if="props.applicationShell && noteTitles.includes(selected)">
+              <Field.Label>Page notes</Field.Label>
+              <Field.Textarea v-model="notes[workspace][selected]" :rows="6" />
+            </Field.Root>
+            <PaneledWorkspaceAiChat v-else-if="props.applicationShell && chatTitles.includes(selected)"
+              v-model="conversations[workspace][selected]" :namespace="workspace" :runs="[]" />
+            <ul v-else-if="props.applicationShell && (selected === 'Library' || selected === 'Inbox')" class="sidebar-hover-demo__directory">
+              <li v-for="page in selected === 'Library' ? pages : inbox.groups[0].items" :key="page">
+                <Button variant="ghost" @click="navigate(page, context.setMobileOpen)">{{ page }}</Button>
+              </li>
+            </ul>
+            <template v-else-if="props.applicationShell">
               <p>Keep project data, decisions, and review notes together in the {{ workspace }} workspace.</p>
               <dl class="sidebar-hover-demo__brief"><div><dt>Owner</dt><dd>{{ profile }}</dd></div><div><dt>Status</dt><dd>In review</dd></div><div><dt>Next review</dt><dd>29 October 2026</dd></div></dl>
               <h3>Before you start</h3>

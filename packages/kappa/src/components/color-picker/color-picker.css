@@ -50,12 +50,12 @@
 .kappa-color-picker__format-select {
   min-inline-size: 0;
   block-size: var(--kappa-color-picker-control-height, 2rem);
-  border: 1px solid var(--kappa-line, #e3e6eb);
+  border: 1px solid var(--kappa-input-border, #dcdcdc);
   background: var(--kappa-control, #ffffff);
   color: var(--kappa-default, #17191f);
   font: inherit;
   outline: none;
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  transition: border-color 160ms ease, box-shadow 120ms ease;
 }
 
 .kappa-color-picker__channel-input {
@@ -67,8 +67,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+.kappa-color-picker__channel-input:where(:hover:not(:disabled, :read-only)),
+.kappa-color-picker__format-select:where(:hover:not(:disabled, [data-readonly] *)) {
+  border-color: var(--kappa-input-border-hover, #adadad);
+}
+
 .kappa-color-picker__channel-input:focus-visible,
-.kappa-color-picker__format-select:focus-visible,
+.kappa-color-picker__format-select:focus-visible {
+  z-index: 1;
+  border-color: var(--kappa-focus, #247ab7);
+  box-shadow: 0 0 0 2px var(--kappa-focus-soft, rgba(36, 122, 183, 0.2));
+}
+
 .kappa-color-picker__trigger:focus-visible,
 .kappa-color-picker__format-trigger:focus-visible,
 .kappa-color-picker__eye-dropper-trigger:focus-visible,
@@ -312,7 +322,7 @@
 
 .kappa-color-picker[data-readonly] .kappa-color-picker__channel-input { cursor: default; }
 .kappa-color-picker[data-invalid] .kappa-color-picker__control { color: var(--kappa-danger, #b42318); }
-.kappa-color-picker[data-invalid] .kappa-color-picker__channel-input,
+.kappa-color-picker__channel-input[data-invalid],
 .kappa-color-picker[data-invalid] .kappa-color-picker__trigger { border-color: var(--kappa-danger, #b42318); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -325,6 +335,8 @@
 }
 
 @media (forced-colors: active) {
+  .kappa-color-picker__channel-input:focus-visible,
+  .kappa-color-picker__format-select:focus-visible { outline: 2px solid Highlight; }
   .kappa-color-picker__area,
   .kappa-color-picker__channel-slider-track,
   .kappa-color-picker__value-swatch,

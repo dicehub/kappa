@@ -53,7 +53,7 @@
   outline-offset: 1px;
   transition:
     background-color 120ms ease,
-    border-color 120ms ease,
+    border-color 160ms ease,
     box-shadow 120ms ease,
     outline-color 120ms ease;
 }
@@ -94,35 +94,35 @@
   opacity: 1;
 }
 
-.kappa-field__input:hover:not(:disabled, :read-only, [data-invalid]),
-.kappa-field__textarea:hover:not(:disabled, :read-only, [data-invalid]),
-.kappa-field__select:hover:not(:disabled, [data-invalid]) {
-  border-color: var(--kappa-focus, #247ab7);
+.kappa-field__input:where(:hover:not(:disabled, :read-only)),
+.kappa-field__textarea:where(:hover:not(:disabled, :read-only)),
+.kappa-field__select:where(:hover:not(:disabled, [data-readonly])) {
+  border-color: var(--kappa-input-border-hover, #adadad);
 }
 
 .kappa-field__input:focus-visible,
 .kappa-field__textarea:focus-visible,
 .kappa-field__select:focus-visible {
   border-color: var(--kappa-focus, #247ab7);
-  box-shadow: 0 0 5px var(--kappa-focus, #247ab7);
+  box-shadow: 0 0 0 2px var(--kappa-focus-soft, rgba(36, 122, 183, 0.2));
 }
 
 .kappa-field[data-invalid] .kappa-field__input,
 .kappa-field[data-invalid] .kappa-field__textarea,
 .kappa-field[data-invalid] .kappa-field__select,
-.kappa-field__input[data-invalid],
-.kappa-field__textarea[data-invalid],
-.kappa-field__select[data-invalid] {
+.kappa-field__input:is([data-invalid], [aria-invalid="true"]),
+.kappa-field__textarea:is([data-invalid], [aria-invalid="true"]),
+.kappa-field__select:is([data-invalid], [aria-invalid="true"]) {
   border-color: var(--kappa-danger, #b42318);
 }
 
 .kappa-field[data-invalid] .kappa-field__input:focus-visible,
 .kappa-field[data-invalid] .kappa-field__textarea:focus-visible,
 .kappa-field[data-invalid] .kappa-field__select:focus-visible,
-.kappa-field__input[data-invalid]:focus-visible,
-.kappa-field__textarea[data-invalid]:focus-visible,
-.kappa-field__select[data-invalid]:focus-visible {
-  box-shadow: 0 0 5px var(--kappa-danger, #b42318);
+.kappa-field__input:is([data-invalid], [aria-invalid="true"]):focus-visible,
+.kappa-field__textarea:is([data-invalid], [aria-invalid="true"]):focus-visible,
+.kappa-field__select:is([data-invalid], [aria-invalid="true"]):focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--kappa-danger, #b42318) 30%, transparent);
 }
 
 .kappa-field[data-disabled] .kappa-field__input,

@@ -82,17 +82,19 @@ test("paneled navigation puts Dashboard under Your work in the scrolling navigat
   const nav = page.getByRole("navigation", { name: "Paneled workspace navigation", exact: true });
   const heading = nav.locator(".paneled-workspace-demo__context-label");
   const project = nav.getByRole("link", { name: "Dashboard", exact: true });
+  const community = nav.getByRole("link", { name: "Community", exact: true });
+  const projectsTop = () => community.evaluate(el => Math.round(el.getBoundingClientRect().bottom) + 12);
   const help = page.getByRole("navigation", { name: "Workspace tools", exact: true }).getByRole("button", { name: "Help", exact: true });
   const collapse = nav.getByRole("button", { name: "Collapse sidebar", exact: true });
-  await bounds(nav, { x: 0, y: 48, width: 240, height: 944 });
-  await bounds(nav.getByRole("button", { name: "Workspace: Ros.Space", exact: true }), { x: 8, y: 956, width: 224, height: 28 });
+  await bounds(nav, { x: 0, y: 48, width: 270, height: 944 });
+  await bounds(nav.getByRole("button", { name: "Workspace: Ros.Space", exact: true }), { x: 8, y: 956, width: 254, height: 28 });
   await bounds(heading, { x: 16, y: 62, height: 21 });
-  await bounds(project, { x: 8, y: 100, width: 224, height: 28 });
+  await bounds(project, { x: 8, y: 100, width: 254, height: 28 });
   await expect(project.locator(".lucide-layout-dashboard")).toBeVisible();
   await expect(nav.locator('[data-slot="sidebar-separator"]')).toHaveCount(0);
-  await bounds(nav.locator(".paneled-workspace-demo__group-heading.paneled-workspace-demo__section-heading"), { x: 8, y: 290, width: 224, height: 28 });
+  await bounds(nav.locator(".paneled-workspace-demo__group-heading.paneled-workspace-demo__section-heading"), { x: 8, y: await projectsTop(), width: 254, height: 28 });
   await bounds(help, { x: 1408, y: 960, width: 24, height: 24 });
-  await bounds(collapse, { x: 200, y: 56, width: 32, height: 32 });
+  await bounds(collapse, { x: 230, y: 56, width: 32, height: 32 });
   await expect(project).toHaveCSS("font-size", "14px");
   await expect(page.locator(".kappa-app-shell__panels")).toHaveCSS("font-size", "14px");
 
@@ -100,7 +102,7 @@ test("paneled navigation puts Dashboard under Your work in the scrolling navigat
   await bounds(nav, { width: 44 });
   await bounds(project, { x: 8, y: 100, width: 28, height: 28 });
   await expect(project.locator(".lucide-layout-dashboard")).toBeVisible();
-  await bounds(nav.getByRole("link", { name: "Projects", exact: true }), { x: 8, y: 290, height: 28 });
+  await bounds(nav.getByRole("link", { name: "Projects", exact: true }), { x: 8, y: await projectsTop(), height: 28 });
   await bounds(page.locator(".kappa-app-shell__panel-frame"), { x: 44, y: 48, width: 1356, height: 944 });
   await nav.getByRole("button", { name: "Expand sidebar", exact: true }).click();
 
@@ -124,17 +126,17 @@ test("paneled sidebar resizes without moving bounded content and retains its wid
   const content = page.locator('.paneled-workspace-demo__page-content[data-width="limited"]');
   const before = (await content.boundingBox())!;
   const grip = (await handle.boundingBox())!;
-  await expect(handle).toHaveAttribute("aria-valuenow", "240");
+  await expect(handle).toHaveAttribute("aria-valuenow", "270");
   await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
   await page.mouse.down();
   await page.mouse.move(grip.x + grip.width / 2 + 80, grip.y + grip.height / 2, { steps: 8 });
-  await bounds(nav, { width: 320 });
+  await bounds(nav, { width: 350 });
   await bounds(content, { x: Math.round(before.x), width: Math.round(before.width) });
   await page.mouse.up();
 
   await handle.focus();
   await handle.press("ArrowRight");
-  await expect.poll(async () => Number(await handle.getAttribute("aria-valuenow"))).toBeGreaterThan(320);
+  await expect.poll(async () => Number(await handle.getAttribute("aria-valuenow"))).toBeGreaterThan(350);
   const resizedWidth = Number(await handle.getAttribute("aria-valuenow"));
   await nav.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
   await bounds(nav, { width: 44 });
@@ -154,8 +156,8 @@ test("paneled frame and tools rail follow the desktop, tablet, and phone insets"
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page);
   for (const { width, x, panelWidth, height, railX, railY, railWidth, railHeight } of [
-    { width: 1440, x: 240, panelWidth: 1160, height: 944, railX: 1400, railY: 48, railWidth: 40, railHeight: 944 },
-    { width: 1200, x: 240, panelWidth: 920, height: 944, railX: 1160, railY: 48, railWidth: 40, railHeight: 944 },
+    { width: 1440, x: 270, panelWidth: 1130, height: 944, railX: 1400, railY: 48, railWidth: 40, railHeight: 944 },
+    { width: 1200, x: 270, panelWidth: 890, height: 944, railX: 1160, railY: 48, railWidth: 40, railHeight: 944 },
     { width: 1199, x: 8, panelWidth: 1151, height: 944, railX: 1159, railY: 48, railWidth: 40, railHeight: 944 },
     { width: 992, x: 8, panelWidth: 944, height: 944, railX: 952, railY: 48, railWidth: 40, railHeight: 944 },
     { width: 991, x: 8, panelWidth: 975, height: 912, railX: 8, railY: 960, railWidth: 975, railHeight: 40 },

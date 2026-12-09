@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+const workspaceDefaultWidth = 270;
 const currentWidth = async (handle: Locator) => Number(await handle.getAttribute("aria-valuenow"));
 async function moveTo(page: Page, handle: Locator, target: number, direction = 1) {
   await handle.scrollIntoViewIfNeeded();
@@ -34,7 +35,7 @@ async function openWorkspace(page: Page, showGuide = true) {
   await flags.click();
   const option = page.getByRole("menuitemcheckbox", { name: "Smart sidebar resizing", exact: true });
   await expect(option).not.toBeChecked();
-  await expect(page.getByRole("separator", { name: "Resize sidebar", exact: true })).toHaveAttribute("aria-valuenow", "240");
+  await expect(page.getByRole("separator", { name: "Resize sidebar", exact: true })).toHaveAttribute("aria-valuenow", String(workspaceDefaultWidth));
   await option.click();
   if (showGuide) {
     await flags.click();
@@ -91,8 +92,8 @@ test("smart resizing has a visible hold from the first drag", async ({ page }) =
   await expect(zone).not.toHaveAttribute("data-active");
   const initialZone = (await zone.boundingBox())!;
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
-  const pointer = await moveTo(page, handle, 246);
-  await expect(handle).toHaveAttribute("aria-valuenow", "240");
+  const pointer = await moveTo(page, handle, workspaceDefaultWidth + 6);
+  await expect(handle).toHaveAttribute("aria-valuenow", String(workspaceDefaultWidth));
   await expect(handle).toHaveAttribute("data-snapped", "true");
   await expect(zone).toHaveAttribute("data-active", "true");
   const heldColor = await handle.evaluate(element => getComputedStyle(element, "::after").backgroundColor);
@@ -101,7 +102,7 @@ test("smart resizing has a visible hold from the first drag", async ({ page }) =
   await expect(zone).toHaveAttribute("data-active", "true");
   expect(await handle.evaluate(element => getComputedStyle(element, "::after").backgroundColor)).not.toBe(heldColor);
   await page.mouse.move(pointer.x + 4, pointer.y);
-  await expect(handle).toHaveAttribute("aria-valuenow", "244");
+  await expect(handle).toHaveAttribute("aria-valuenow", String(workspaceDefaultWidth + 4));
   expect((await zone.boundingBox())!.x).toBeCloseTo(initialZone.x, 1);
   await page.mouse.up();
   await expect(zone).toHaveAttribute("data-active", "true");
@@ -109,8 +110,8 @@ test("smart resizing has a visible hold from the first drag", async ({ page }) =
   await expect(zone).not.toHaveAttribute("data-active");
   await page.getByRole("button", { name: "Feature flags", exact: true }).click();
   await page.getByRole("menuitemcheckbox", { name: "Smart sidebar resizing", exact: true }).click();
-  await dragTo(page, handle, 246);
-  await expect(handle).toHaveAttribute("aria-valuenow", "246");
+  await dragTo(page, handle, workspaceDefaultWidth + 6);
+  await expect(handle).toHaveAttribute("aria-valuenow", String(workspaceDefaultWidth + 6));
   await expect(handle).not.toHaveAttribute("data-snapped");
   await expect(zone).toHaveCount(0);
 });
@@ -141,7 +142,7 @@ test("learned width holds, releases continuously, and preserves keyboard, bounds
   await dragTo(page, handle, 100);
   await expect(handle).toHaveAttribute("aria-valuenow", "44");
   await handle.dblclick();
-  await expect(handle).toHaveAttribute("aria-valuenow", "240");
+  await expect(handle).toHaveAttribute("aria-valuenow", String(workspaceDefaultWidth));
 });
 
 test("fine adjustments keep the initial default guide stable", async ({ page }) => {
@@ -150,18 +151,18 @@ test("fine adjustments keep the initial default guide stable", async ({ page }) 
   const initialZone = (await zone.boundingBox())!;
   for (let index = 0; index < 3; index += 1) {
     await handle.dblclick();
-    const pointer = await moveTo(page, handle, 246);
-    await expect(handle).toHaveAttribute("aria-valuenow", "240");
+    const pointer = await moveTo(page, handle, workspaceDefaultWidth + 6);
+    await expect(handle).toHaveAttribute("aria-valuenow", String(workspaceDefaultWidth));
     await page.clock.fastForward(350);
     await page.mouse.move(pointer.x + 4, pointer.y);
-    await expect(handle).toHaveAttribute("aria-valuenow", "244");
+    await expect(handle).toHaveAttribute("aria-valuenow", String(workspaceDefaultWidth + 4));
     await page.mouse.up();
     await page.clock.fastForward(2100);
     expect((await zone.boundingBox())!.x).toBeCloseTo(initialZone.x, 1);
   }
   await handle.dblclick();
-  await moveTo(page, handle, 246);
-  await expect(handle).toHaveAttribute("aria-valuenow", "240");
+  await moveTo(page, handle, workspaceDefaultWidth + 6);
+  await expect(handle).toHaveAttribute("aria-valuenow", String(workspaceDefaultWidth));
   await page.mouse.up();
 });
 
@@ -285,9 +286,9 @@ test("keyboard resizing and reset bypass an active learned preference", async ({
     await page.clock.fastForward(2100);
   }
   await handle.dblclick();
-  await expect(handle).toHaveAttribute("aria-valuenow", "240");
+  await expect(handle).toHaveAttribute("aria-valuenow", String(workspaceDefaultWidth));
   for (let index = 0; index < 3; index += 1) await handle.press("ArrowRight");
-  await expect(handle).toHaveAttribute("aria-valuenow", "312");
+  await expect(handle).toHaveAttribute("aria-valuenow", String(workspaceDefaultWidth + 72));
   await moveTo(page, handle, 306);
   await expect(handle).toHaveAttribute("aria-valuenow", "302");
   await page.mouse.up();
@@ -296,11 +297,11 @@ test("keyboard resizing and reset bypass an active learned preference", async ({
 test("a secondary pointer leaves the primary drag snapped", async ({ page }) => {
   const handle = await openWorkspace(page);
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
-  const pointer = await moveTo(page, handle, 245);
+  const pointer = await moveTo(page, handle, workspaceDefaultWidth + 5);
   await expect(handle).toHaveAttribute("data-snapped", "true");
   await handle.dispatchEvent("pointerdown", { pointerId: 9, pointerType: "touch", isPrimary: false, button: 0, buttons: 1, clientX: pointer.x, clientY: pointer.y });
   await page.mouse.move(pointer.x + 2, pointer.y);
-  await expect(handle).toHaveAttribute("aria-valuenow", "240");
+  await expect(handle).toHaveAttribute("aria-valuenow", String(workspaceDefaultWidth));
   await expect(handle).toHaveAttribute("data-snapped", "true");
   await page.mouse.up();
 });
@@ -309,22 +310,22 @@ test("a double-click reset with pointer movement does not train the sidebar", as
   const handle = await openWorkspace(page);
   for (let index = 0; index < 3; index += 1) {
     for (let step = 0; step < 3; step += 1) await handle.press("ArrowRight");
-    await expect(handle).toHaveAttribute("aria-valuenow", "312");
+    await expect(handle).toHaveAttribute("aria-valuenow", String(workspaceDefaultWidth + 72));
     const box = (await handle.boundingBox())!;
     const x = box.x + box.width / 2;
     const y = box.y + 30;
     await page.mouse.move(x, y);
     await page.mouse.down({ clickCount: 1 });
     await page.mouse.move(x + 1, y);
-    await expect(handle).toHaveAttribute("aria-valuenow", "313");
+    await expect(handle).toHaveAttribute("aria-valuenow", String(workspaceDefaultWidth + 73));
     await page.mouse.up({ clickCount: 1 });
     await page.mouse.down({ clickCount: 2 });
     await page.mouse.up({ clickCount: 2 });
-    await expect(handle).toHaveAttribute("aria-valuenow", "240");
+    await expect(handle).toHaveAttribute("aria-valuenow", String(workspaceDefaultWidth));
     await page.clock.fastForward(2100);
   }
-  await dragTo(page, handle, 318);
-  await expect(handle).toHaveAttribute("aria-valuenow", "318");
+  await dragTo(page, handle, workspaceDefaultWidth + 78);
+  await expect(handle).toHaveAttribute("aria-valuenow", String(workspaceDefaultWidth + 78));
 });
 
 test("cancelled drags and rapid corrections do not establish a preference", async ({ page }) => {

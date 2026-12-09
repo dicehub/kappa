@@ -98,7 +98,14 @@ test.describe("Color Picker documentation", () => {
     expect(heights[1]).toBeLessThan(heights[2]);
     const sizeTrigger = sizes.nth(0).getByRole("button", { name: "sm" });
     await sizeTrigger.click();
-    await expect(page.locator('[data-slot="color-picker-content"][role="dialog"][data-state="open"]')).toBeVisible();
+    const dialog = page.locator('[data-slot="color-picker-content"][role="dialog"][data-state="open"]');
+    const hex = dialog.getByRole("textbox", { name: "Hex value" });
+    await expect.poll(async () => {
+      await hex.hover();
+      return hex.evaluate((input) => getComputedStyle(input).borderColor);
+    }).toBe("rgb(173, 173, 173)");
+    await hex.click();
+    await expect(hex).toHaveCSS("border-color", "rgb(36, 122, 183)");
     await page.keyboard.press("Escape");
     await expect(sizeTrigger).toBeFocused();
 
