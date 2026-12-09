@@ -56,6 +56,7 @@ const { conversations, currentChat, recentChats, selectChat, restoreThread } = u
 const projectNames = ref<Record<string, string>>({ "Ros.Space": "Aster VTOL", Engineering: "Vega demonstrator", Research: "Orion testbed" });
 const { projects: workspaceProjects, view, selectedProject, lastProject, isProjectOverview, navigationContext, hrefForPage: breadcrumbHref, selectPage, readLocation, renameProject } = usePaneledWorkspaceLocation(props.standalone, { currentId: () => currentChat.value.id, restoreThread });
 const chatNavigation = ref(false);
+const showHomeChatToolbar = computed(() => homeChatToolbar.value && navigationContext.value === "workspace");
 watch([homeChatToolbar, navigationContext, namespace], () => { chatNavigation.value = homeChatToolbar.value && view.value === "Chat"; }, { flush: "sync" });
 const visibleProjectCount = ref(6);
 const workspaceGroupsOpen = ref<Record<string, boolean>>({});
@@ -338,8 +339,8 @@ onBeforeUnmount(() => { railObserver?.disconnect(); cancelAnimationFrame(navigat
         <PaneledWorkspaceSidebarSearch v-if="sidebarSearch && !context.isMobile" :collapsed="context.iconCollapsed" :open="searchOpen" @search="showSearch" />
         <Sidebar.MenuButton v-if="navigationContext !== 'workspace'" :href="breadcrumbHref(backPage)" :tooltip="backLabel" :icon="Reply" class="paneled-workspace-demo__back" @click="navigateLink(backPage, $event)">{{ backLabel }}</Sidebar.MenuButton>
         <Sidebar.Separator v-if="navigationContext !== 'workspace'" aria-hidden="true" />
-        <div v-if="!logoSidebarToggle || !context.iconCollapsed" class="paneled-workspace-demo__context-row" :data-collapsed="context.iconCollapsed || undefined">
-          <PaneledWorkspaceHomeChatToolbar v-if="homeChatToolbar && navigationContext === 'workspace' && !context.iconCollapsed" v-model="chatNavigation" :is-mobile="context.isMobile" />
+        <div v-if="showHomeChatToolbar || !logoSidebarToggle || !context.iconCollapsed" class="paneled-workspace-demo__context-row" :data-collapsed="context.iconCollapsed || undefined">
+          <PaneledWorkspaceHomeChatToolbar v-if="showHomeChatToolbar" v-model="chatNavigation" :is-mobile="context.isMobile" :collapsed="context.iconCollapsed" />
           <p v-else-if="!context.iconCollapsed" class="paneled-workspace-demo__context-label">{{ selectedProject ? "Project" : isSettings ? "Settings" : "Your work" }}</p>
           <Sidebar.Trigger v-if="!context.isMobile && !logoSidebarToggle" class="paneled-workspace-demo__pin"
             :aria-label="navigationOpen ? 'Collapse sidebar' : 'Expand sidebar'">

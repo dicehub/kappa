@@ -49,6 +49,27 @@ for (const mobile of [false, true]) {
       await page.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
       await expect(page.getByRole("region", { name: "Chat navigation" })).toBeVisible();
       await expect(dashboard).toBeHidden();
+      const switchToHome = page.getByRole("button", { name: "Chat · Switch to Home", exact: true });
+      const switchToChat = page.getByRole("button", { name: "Home · Switch to Chat", exact: true });
+      const currentUrl = page.url();
+      await switchToHome.click();
+      await expect(switchToChat).toBeFocused();
+      await expect(dashboard).toBeVisible();
+      await expect(page.getByRole("button", { name: "Expand sidebar", exact: true })).toBeVisible();
+      await expect(page).toHaveURL(currentUrl);
+      await flags.click();
+      await page.getByRole("menuitemcheckbox", { name: "Logo sidebar toggle" }).click();
+      await switchToChat.hover();
+      await expect(page.getByRole("tooltip", { name: "Home · Switch to Chat", exact: true })).toBeVisible();
+      await switchToChat.press("Enter");
+      await expect(switchToHome).toBeFocused();
+      await expect(dashboard).toBeHidden();
+      await switchToHome.press("Space");
+      await expect(switchToChat).toBeFocused();
+      await expect(dashboard).toBeVisible();
+      await switchToChat.click();
+      await expect(page.getByRole("button", { name: "Open sidebar", exact: true })).toHaveAttribute("aria-expanded", "false");
+      await expect(page).toHaveURL(currentUrl);
       await page.getByRole("button", { name: "Workspace chat", exact: true }).hover();
       await expect(page.getByRole("tooltip", { name: "Workspace chat", exact: true })).toBeVisible();
     }
@@ -86,8 +107,7 @@ for (const mobile of [false, true]) {
     if (mobile) await openSidebar.click();
     await chatList.getByRole("button", { name: "hello", exact: true }).click();
     await expect(draft).toHaveValue("My next question");
-    if (mobile) await openSidebar.click();
-    else await page.getByRole("button", { name: "Expand sidebar", exact: true }).click();
+    await openSidebar.click();
     await expect(chat).toBeChecked();
     await home.click();
     await expect(dashboard).toBeVisible();

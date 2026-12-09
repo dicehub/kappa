@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref } from "vue";
+import { computed, onMounted, onBeforeUnmount, ref } from "vue";
+import { Sidebar } from "@dicehub/kappa/components/sidebar";
 import { ToggleGroup } from "@dicehub/kappa/components/toggle-group";
 import { Tooltip } from "@dicehub/kappa/components/tooltip";
 import { House, MessageCircle } from "@lucide/vue";
 
-defineProps<{ isMobile: boolean }>();
+defineProps<{ isMobile: boolean; collapsed: boolean }>();
 const chatSelected = defineModel<boolean>({ required: true });
+const switchLabel = computed(() => chatSelected.value ? "Chat · Switch to Home" : "Home · Switch to Chat");
 const options = [{ label: "Home", icon: House }, { label: "Chat", icon: MessageCircle }];
 const toolbarSpace = ref<HTMLElement>();
 const wide = ref(false);
@@ -18,8 +20,10 @@ onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
-  <div ref="toolbarSpace" class="paneled-home-chat-space">
-    <ToggleGroup.Root class="paneled-home-chat" aria-label="Workspace navigation mode"
+  <div ref="toolbarSpace" class="paneled-home-chat-space" :data-collapsed="collapsed || undefined">
+    <Sidebar.MenuButton v-if="collapsed" :icon="chatSelected ? MessageCircle : House"
+      :aria-label="switchLabel" :tooltip="switchLabel" @click="chatSelected = !chatSelected" />
+    <ToggleGroup.Root v-else class="paneled-home-chat" aria-label="Workspace navigation mode"
       :model-value="[chatSelected ? 'Chat' : 'Home']" :deselectable="false"
       @update:model-value="chatSelected = $event.includes('Chat')">
       <ToggleGroup.Context v-slot="group">
@@ -40,6 +44,13 @@ onBeforeUnmount(() => observer?.disconnect());
 
 <style>
 .paneled-home-chat-space { display: flex; flex: 1; min-inline-size: 0; }
+.paneled-home-chat-space[data-collapsed] { flex: none; flex-direction: column; align-items: center; }
+.paneled-home-chat-space[data-collapsed]::after {
+  content: "";
+  inline-size: 1.25rem;
+  margin-block-start: 0.5rem;
+  border-block-start: 1px solid var(--kappa-shell-menu-divider);
+}
 .kappa-toggle-group.paneled-home-chat {
   --kappa-toggle-group-item-selected-background: var(--kappa-shell-nav-highlight);
   --kappa-toggle-group-item-selected-foreground: var(--kappa-shell-nav-emphasis);

@@ -36,7 +36,8 @@
 .paneled-workspace-demo__navigation .kappa-sidebar__menu-button.paneled-workspace-demo__back { font-weight: 500; }
 .paneled-workspace-demo__context-row,
 .paneled-workspace-demo__workspace-row { display: flex; inline-size: 100%; min-inline-size: 0; align-items: center; gap: 0.25rem; }
-.paneled-workspace-demo__context-row:has(> .paneled-home-chat-space) { margin-block: 0.5rem 0.25rem; }
+.paneled-workspace-demo__context-row:not([data-collapsed]):has(> .paneled-home-chat-space) { margin-block: 0.5rem 0.25rem; }
+.paneled-workspace-demo__context-row[data-collapsed] { flex-direction: column; align-items: flex-start; }
 .paneled-workspace-demo__context-row .paneled-workspace-demo__context-label { flex: 1; }
 .paneled-workspace-demo__workspace-row .paneled-workspace-demo__workspace-switcher { flex: 1; min-inline-size: 0; }
 .paneled-workspace-demo__help { margin-block-start: auto; }
