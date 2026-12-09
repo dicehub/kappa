@@ -1,5 +1,11 @@
 # @dicehub/kappa
 
+## 1.1.3
+
+### Patch Changes
+
+- eb80619: Use a neutral hover border for input fields in light and dark themes. Show a soft blue ring when a field receives focus.
+
 ## 1.1.2
 
 ### Patch Changes
