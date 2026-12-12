@@ -124,7 +124,7 @@ onBeforeUnmount(() => cancelAnimationFrame(focusFrame));
             <ToolbarButton v-if="group.action" size="sm" :icon="group.action.icon" :tooltip="group.action.label" :class="{ 'paneled-pin-replaced-action': group.headingLink && canPin(group.page) }" @click="runGroupAction(group)" />
           </div>
           <HoverCard.Trigger v-else as-child><Sidebar.CollapsibleTrigger as-child><Sidebar.MenuButton :icon="group.icon" :active="isGroupPage(group)" class="paneled-workspace-demo__group-toggle" :data-paneled-group="group.label" @pointermove="pointTrigger(group.label, $event)" @pointerleave="leaveTrigger" :data-active-descendant="!groupsOpen[group.label] && group.pages.includes(view) || undefined" :data-flyout-open="!groupsOpen[group.label] && flyout === group.label || undefined" @keydown.down.capture="!isMobile && !groupsOpen[group.label] && ($event.preventDefault(), focusFlyout(group.label))" @keydown.esc="flyout === group.label && ($event.stopPropagation(), $event.preventDefault(), closeFlyout(group.label))"><span>{{ group.label }}</span><ChevronRight aria-hidden="true" /></Sidebar.MenuButton></Sidebar.CollapsibleTrigger></HoverCard.Trigger>
-          <component :is="group.collapsible === false ? 'div' : Sidebar.CollapsibleContent" class="paneled-workspace-demo__group-content"><Sidebar.MenuSub :data-project-guide="group.label === 'Projects' && projectGuide || undefined">
+          <component :is="group.collapsible === false ? 'div' : Sidebar.CollapsibleContent" class="paneled-workspace-demo__group-content"><Sidebar.MenuSub :data-project-guide="group.label === 'Projects' && projectGuide || undefined" :data-indent-project-shortcuts="group.indentProjectShortcuts || undefined">
             <Sidebar.MenuSubItem v-for="page in group.pages" :key="page" :class="{ 'paneled-pin-row': canPin(page) }">
               <Sidebar.MenuButton :href="hrefForPage(page)" :icon="!projectGuide && page === 'All projects' ? Folders : undefined" :active="view === page && (group.headingOnly || page !== group.page)" :class="{ 'paneled-workspace-demo__project-entry': pageAvatar?.(page) || page === 'All projects' }" @click="emit('navigate', page, $event)">
                 <template v-if="!projectGuide && pageAvatar?.(page)" #icon>
@@ -135,7 +135,8 @@ onBeforeUnmount(() => cancelAnimationFrame(focusFrame));
               <PaneledWorkspacePinAction v-if="canPin(page)" :page="page" :label="page" :pinned="!!pinnedPages?.includes(page)" @toggle="emit('togglePin', $event)" />
             </Sidebar.MenuSubItem>
             <Sidebar.MenuSubItem v-if="group.remainingCount">
-              <Sidebar.MenuButton :icon="compactShowMore ? undefined : ChevronDown" class="paneled-workspace-demo__show-more" :data-compact="compactShowMore || undefined" @click="showMore(group, $event)">Show more ({{ group.remainingCount }})</Sidebar.MenuButton>
+              <Sidebar.MenuButton v-if="group.viewAllPage" :href="hrefForPage(group.viewAllPage)" class="paneled-workspace-demo__show-more" data-compact @click="emit('navigate', group.viewAllPage, $event)">View all</Sidebar.MenuButton>
+              <Sidebar.MenuButton v-else :icon="compactShowMore ? undefined : ChevronDown" class="paneled-workspace-demo__show-more" :data-compact="compactShowMore || undefined" @click="showMore(group, $event)">Show more ({{ group.remainingCount }})</Sidebar.MenuButton>
             </Sidebar.MenuSubItem>
           </Sidebar.MenuSub></component>
         </component>
@@ -149,7 +150,7 @@ onBeforeUnmount(() => cancelAnimationFrame(focusFrame));
             </div>
             <hr class="paneled-workspace-demo__flyout-divider" aria-hidden="true" />
           </template>
-          <nav :aria-label="`${group.label} pages`">
+          <nav :aria-label="`${group.label} pages`" :data-indent-project-shortcuts="group.indentProjectShortcuts || undefined">
             <div v-for="page in group.pages" :key="page" :class="{ 'paneled-pin-row': canPin(page) }">
             <a :href="hrefForPage(page)" :aria-current="view === page && (group.headingOnly || page !== group.page) ? 'page' : undefined" @click="emit('navigate', page, $event)">
               <Folders v-if="!projectGuide && page === 'All projects'" class="paneled-workspace-demo__overview-icon" aria-hidden="true" />
@@ -158,7 +159,10 @@ onBeforeUnmount(() => cancelAnimationFrame(focusFrame));
             </a>
             <PaneledWorkspacePinAction v-if="canPin(page)" :page="page" :label="page" :pinned="!!pinnedPages?.includes(page)" @toggle="emit('togglePin', $event)" />
             </div>
-            <Sidebar.MenuButton v-if="group.remainingCount" :icon="compactShowMore ? undefined : ChevronDown" class="paneled-workspace-demo__show-more" :data-compact="compactShowMore || undefined" @click="showMore(group, $event)">Show more ({{ group.remainingCount }})</Sidebar.MenuButton>
+            <template v-if="group.remainingCount">
+              <Sidebar.MenuButton v-if="group.viewAllPage" :href="hrefForPage(group.viewAllPage)" class="paneled-workspace-demo__show-more" data-compact @click="emit('navigate', group.viewAllPage, $event)">View all</Sidebar.MenuButton>
+              <Sidebar.MenuButton v-else :icon="compactShowMore ? undefined : ChevronDown" class="paneled-workspace-demo__show-more" :data-compact="compactShowMore || undefined" @click="showMore(group, $event)">Show more ({{ group.remainingCount }})</Sidebar.MenuButton>
+            </template>
           </nav>
         </HoverCard.Content>
       </HoverCard.Root>

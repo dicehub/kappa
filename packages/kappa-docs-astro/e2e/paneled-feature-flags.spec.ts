@@ -122,17 +122,71 @@ for (const mobile of [false, true]) {
   });
 }
 
-test("Compact Show more saves its setting and keeps the project count and load action", async ({ page }) => {
+test("Indent project shortcuts moves the dot icon and label inside the full project link", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/examples/appshell/paneled-workspace?view=Dashboard");
+  await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
+  const flags = page.getByRole("button", { name: "Feature flags", exact: true });
+  const dots = page.getByRole("menuitemcheckbox", { name: "Dot-matrix project icons", exact: true });
+  const indent = page.getByRole("menuitemcheckbox", { name: "Indent project shortcuts", exact: true });
+  const nav = page.getByRole("navigation", { name: "Paneled workspace navigation", exact: true });
+  const project = nav.getByRole("link", { name: "Helicopter", exact: true });
+  const icon = project.locator("svg");
+  const label = project.getByText("Helicopter", { exact: true });
+  await flags.click();
+  await expect(indent).toHaveCount(0);
+  await dots.click();
+  const originalRow = (await project.boundingBox())!;
+  const originalIcon = (await icon.boundingBox())!;
+  const originalLabel = (await label.boundingBox())!;
+  await flags.click();
+  await expect(indent).not.toBeChecked();
+  await indent.click();
+  const offset = (await icon.boundingBox())!.x - originalIcon.x;
+  expect(offset).toBeGreaterThan(0);
+  expect((await label.boundingBox())!.x - originalLabel.x).toBeCloseTo(offset);
+  expect(await project.boundingBox()).toMatchObject({ x: originalRow.x, width: originalRow.width });
+
+  await page.reload();
+  await expect(icon).toBeVisible();
+  expect((await icon.boundingBox())!.x - originalIcon.x).toBeCloseTo(offset);
+  await flags.click();
+  await expect(indent).toBeChecked();
+  await dots.click();
+  await expect(icon).toHaveCount(0);
+  expect((await label.boundingBox())!.x).toBeCloseTo(originalLabel.x);
+
+  await nav.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
+  const projects = nav.getByRole("link", { name: "Projects", exact: true });
+  const flyout = page.getByRole("navigation", { name: "Projects pages", exact: true });
+  const flyoutProject = flyout.getByRole("link", { name: "Helicopter", exact: true });
+  const flyoutAvatar = flyoutProject.locator('[data-slot="avatar-fallback"]');
+  await projects.press("ArrowDown");
+  const flyoutRow = (await flyoutProject.boundingBox())!;
+  const avatarLeft = (await flyoutAvatar.boundingBox())!.x;
+  await flyoutProject.press("Escape");
+  await flags.click();
+  await dots.click();
+  await projects.press("ArrowDown");
+  expect(await flyoutProject.boundingBox()).toMatchObject({ x: flyoutRow.x, width: flyoutRow.width });
+  expect((await flyoutAvatar.boundingBox())!.x - avatarLeft).toBeCloseTo(offset);
+});
+
+test("Compact Show more expands projects inline or opens All projects with its View all option", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/examples/appshell/paneled-workspace?view=Dashboard");
   await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
   const flags = page.getByRole("button", { name: "Feature flags", exact: true });
   const option = page.getByRole("menuitemcheckbox", { name: "Compact Show more", exact: true });
+  const viewAllOption = page.getByRole("menuitemcheckbox", { name: "View all projects", exact: true });
   const navigation = page.getByRole("navigation", { name: "Paneled workspace navigation", exact: true });
   const more = navigation.getByRole("button", { name: "Show more (18)", exact: true });
+  const viewAll = navigation.getByRole("link", { name: "View all", exact: true });
   const originalSize = await more.evaluate(node => getComputedStyle(node).fontSize);
   await flags.click();
   await expect(option).not.toBeChecked();
+  await expect(viewAllOption).toHaveCount(0);
   await option.click();
   await expect(flags).toBeFocused();
   await expect(more.locator("svg")).toHaveCount(0);
@@ -141,6 +195,7 @@ test("Compact Show more saves its setting and keeps the project count and load a
   await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
   await flags.click();
   await expect(option).toBeChecked();
+  await expect(viewAllOption).not.toBeChecked();
   await page.keyboard.press("Escape");
   await more.focus();
   await more.press("Enter");
@@ -149,7 +204,20 @@ test("Compact Show more saves its setting and keeps the project count and load a
   await expect(navigation.getByRole("link", { name: "Avionics Bay Cooling", exact: true })).toBeVisible();
   await expect(page).toHaveURL(/view=Dashboard$/);
   await flags.click();
+  await viewAllOption.click();
+  await expect(navigation.getByRole("link", { name: "Aster VTOL", exact: true })).toHaveCount(0);
+  await expect(viewAll).toHaveAttribute("href", "?view=All+projects");
+  await viewAll.press("Enter");
+  await expect(page).toHaveURL(/view=All\+projects$/);
+  await expect(page.getByRole("status").filter({ hasText: "24 of 24 projects" })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/view=Dashboard$/);
+  await page.reload();
+  await expect(viewAll).toBeVisible();
+  await flags.click();
+  await expect(viewAllOption).toBeChecked();
   await option.click();
+  await expect(viewAll).toHaveCount(0);
   await page.reload();
   await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
   await expect(more).toHaveCSS("font-size", originalSize);

@@ -19,6 +19,8 @@ export interface NavigationCategory {
   iconCollapsible?: boolean;
   singleRow?: boolean;
   remainingCount?: number;
+  viewAllPage?: string;
+  indentProjectShortcuts?: boolean;
   action?: { label: string; icon: Component };
 }
 
