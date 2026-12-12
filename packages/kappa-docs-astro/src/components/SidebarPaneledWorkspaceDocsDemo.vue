@@ -387,7 +387,7 @@ onBeforeUnmount(() => { railObserver?.disconnect(); cancelAnimationFrame(navigat
         </div>
       </template>
       <template #default="context">
-        <div class="paneled-workspace-demo__surface">
+        <div class="paneled-workspace-demo__surface" :data-all-projects="view === 'All projects' || undefined">
           <AppShell.Panels v-model:detail-open="detailOpen" v-model:aside-open="asideOpen" v-model:aside-maximized="asideMaximized"
             detail-label="Simulation run details" :aside-label="panelTitle" resize-label="Resize simulation run panels" :aside-resize-label="`Resize ${panelTitle}`"
             :initial-detail-focus="() => detailHeading ?? null" :final-detail-focus="finalDetailFocus"

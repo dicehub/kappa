@@ -117,6 +117,7 @@
 .paneled-workspace-demo__count { box-sizing: border-box; display: flex; flex: none; inline-size: 1.5rem; justify-content: center; margin-inline-start: auto; padding-inline-end: 0.5rem; }
 .paneled-workspace-demo__breadcrumbs { display: flex; flex: none; min-inline-size: 0; min-block-size: 2.5rem; align-items: center; gap: 0.5rem; padding-inline: 0.75rem; }
 .paneled-workspace-demo__page-title { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.paneled-workspace-demo__surface[data-all-projects] .kappa-app-shell__primary { background-color: var(--kappa-paneled-projects-background); }
 .paneled-workspace-demo__list-scroll { flex: 1; min-inline-size: 0; min-block-size: 0; overflow: auto; overscroll-behavior: contain; padding: 0 0.75rem 1.5rem; scrollbar-color: var(--kappa-line-strong) transparent; scrollbar-width: thin; }
 .paneled-workspace-demo__page-content { min-inline-size: 0; }
 .paneled-workspace-demo__page-content :is(.kappa-button, .kappa-input, .kappa-table),
