@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { expectNoArkLink } from "./helpers/component-docs";
 import { waitForDocsIsland } from "./helpers/docs-island";
 
 test.beforeEach(async ({ page }) => {
@@ -229,6 +230,7 @@ console.log(runs);`);
 
 test("keeps the legacy URL and Markdown available", async ({ page, request }) => {
   await page.goto("/docs/components/code-highlighted#tabbed-examples");
+  await expectNoArkLink(page);
   await expect(page.getByRole("heading", { name: "Code Block", exact: true, level: 1 })).toBeVisible();
   await expect(page.locator("#desktop-navigation").getByRole("link", { name: "Code Block", exact: true }))
     .toHaveAttribute("aria-current", "page");

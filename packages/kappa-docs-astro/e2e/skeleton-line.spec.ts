@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectNoArkLink } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-skeleton-line-demo="${variant}"]`);
@@ -9,6 +10,8 @@ test.describe("Skeleton Line documentation", () => {
   });
 
   test("renders examples, navigation, TOC, and Markdown", async ({ page, request }) => {
+    await expectNoArkLink(page);
+
     await expect(page.getByRole("heading", { level: 1, name: "Skeleton Line" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-skeleton-line")).toHaveCount(14);
@@ -66,9 +69,12 @@ test.describe("Skeleton Line documentation", () => {
     expect(markdown).toContain("SkeletonLineProps");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("uses exact geometry and one accessible region status", () => checkStatusGeometry(page));
+    await test.step("reserves block, card, and table geometry", () => checkReservedSpace(page));
   });
 
-  test("uses exact geometry and one accessible region status", async ({ page }) => {
+  async function checkStatusGeometry(page: Page) {
     const basic = demo(page, "basic");
     const basicRegion = basic.locator('[aria-busy="true"]');
     const basicLines = basic.locator(".kappa-skeleton-line");
@@ -98,9 +104,9 @@ test.describe("Skeleton Line documentation", () => {
       elements.map((element) => Math.round(element.getBoundingClientRect().height)),
     );
     expect(resolvedHeights).toEqual([8, 12, 20]);
-  });
+  }
 
-  test("reserves block, card, and table geometry", async ({ page }) => {
+  async function checkReservedSpace(page: Page) {
     const blocks = demo(page, "block-height").locator('[data-slot="skeleton-line-block"]');
     await expect(blocks).toHaveCount(3);
     const blockHeights = await blocks.evaluateAll((elements) =>
@@ -132,7 +138,7 @@ test.describe("Skeleton Line documentation", () => {
     const table = demo(page, "table");
     await expect(table.getByRole("status")).toHaveText("Loading records");
     await expect(table.locator(".kappa-skeleton-line")).toHaveCount(12);
-  });
+  }
 
   test("supports themes, reduced motion, and mobile layout", async ({ page }) => {
     const basicLine = demo(page, "basic").locator(".kappa-skeleton-line").first();

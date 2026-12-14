@@ -1,5 +1,6 @@
-import { Activity, ChartNoAxesCombined, CirclePlay, Compass, LayoutGrid, LayoutTemplate, Plus, Presentation, Settings2, UsersRound } from "@lucide/vue";
+import { Activity, ChartNoAxesCombined, CirclePlay, Compass, LayoutGrid, LayoutTemplate, Plus, Settings2, UsersRound } from "@lucide/vue";
 import type { Component } from "vue";
+import { PaneledWorkspaceProjectsIcon } from "./paneled-workspace-projects-icon";
 import { workspaceProjects } from "./paneled-workspace-projects";
 import { workspaceTemplateItemPages, workspaceTemplatePages } from "./paneled-workspace-templates";
 import { workspaceCalculatorPages } from "./paneled-workspace-calculators";
@@ -18,6 +19,8 @@ export interface NavigationCategory {
   iconCollapsible?: boolean;
   singleRow?: boolean;
   remainingCount?: number;
+  viewAllPage?: string;
+  indentProjectShortcuts?: boolean;
   action?: { label: string; icon: Component };
 }
 
@@ -40,7 +43,7 @@ export function isWorkspaceLinkActive(view: string, page: string) {
 }
 
 export const workspaceCategories: NavigationCategory[] = [
-  { label: "Projects", page: "All projects", icon: Presentation, headingOnly: true, pages: ["All projects", ...projectPages.slice(0, 6)], collapsible: false, action: { label: "Create project", icon: Plus } },
+  { label: "Projects", page: "All projects", icon: PaneledWorkspaceProjectsIcon, headingOnly: true, pages: ["All projects", ...projectPages.slice(0, 6)], collapsible: false, action: { label: "Create project", icon: Plus } },
 ];
 
 export const workspaceSearchCategories = [

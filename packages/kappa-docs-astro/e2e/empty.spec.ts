@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectNoArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) => page.locator(`[data-empty-demo="${variant}"]`);
 
@@ -8,6 +9,9 @@ test.describe("Empty documentation", () => {
   });
 
   test("renders public examples, navigation, TOC, and Markdown", async ({ page, request }) => {
+    await expectNoArkLink(page);
+    await expectCompositionTree(page, "empty", "Empty.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Empty" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-empty")).toHaveCount(1);
@@ -68,9 +72,11 @@ test.describe("Empty documentation", () => {
     expect(markdown).toContain("Empty.Root");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("composes parts, sizes, media, actions, and consumer semantics", () => checkComposition(page));
   });
 
-  test("composes parts, sizes, media, actions, and consumer semantics", async ({ page }) => {
+  async function checkComposition(page: Page) {
     const preview = demo(page, "preview");
     const previewRoot = preview.locator(".kappa-empty");
     await expect(previewRoot).toHaveAttribute("data-size", "base");
@@ -116,7 +122,7 @@ test.describe("Empty documentation", () => {
     const status = demo(page, "status");
     await expect(status.getByRole("status")).toHaveAttribute("aria-live", "polite");
     await expect(status.getByRole("heading", { level: 2, name: "No matching runs" })).toBeVisible();
-  });
+  }
 
   test("keeps themes, focus, RTL, and mobile layout intact", async ({ page }) => {
     const preview = demo(page, "preview");

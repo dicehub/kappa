@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-hover-card-demo="${variant}"]`);
@@ -18,6 +19,9 @@ test.describe("Hover Card documentation", () => {
   });
 
   test("renders the complete docs surface and copy-ready references", async ({ page, request }) => {
+    await expectArkLink(page, "hover-card");
+    await expectCompositionTree(page, "hoverCard", "HoverCard.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Hover Card" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
 

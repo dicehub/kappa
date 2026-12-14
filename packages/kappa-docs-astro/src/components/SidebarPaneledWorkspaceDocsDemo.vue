@@ -45,7 +45,7 @@ import { Activity, ArrowUpRight, ChevronsLeft, ChevronsRight, ChevronsUpDown, Ci
 
 const props = withDefaults(defineProps<{ standalone?: boolean }>(), { standalone: false });
 const root = ref<HTMLElement>();
-const { logoSidebarToggle, setLogoSidebarToggle, smartResize, setSmartResize, showSnapGuide, setShowSnapGuide, insetHeader, setStoredInsetHeader, centeredSearch, setCenteredSearch, sidebarSearch, setSidebarSearch, homeChatToolbar, setHomeChatToolbar, dotMatrixProjectIcons, setDotMatrixProjectIcons, projectGuide, setProjectGuide, projectHeadingLink, setProjectHeadingLink, collapsibleProjects, setCollapsibleProjects, projectsSection, setProjectsSection, singleProjectsRow, setSingleProjectsRow, compactShowMore, setCompactShowMore, pinnedSection, setPinnedSection } = usePaneledWorkspaceLayout();
+const { logoSidebarToggle, setLogoSidebarToggle, smartResize, setSmartResize, showSnapGuide, setShowSnapGuide, insetHeader, setStoredInsetHeader, centeredSearch, setCenteredSearch, sidebarSearch, setSidebarSearch, homeChatToolbar, setHomeChatToolbar, dotMatrixProjectIcons, setDotMatrixProjectIcons, indentProjectShortcuts, setIndentProjectShortcuts, projectGuide, setProjectGuide, projectHeadingLink, setProjectHeadingLink, collapsibleProjects, setCollapsibleProjects, projectsSection, setProjectsSection, singleProjectsRow, setSingleProjectsRow, compactShowMore, setCompactShowMore, viewAllProjects, setViewAllProjects, pinnedSection, setPinnedSection } = usePaneledWorkspaceLayout();
 const panelToolbar = ref<HTMLElement>();
 const pageContent = ref<HTMLElement>();
 usePaneledSearchCenter(panelToolbar, pageContent, computed(() => insetHeader.value && centeredSearch.value));
@@ -58,20 +58,24 @@ const { projects: workspaceProjects, view, selectedProject, lastProject, isProje
 const chatNavigation = ref(false);
 const showHomeChatToolbar = computed(() => homeChatToolbar.value && navigationContext.value === "workspace");
 watch([homeChatToolbar, navigationContext, namespace], () => { chatNavigation.value = homeChatToolbar.value && view.value === "Chat"; }, { flush: "sync" });
-const visibleProjectCount = ref(6);
+const allProjectsShownInline = ref(false);
 const workspaceGroupsOpen = ref<Record<string, boolean>>({});
 const workspaceCategories = computed(() => defaultWorkspaceCategories.map(group => {
   if (group.label !== "Projects") return group;
   const headingLink = singleProjectsRow.value || projectHeadingLink.value;
   const collapsible = singleProjectsRow.value || collapsibleProjects.value;
+  const viewAllPage = compactShowMore.value && viewAllProjects.value ? group.page : undefined;
+  const projects = allProjectsShownInline.value && !viewAllPage ? workspaceProjects.value : workspaceProjects.value.slice(0, 6);
   return {
     ...group, headingLink, collapsible, iconCollapsible: collapsible, singleRow: singleProjectsRow.value,
-    pages: [...(headingLink ? [] : ["All projects"]), ...workspaceProjects.value.slice(0, visibleProjectCount.value).map(project => project.code)],
-    remainingCount: Math.max(0, workspaceProjects.value.length - visibleProjectCount.value),
+    pages: [...(headingLink ? [] : ["All projects"]), ...projects.map(project => project.code)],
+    remainingCount: workspaceProjects.value.length - projects.length,
+    viewAllPage,
+    indentProjectShortcuts: dotMatrixProjectIcons.value && indentProjectShortcuts.value && !projectGuide.value,
   };
 }));
 function showMoreItems(category: string) {
-  if (category === "Projects") visibleProjectCount.value = workspaceProjects.value.length;
+  if (category === "Projects") allProjectsShownInline.value = true;
 }
 const pageAvatar = (page: string) => workspaceProjects.value.find(project => project.code === page);
 const pageLabel = (page: string) => pageAvatar(page)?.name ?? page;
@@ -383,7 +387,7 @@ onBeforeUnmount(() => { railObserver?.disconnect(); cancelAnimationFrame(navigat
         </div>
       </template>
       <template #default="context">
-        <div class="paneled-workspace-demo__surface">
+        <div class="paneled-workspace-demo__surface" :data-all-projects="view === 'All projects' || undefined">
           <AppShell.Panels v-model:detail-open="detailOpen" v-model:aside-open="asideOpen" v-model:aside-maximized="asideMaximized"
             detail-label="Simulation run details" :aside-label="panelTitle" resize-label="Resize simulation run panels" :aside-resize-label="`Resize ${panelTitle}`"
             :initial-detail-focus="() => detailHeading ?? null" :final-detail-focus="finalDetailFocus"
@@ -399,7 +403,7 @@ onBeforeUnmount(() => { railObserver?.disconnect(); cancelAnimationFrame(navigat
             <PaneledWorkspaceAiChat v-if="view === 'Chat'" :key="currentChat.id" :page-title="chatTitle" :model-value="currentChat" :namespace="namespace" :runs="compute.runs" />
                 <section v-else class="paneled-workspace-demo__list-scroll" :data-width="isLimitedPage ? 'limited' : undefined" aria-label="Workspace page">
                   <div ref="pageContent" class="paneled-workspace-demo__page-content" :data-width="isLimitedPage ? 'limited' : undefined">
-                  <div class="paneled-workspace-demo__page-heading"><h2>{{ pageTitle }}</h2><Button v-if="view === 'Simulation' || view === 'Simulation runs'" size="sm" :icon="Plus" @click="createRun">{{ view === 'Simulation' ? 'Create simulation' : 'New simulation run' }}</Button><Button v-else-if="view === 'All projects'" variant="primary" class="paneled-workspace-demo__create-project" @click="navigate('New project')">New project</Button><Button v-else-if="!isExplorePage && !isSettings" size="sm" variant="outline" :icon="CirclePlay" @click="navigate('Simulation runs')">View simulation runs</Button></div>
+                  <div class="paneled-workspace-demo__page-heading"><h2>{{ pageTitle }}</h2><Button v-if="view === 'Simulation' || view === 'Simulation runs'" size="sm" :icon="Plus" @click="createRun">{{ view === 'Simulation' ? 'Create simulation' : 'New simulation run' }}</Button><Button v-else-if="view === 'All projects'" variant="primary" :icon="Plus" class="paneled-workspace-demo__create-project" @click="navigate('New project')">New project</Button><Button v-else-if="!isExplorePage && !isSettings" size="sm" variant="outline" :icon="CirclePlay" @click="navigate('Simulation runs')">View simulation runs</Button></div>
                   <PaneledWorkspaceSettingsPages v-if="isSettings" :page="pageTitle" :namespace="namespace" :compute="compute" :project-count="workspaceProjects.length" />
                   <PaneledWorkspaceProjectPages v-else-if="selectedProject && isProjectOverview" page="Applications" :project="projectName" :href-for-page="breadcrumbHref" @navigate="navigate" />
                   <PaneledWorkspaceProjects v-else-if="view === 'All projects'" :projects="workspaceProjects" :href-for-page="breadcrumbHref" @open="navigateLink" />
@@ -508,12 +512,14 @@ onBeforeUnmount(() => { railObserver?.disconnect(); cancelAnimationFrame(navigat
           :smart-resize="smartResize" @update:smart-resize="setSmartResize"
           :show-snap-guide="showSnapGuide" @update:show-snap-guide="setShowSnapGuide"
           :dot-matrix-project-icons="dotMatrixProjectIcons" @update:dot-matrix-project-icons="setDotMatrixProjectIcons"
+          :indent-project-shortcuts="indentProjectShortcuts" @update:indent-project-shortcuts="setIndentProjectShortcuts"
           :project-guide="projectGuide" @update:project-guide="setProjectGuide"
           :project-heading-link="projectHeadingLink" @update:project-heading-link="setProjectHeadingLink"
           :collapsible-projects="collapsibleProjects" @update:collapsible-projects="setCollapsibleProjects"
           :projects-section="projectsSection" @update:projects-section="setProjectsSection"
           :single-projects-row="singleProjectsRow" @update:single-projects-row="setSingleProjectsRow"
           :compact-show-more="compactShowMore" @update:compact-show-more="setCompactShowMore"
+          :view-all-projects="viewAllProjects" @update:view-all-projects="setViewAllProjects"
           :pinned-section="pinnedSection" @update:pinned-section="setPinnedSection" />
         <PaneledWorkspaceHelpMenu :rail-on-bottom="railOnBottom" :href-for-page="breadcrumbHref" @navigate="navigate" />
       </template>

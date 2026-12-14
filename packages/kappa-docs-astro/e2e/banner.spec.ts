@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectNoArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-banner-demo="${variant}"]`);
@@ -92,6 +93,9 @@ test.describe("Banner documentation", () => {
   });
 
   test("renders public examples, navigation, TOC, and Markdown", async ({ page, request }) => {
+    await expectNoArkLink(page);
+    await expectCompositionTree(page, "banner", "Banner");
+
     await expect(page.getByRole("heading", { level: 1, name: "Banner" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-banner")).toHaveCount(1);

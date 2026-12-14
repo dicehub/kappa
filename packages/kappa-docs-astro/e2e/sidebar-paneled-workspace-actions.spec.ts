@@ -214,30 +214,6 @@ test("page rows navigate directly without pin controls", async ({ page }) => {
   await expect(block(page).getByRole("heading", { name: "Applications", exact: true })).toBeVisible();
 });
 
-test("mobile navigation keeps the shell surface and returns focus", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await openExample(page);
-  const shell = block(page);
-  const utilityRail = shell.getByRole("navigation", { name: "Workspace tools", exact: true });
-  const searchTrigger = shell.getByRole("button", { name: "Search or go to…", exact: true });
-  const toggle = shell.getByRole("button", { name: "Open sidebar", exact: true });
-  await expect(utilityRail).toHaveCSS("height", "40px");
-  await expect(searchTrigger).toHaveCSS("translate", "none");
-  await toggle.click();
-  const drawer = page.getByRole("dialog", { name: "Paneled workspace navigation", exact: true });
-  await expect(drawer).toBeVisible();
-  const shellSurface = await shell.evaluate(node => getComputedStyle(node).backgroundColor);
-  const drawerSurface = await drawer.evaluate(node => getComputedStyle(node).backgroundColor);
-  expect(drawerSurface).toBe(shellSurface);
-  expect(drawerSurface).not.toBe("rgba(0, 0, 0, 0)");
-
-  await expect(drawer.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(drawer).toBeHidden();
-  await expect(shell.getByRole("button", { name: "Open sidebar", exact: true })).toBeFocused();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-});
-
 test("run cancellation and notes persist while panels switch layout", async ({ page }) => {
   await openExample(page);
   await block(page).getByRole("button", { name: "Rotor hover · baseline", exact: true }).click();

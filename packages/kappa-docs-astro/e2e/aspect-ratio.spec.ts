@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+import { expectNoArkLink } from "./helpers/component-docs";
 
 const demo = (variant: string) => `[data-aspect-ratio-demo="${variant}"]`;
 
@@ -8,6 +9,8 @@ test.describe("Aspect Ratio documentation", () => {
   });
 
   test("renders ratio examples and public usage", async ({ page, request }) => {
+    await expectNoArkLink(page);
+
     await expect(page.getByRole("heading", { level: 1, name: "Aspect Ratio" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
 
@@ -45,9 +48,11 @@ test.describe("Aspect Ratio documentation", () => {
     expect(markdown).toContain("AspectRatioProps");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("keeps square, portrait, and custom geometry", () => checkRatioGeometry(page));
   });
 
-  test("keeps square, portrait, and custom geometry", async ({ page }) => {
+  async function checkRatioGeometry(page: Page) {
     const ratioFor = async (variant: string) => {
       const box = await page.locator(`${demo(variant)} .kappa-aspect-ratio`).boundingBox();
       expect(box).not.toBeNull();
@@ -57,5 +62,5 @@ test.describe("Aspect Ratio documentation", () => {
     expect(Math.abs((await ratioFor("square")) - 1)).toBeLessThan(0.03);
     expect(Math.abs((await ratioFor("portrait")) - 9 / 16)).toBeLessThan(0.03);
     expect(Math.abs((await ratioFor("custom")) - 3 / 2)).toBeLessThan(0.03);
-  });
+  }
 });

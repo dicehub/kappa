@@ -99,6 +99,9 @@ test.describe("Link documentation", () => {
     expect(markdown).toContain("LinkProps / LinkSlots / LinkVariant");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("adds safe external defaults and a decorative indicator", () => checkExternalLinks(page));
+    await test.step("composes one router anchor and exposes current navigation state", () => checkRouterLinks(page));
   });
 
   test("preserves native anchor semantics and resolves every variant", async ({ page }) => {
@@ -124,7 +127,7 @@ test.describe("Link documentation", () => {
     await expect(plain).toHaveCSS("text-decoration-line", "underline");
   });
 
-  test("adds safe external defaults and a decorative indicator", async ({ page }) => {
+  async function checkExternalLinks(page: Page) {
     const external = demo(page, "external").getByRole("link", {
       name: "Ark UI composition",
     });
@@ -142,9 +145,9 @@ test.describe("Link documentation", () => {
     await expect(icon).toHaveAttribute("focusable", "false");
     expect(await external.getAttribute("aria-label")).toBeNull();
     expect(Math.round((await icon.boundingBox())?.width ?? 0)).toBeGreaterThan(0);
-  });
+  }
 
-  test("composes one router anchor and exposes current navigation state", async ({ page }) => {
+  async function checkRouterLinks(page: Page) {
     const router = demo(page, "router");
     const routerLink = router.getByRole("link", { name: "Component index" });
     await expect(router.locator("a")).toHaveCount(1);
@@ -166,7 +169,7 @@ test.describe("Link documentation", () => {
     await expect(active).toHaveAttribute("aria-current", "page");
     await expect(active).toHaveCSS("font-weight", "600");
     await expect(navigation.locator('[aria-current="page"]')).toHaveCount(1);
-  });
+  }
 
   test("supports keyboard focus, themes, RTL, and mobile without runtime warnings", async ({
     page,

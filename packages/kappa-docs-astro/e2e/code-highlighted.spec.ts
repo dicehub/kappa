@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectNoArkLink, expectCompositionTree } from "./helpers/component-docs";
 import { waitForDocsIsland } from "./helpers/docs-island";
 
 const demo = (page: Page, variant: string) =>
@@ -19,6 +20,9 @@ test.describe("Code Block documentation", () => {
   });
 
   test("renders public examples, navigation, TOC, and Markdown", async ({ page, request }) => {
+    await expectNoArkLink(page);
+    await expectCompositionTree(page, "codeBlock", "CodeBlock.Provider");
+
     await expect(page.getByRole("heading", { level: 1, name: "Code Block" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-code-highlighted")).toHaveCount(1);
@@ -85,6 +89,10 @@ test.describe("Code Block documentation", () => {
     expect(markdown).toContain("ShikiProvider");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("shows line numbers and emphasizes highlighted lines", () => checkLineNumbersAndHighlights(page));
+    await test.step("renders labeled blocks for every provider language", () => checkProviderLanguages(page));
+    await test.step("recolors highlighted lines through the CSS token", () => checkHighlightColor(page));
   });
 
   test("switches the preview language with the keyboard and copies its source", async ({ page, context }) => {
@@ -173,7 +181,7 @@ test.describe("Code Block documentation", () => {
     await expect(block.locator(".kappa-code-highlighted__plain")).toHaveCount(0);
   });
 
-  test("shows line numbers and emphasizes highlighted lines", async ({ page }) => {
+  async function checkLineNumbersAndHighlights(page: Page) {
     const numbered = demo(page, "line-numbers").locator(".kappa-code-highlighted");
     await expect(numbered.locator('[data-slot="code-block-line-number"]').first()).toBeVisible();
     await expect(numbered.locator('[data-slot="code-block-line-number"]')).toHaveCount(11);
@@ -182,7 +190,7 @@ test.describe("Code Block documentation", () => {
     await expect(highlighted.locator(".shiki")).toBeVisible();
     await expect(highlighted.locator(".line-highlighted")).toHaveCount(1);
     await expect(highlighted.locator(".line-highlighted")).toContainText("balance");
-  });
+  }
 
   test("copies code through the copy button and localizes labels", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -202,7 +210,7 @@ test.describe("Code Block documentation", () => {
     await expect(german.getByRole("button", { name: "Kopieren" })).toBeVisible();
   });
 
-  test("renders labeled blocks for every provider language", async ({ page }) => {
+  async function checkProviderLanguages(page: Page) {
     const grid = demo(page, "languages");
     await expect(grid.locator(".kappa-code-highlighted")).toHaveCount(5);
     await expect(grid.locator(".code-block-demo__caption")).toHaveText([
@@ -216,9 +224,9 @@ test.describe("Code Block documentation", () => {
     await expect(grid.locator(".kappa-code-highlighted").nth(1).locator(".shiki")).toContainText(
       "script setup",
     );
-  });
+  }
 
-  test("recolors highlighted lines through the CSS token", async ({ page }) => {
+  async function checkHighlightColor(page: Page) {
     const block = demo(page, "highlight-color").locator(".kappa-code-highlighted");
     await expect(block.locator(".line-highlighted")).toHaveCount(1);
     const customBg = await block
@@ -228,7 +236,7 @@ test.describe("Code Block documentation", () => {
       .locator(".line-highlighted")
       .evaluate((element) => getComputedStyle(element).backgroundColor);
     expect(customBg).not.toBe(referenceBg);
-  });
+  }
 
   test("keeps the copy button inline and visible on single-line blocks", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);

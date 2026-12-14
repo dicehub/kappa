@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) => page.locator(`[data-dialog-demo="${variant}"]`);
 const surface = (page: Page, variant: string) =>
@@ -31,6 +32,9 @@ test.describe("Dialog documentation", () => {
     page,
     request,
   }) => {
+    await expectArkLink(page, "dialog");
+    await expectCompositionTree(page, "dialog", "Dialog.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Dialog" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
 

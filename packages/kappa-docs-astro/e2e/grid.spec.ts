@@ -1,4 +1,5 @@
 import { expect, type Locator, test } from "@playwright/test";
+import { expectNoArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const columnCount = async (grid: Locator) =>
   grid.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
@@ -9,6 +10,9 @@ test.describe("Grid documentation", () => {
   });
 
   test("renders the public contract, composition, and semantic elements", async ({ page, request }) => {
+    await expectNoArkLink(page);
+    await expectCompositionTree(page, "grid", "Grid.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Grid" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(page.locator(".docs-component-example")).toHaveCount(7);

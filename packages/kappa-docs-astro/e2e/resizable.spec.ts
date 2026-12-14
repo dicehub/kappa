@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 import {
   collapsibleCode,
   controlledCode,
@@ -29,6 +30,9 @@ test.describe("Resizable documentation", () => {
   });
 
   test("renders the Ark-backed composition, docs sections, and API data", async ({ page, request }) => {
+    await expectArkLink(page, "splitter");
+    await expectCompositionTree(page, "resizable", "Resizable.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Resizable" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
 
@@ -78,6 +82,8 @@ test.describe("Resizable documentation", () => {
     expect(markdown).toContain("# Resizable");
     expect(markdown).toContain("ResizableProps");
     expect(markdown).toContain("Keyboard Support");
+
+    await test.step("keeps rendered examples aligned with their displayed code", () => checkExamplesAgainstCode(page));
   });
 
   test("supports keyboard resizing, vertical orientation, and controlled sizes", async ({ page }) => {
@@ -103,7 +109,7 @@ test.describe("Resizable documentation", () => {
     await expect(controlled.getByText("Metrics · 40%")).toBeVisible();
   });
 
-  test("keeps rendered examples aligned with their displayed code", async ({ page }) => {
+  async function checkExamplesAgainstCode(page: Page) {
     for (const example of examples) {
       const rendered = demo(page, example.variant);
       const codePanelCount = [...example.code.matchAll(/<Resizable\.Panel\b/g)].length;
@@ -118,7 +124,7 @@ test.describe("Resizable documentation", () => {
         expect(example.code).toContain(label);
       }
     }
-  });
+  }
 
   test("keeps nested and collapsible examples usable at narrow widths", async ({ page }) => {
     const collapsible = demo(page, "collapsible");

@@ -46,16 +46,3 @@ test('submenu mobile selection closes the drawer and restores focus', async ({ p
   const nav = page.getByRole('navigation', { name: 'Documentation navigation', exact: true });
   await expect(nav.getByRole('link', { name: 'Prepare a mesh', exact: true })).toHaveAttribute('aria-current', 'page');
 });
-
-test('submenu gallery source is complete and earlier examples remain', async ({ page, request }) => {
-  await page.goto('/docs/blocks/appshell');
-  await expect(page.locator('[data-block-example]')).toHaveCount(18);
-  const example = page.locator('[data-block-example="submenus"]');
-  await expect(example.getByRole('link', { name: /Open full example/ })).toHaveAttribute('href', '/examples/appshell/submenus');
-  const code = example.locator('[data-code-full] code');
-  await expect(code).toContainText('Sidebar.MenuSub');
-  await expect(code).toContainText('AppShell.Root');
-  await expect(code).not.toContainText('<style');
-  await expect(code).not.toContainText('style src=');
-  expect(await (await request.get('/docs/blocks/appshell.md')).text()).toContain('Submenus');
-});

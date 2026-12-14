@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectNoArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-sensitive-input-demo="${variant}"]`);
@@ -9,6 +10,9 @@ test.describe("Sensitive Input documentation", () => {
   });
 
   test("renders public examples, API, navigation, and Markdown", async ({ page, request }) => {
+    await expectNoArkLink(page);
+    await expectCompositionTree(page, "sensitiveInput", "SensitiveInput <div>");
+
     await expect(page.getByRole("heading", { level: 1, name: "Sensitive Input" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-sensitive-input")).toHaveCount(1);

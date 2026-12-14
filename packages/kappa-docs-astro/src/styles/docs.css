@@ -48,6 +48,7 @@
   --kappa-dicehub-number-focus: #247ab7;
   --kappa-dicehub-number-updated: rgb(39 168 229 / 30%);
   --kappa-settings-demo-background: #fbfbfb;
+  --kappa-paneled-projects-background: #f9f9f9;
 }
 
 html.kappa-docs-root[data-kappa-theme="dark"],
@@ -59,6 +60,7 @@ html.kappa-docs-root[data-mode="dark"]:not([data-kappa-theme="light"]) {
   --kappa-dicehub-number-text: #e7e7e7;
   --kappa-dicehub-number-focus: #69b2e6;
   --kappa-settings-demo-background: var(--kappa-tint);
+  --kappa-paneled-projects-background: var(--kappa-control);
 }
 
 * {

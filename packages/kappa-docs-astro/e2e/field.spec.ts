@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) => page.locator(`[data-field-demo="${variant}"]`);
 
@@ -27,6 +28,9 @@ test.describe("Field documentation", () => {
   });
 
   test("renders examples, navigation, TOC, and Markdown", async ({ page, request }) => {
+    await expectArkLink(page, "field");
+    await expectCompositionTree(page, "field", "Field.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Field" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(page.locator("[data-field-demo]")).toHaveCount(11);
@@ -88,9 +92,11 @@ test.describe("Field documentation", () => {
     expect(markdown).toContain("FieldRequiredIndicator");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("connects labels, helper text, required state, and optional fallback", () => checkLabelAssociations(page));
   });
 
-  test("connects labels, helper text, required state, and optional fallback", async ({ page }) => {
+  async function checkLabelAssociations(page: Page) {
     const basic = demo(page, "basic");
     const input = basic.getByRole("textbox", { name: "Email address" });
     const label = basic.locator('[data-slot="field-label"]');
@@ -113,7 +119,7 @@ test.describe("Field documentation", () => {
     await expect(optionalIndicator).toHaveText("(optional)");
     await expect(optionalIndicator).toBeVisible();
     await expect(required.getByRole("textbox", { name: /Company/ })).not.toHaveAttribute("required");
-  });
+  }
 
   test("updates native values and exposes invalid error relationships", async ({ page }) => {
     const textareaDemo = demo(page, "textarea");

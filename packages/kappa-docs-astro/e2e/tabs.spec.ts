@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectArkLink } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-tabs-demo="${variant}"]`);
@@ -21,6 +22,8 @@ test.describe("Tabs documentation", () => {
   });
 
   test("renders public examples, navigation, composition, and Markdown", async ({ page, request }) => {
+    await expectArkLink(page, "tabs");
+
     await expect(page.getByRole("heading", { level: 1, name: "Tabs" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(page.locator("#examples .docs-component-example")).toHaveCount(14);

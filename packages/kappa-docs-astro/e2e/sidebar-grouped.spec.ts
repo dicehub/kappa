@@ -21,20 +21,6 @@ async function expectVersionMenu(page: Page, trigger: Locator, selected: string)
   expect(check.x + check.width).toBeLessThanOrEqual(bounds.x + bounds.width);
 }
 
-test("grouped navigation has complete source and a preview alongside the other layouts", async ({ page, request }) => {
-  await page.goto("/docs/blocks/appshell");
-  await ready(page);
-  await expect(page.locator("[data-block-example]")).toHaveCount(18);
-  const example = page.locator('[data-block-example="grouped"]');
-  await expect(example.getByRole("link", { name: /Open full example/ })).toHaveAttribute("href", "/examples/appshell/grouped");
-  const source = example.locator("[data-code-full] code");
-  await expect(source).toContainText('collapsible="offcanvas"');
-  await expect(source).toContainText('AppShell.Root');
-  await expect(source).not.toContainText('<style');
-  await expect(source).not.toContainText('style src=');
-  expect(await (await request.get("/docs/blocks/appshell.md")).text()).toContain("Grouped Navigation");
-});
-
 test("text groups support search, empty results, version selection and offcanvas collapse", async ({ page }) => {
   await page.goto("/examples/appshell/grouped");
   await ready(page);

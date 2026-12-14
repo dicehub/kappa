@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-number-input-demo="${variant}"]`);
@@ -16,6 +17,9 @@ test.describe("Number Input documentation", () => {
   });
 
   test("renders public examples, navigation, TOC, and Markdown", async ({ page, request }) => {
+    await expectArkLink(page, "number-input");
+    await expectCompositionTree(page, "numberInput", "NumberInput.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Number Input" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator('[data-slot="number-input"]')).toHaveCount(1);

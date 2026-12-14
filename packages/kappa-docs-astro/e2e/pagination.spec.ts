@@ -56,6 +56,8 @@ test.describe("Pagination documentation", () => {
     expect(markdown).toContain("# Pagination");
     expect(markdown).toContain("PaginationProps");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("renders single and double arrows by default and optional text labels", () => checkArrowLabels(page));
   });
 
   test("supports page selection, boundary disabling, links, and controlled pages", async ({ page }) => {
@@ -82,7 +84,7 @@ test.describe("Pagination documentation", () => {
     await expect(controlled.getByRole("status")).toHaveText("Page 4");
   });
 
-  test("renders single and double arrows by default and optional text labels", async ({ page }) => {
+  async function checkArrowLabels(page: Page) {
     const preview = demo(page, "preview");
     for (const name of ["first page", "previous page", "next page", "last page"]) {
       const button = preview.getByRole("button", { name, exact: true });
@@ -102,7 +104,7 @@ test.describe("Pagination documentation", () => {
     await expect(demo(page, "simple").getByRole("textbox")).toHaveCount(0);
     await expect(demo(page, "link").getByRole("link", { name: "next page", exact: true }).locator("svg")).toHaveCount(1);
     await expect(demo(page, "link").getByRole("link", { name: "next page", exact: true })).toHaveAttribute("href", "/runs?page=2&pageSize=10");
-  });
+  }
 
   test("commits valid pages, clamps boundaries, and restores invalid or cancelled drafts", async ({ page }) => {
     const preview = demo(page, "preview");

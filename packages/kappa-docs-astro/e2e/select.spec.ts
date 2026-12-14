@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator('[data-select-demo="' + variant + '"]');
@@ -12,6 +13,9 @@ test.describe("Select documentation", () => {
   });
 
   test("renders examples, API, navigation, Ark reference, and Markdown", async ({ page, request }) => {
+    await expectArkLink(page, "select");
+    await expectCompositionTree(page, "select", "Select.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Select" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-select")).toHaveCount(1);

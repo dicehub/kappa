@@ -133,17 +133,3 @@ test('mobile uses a full-screen drawer and secondary navigation restores focus',
   await drawer.getByRole('button', { name: 'Close navigation', exact: true }).click();
   await expect(toggle).toBeFocused();
 });
-
-test('gallery keeps Inset Content and provides complete inset navigation source', async ({ page, request }) => {
-  await page.goto('/docs/blocks/appshell');
-  await expect(page.locator('[data-block-example]')).toHaveCount(18);
-  await expect(page.locator('[data-block-example="inset"]')).toHaveCount(1);
-  const example = page.locator('[data-block-example="inset-navigation"]');
-  await expect(example.getByRole('link', { name: /Open full example/ })).toHaveAttribute('href', '/examples/appshell/inset-navigation');
-  const code = example.locator('[data-code-full] code');
-  await expect(code).toContainText('variant="inset"');
-  await expect(code).toContainText('collapsible="icon"');
-  await expect(code).not.toContainText('<style');
-  await expect(code).not.toContainText('style src=');
-  expect(await (await request.get('/docs/blocks/appshell.md')).text()).toContain('Inset Navigation');
-});

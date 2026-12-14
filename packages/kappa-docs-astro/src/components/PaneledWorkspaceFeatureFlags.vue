@@ -12,12 +12,14 @@ const homeChatToolbar = defineModel<boolean>("homeChatToolbar", { required: true
 const smartResize = defineModel<boolean>("smartResize", { required: true });
 const showSnapGuide = defineModel<boolean>("showSnapGuide", { required: true });
 const dotMatrixProjectIcons = defineModel<boolean>("dotMatrixProjectIcons", { required: true });
+const indentProjectShortcuts = defineModel<boolean>("indentProjectShortcuts", { required: true });
 const projectGuide = defineModel<boolean>("projectGuide", { required: true });
 const projectHeadingLink = defineModel<boolean>("projectHeadingLink", { required: true });
 const collapsibleProjects = defineModel<boolean>("collapsibleProjects", { required: true });
 const projectsSection = defineModel<boolean>("projectsSection", { required: true });
 const singleProjectsRow = defineModel<boolean>("singleProjectsRow", { required: true });
 const compactShowMore = defineModel<boolean>("compactShowMore", { required: true });
+const viewAllProjects = defineModel<boolean>("viewAllProjects", { required: true });
 const pinnedSection = defineModel<boolean>("pinnedSection", { required: true });
 </script>
 
@@ -55,6 +57,9 @@ const pinnedSection = defineModel<boolean>("pinnedSection", { required: true });
           <Dropdown.CheckboxItem v-model:checked="dotMatrixProjectIcons" value="dot-matrix-project-icons" close-on-select>
             Dot-matrix project icons
           </Dropdown.CheckboxItem>
+          <Dropdown.CheckboxItem v-if="dotMatrixProjectIcons" v-model:checked="indentProjectShortcuts" value="indent-project-shortcuts" inset :disabled="projectGuide" close-on-select>
+            Indent project shortcuts
+          </Dropdown.CheckboxItem>
           <Dropdown.CheckboxItem v-model:checked="projectGuide" value="project-guide" close-on-select>
             Project guide line
           </Dropdown.CheckboxItem>
@@ -72,6 +77,9 @@ const pinnedSection = defineModel<boolean>("pinnedSection", { required: true });
           </Dropdown.CheckboxItem>
           <Dropdown.CheckboxItem v-model:checked="compactShowMore" value="compact-show-more" close-on-select>
             Compact Show more
+          </Dropdown.CheckboxItem>
+          <Dropdown.CheckboxItem v-if="compactShowMore" v-model:checked="viewAllProjects" value="view-all-projects" inset close-on-select>
+            View all projects
           </Dropdown.CheckboxItem>
           <Dropdown.CheckboxItem v-model:checked="pinnedSection" value="pinned-section" close-on-select>
             Pinned section

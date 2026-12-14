@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { expectNoArkLink } from "./helpers/component-docs";
 
 const demo = (variant: string) => `[data-item-demo="${variant}"]`;
 
 test("Item documentation renders its semantic compound examples", async ({ page, request }) => {
   await page.goto("/docs/components/item");
+  await expectNoArkLink(page);
 
   await expect(page.getByRole("heading", { level: 1, name: "Item" })).toBeVisible();
   await expect(page.getByText("Planned documentation")).toHaveCount(0);

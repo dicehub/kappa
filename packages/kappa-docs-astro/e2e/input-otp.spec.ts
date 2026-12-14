@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) => page.locator(`[data-input-otp-demo="${variant}"]`);
 const cells = (container: Locator) => container.locator('[data-slot="input-otp-input"]');
@@ -10,6 +11,9 @@ test.describe("Input OTP documentation", () => {
   });
 
   test("renders compound examples, API, Ark link, navigation, and Markdown", async ({ page, request }) => {
+    await expectArkLink(page, "pin-input");
+    await expectCompositionTree(page, "inputOtp", "InputOtp.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Input OTP" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-input-otp")).toHaveCount(1);
@@ -54,9 +58,11 @@ test.describe("Input OTP documentation", () => {
     expect(markdown).toContain("InputOtp.Root");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("centers every visible cell group in its example", () => checkCellAlignment(page));
   });
 
-  test("centers every visible cell group in its example", async ({ page }) => {
+  async function checkCellAlignment(page: Page) {
     const centerOffsets = await page.locator("[data-input-otp-demo]").evaluateAll((demos) =>
       demos.flatMap((demoElement) => {
         const demoBox = demoElement.getBoundingClientRect();
@@ -79,7 +85,7 @@ test.describe("Input OTP documentation", () => {
 
     expect(centerOffsets).toHaveLength(8);
     expect(centerOffsets.every((offset) => offset <= 1)).toBe(true);
-  });
+  }
 
   test("supports keyboard entry, focus movement, and form values", async ({ page }) => {
     const usage = demo(page, "usage");

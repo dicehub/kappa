@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectCompositionTree } from "./helpers/component-docs";
 import { waitForDocsIsland } from "./helpers/docs-island";
 
 const demo = (page: Page, variant: string) => page.locator(`[data-presence-demo="${variant}"]`);
@@ -9,6 +10,8 @@ test.describe("Presence documentation", () => {
   });
 
   test("renders documentation, examples, composition, and Markdown", async ({ page, request }) => {
+    await expectCompositionTree(page, "presence", "Presence <div");
+
     await expect(page.getByRole("heading", { level: 1, name: "Presence" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(page.locator(".docs-component-example")).toHaveCount(4);

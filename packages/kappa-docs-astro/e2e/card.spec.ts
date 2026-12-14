@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectNoArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 test.describe("Card documentation", () => {
   test.beforeEach(async ({ page }) => {
@@ -6,6 +7,9 @@ test.describe("Card documentation", () => {
   });
 
   test("renders the complete contract, navigation, and Markdown", async ({ page, request }) => {
+    await expectNoArkLink(page);
+    await expectCompositionTree(page, "card", "Card.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Card" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(page.locator(".docs-component-example")).toHaveCount(8);

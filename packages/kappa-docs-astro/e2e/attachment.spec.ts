@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectNoArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const parseRgb = (value: string) => {
   const hex = value.trim().match(/^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i);
@@ -35,6 +36,9 @@ test.describe("Attachment documentation", () => {
   });
 
   test("renders public examples, navigation, TOC, and Markdown", async ({ page, request }) => {
+    await expectNoArkLink(page);
+    await expectCompositionTree(page, "attachment", "Attachment.Group");
+
     await expect(page.getByRole("heading", { level: 1, name: "Attachment" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(roots(demo(page, "preview"))).toHaveCount(5);
@@ -98,9 +102,11 @@ test.describe("Attachment documentation", () => {
     expect(markdown).toContain("Attachment.Trigger");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("exposes presentational states, media, sizes, and orientations", () => checkPresentation(page));
   });
 
-  test("exposes presentational states, media, sizes, and orientations", async ({ page }) => {
+  async function checkPresentation(page: Page) {
     const previewDemo = demo(page, "preview");
     const preview = roots(previewDemo).first();
     await expect(preview).toHaveJSProperty("tagName", "DIV");
@@ -176,7 +182,7 @@ test.describe("Attachment documentation", () => {
     expect(verticalBox).not.toBeNull();
     expect(verticalBox!.width).toBeGreaterThanOrEqual(112);
     expect(horizontalBox!.width).toBeGreaterThan(verticalBox!.width);
-  });
+  }
 
   test("keeps full-card buttons, links, and actions independently operable", async ({ page }) => {
     const triggerDemo = demo(page, "trigger");

@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-command-palette-demo="${variant}"]`);
@@ -15,6 +16,8 @@ test.describe("Command Palette documentation", () => {
   });
 
   test("renders the framed reference examples, explanations, navigation, and API", async ({ page }) => {
+    await expectCompositionTree(page, "commandPalette", "CommandPalette.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Command Palette" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     for (const variant of [

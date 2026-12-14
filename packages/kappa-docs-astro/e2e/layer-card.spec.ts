@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-layer-card-demo="${variant}"]`);
@@ -12,6 +13,8 @@ test.describe("Layer Card documentation", () => {
     page,
     request,
   }) => {
+    await expectCompositionTree(page, "layerCard", "LayerCard.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Layer Card" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(page.locator(".docs-component-example")).toHaveCount(7);

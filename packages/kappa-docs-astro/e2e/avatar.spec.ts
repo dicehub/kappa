@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 import { waitForDocsIsland } from "./helpers/docs-island";
 
 const demo = (page: Page, variant: string) => page.locator(`[data-avatar-demo="${variant}"]`);
@@ -30,6 +31,8 @@ test.describe("Avatar documentation", () => {
       }
     });
     await page.goto("/docs/components/avatar");
+    await expectArkLink(page, "avatar");
+    await expectCompositionTree(page, "avatar", "Avatar.Root");
 
     await expect(page.getByRole("heading", { level: 1, name: "Avatar" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);

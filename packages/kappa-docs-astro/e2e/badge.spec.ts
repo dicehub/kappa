@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectNoArkLink } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-badge-demo="${variant}"]`);
@@ -56,6 +57,8 @@ test.describe("Badge documentation", () => {
   });
 
   test("renders public examples, navigation, TOC, and both themes", async ({ page }) => {
+    await expectNoArkLink(page);
+
     await expect(page.getByRole("heading", { level: 1, name: "Badge" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-badge")).toHaveCount(5);

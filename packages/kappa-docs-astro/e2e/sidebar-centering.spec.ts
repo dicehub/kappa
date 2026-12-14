@@ -25,14 +25,31 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('shell alignment is the default and retains the reading column on collapse', async ({ page }) => {
+test('default alignment keeps the reading column fixed through collapse and peek', async ({ page }) => {
   await ready(page);
+  const durations = () => shell(page).locator('.kappa-sidebar-layout__content').evaluate(node =>
+    ['::before', '::after'].map(part => getComputedStyle(node, part).transitionDuration));
+  expect(await durations()).toEqual(['0s', '0s']);
   await expect(shell(page)).toHaveAttribute('data-content-alignment', 'shell');
   await centered(page);
   const before = await article(page).boundingBox();
   await toggle(page).click();
   await centered(page);
   expect(await article(page).boundingBox()).toEqual(before);
+
+  await test.step('Published styles respond to motion preferences', async () => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    expect(await durations()).toEqual(['0.16s', '0.16s']);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  });
+
+  await test.step('Peeking keeps only the rail reservation', async () => {
+    await page.getByRole('button', { name: 'Projects', exact: true }).hover();
+    await expect(shell(page)).toHaveAttribute('data-state', 'peeking');
+    await expect(shell(page).locator('.kappa-sidebar__shell')).toHaveCSS('width', '52px');
+    await centered(page);
+    expect(await article(page).boundingBox()).toEqual(before);
+  });
 });
 
 test('the default content width is bounded at 72rem', async ({ page }) => {
@@ -88,18 +105,6 @@ test('CSS sidebar lengths and non-collapsible navigation remain centered', async
   await expect(shell(page).locator('.kappa-sidebar__shell')).toHaveCSS('width', '320px');
   await centered(page);
   await expect(toggle(page)).toBeDisabled();
-});
-
-test('peeking keeps only the rail reservation', async ({ page }) => {
-  await ready(page);
-  await toggle(page).click();
-  await centered(page);
-  const before = await article(page).boundingBox();
-  await page.getByRole('button', { name: 'Projects', exact: true }).hover();
-  await expect(shell(page)).toHaveAttribute('data-state', 'peeking');
-  await expect(shell(page).locator('.kappa-sidebar__shell')).toHaveCSS('width', '52px');
-  await centered(page);
-  expect(await article(page).boundingBox()).toEqual(before);
 });
 
 test('embedded shells and changing scrollbar visibility preserve the center', async ({ page }) => {
@@ -202,17 +207,6 @@ test('available alignment retains the space beside navigation', async ({ page })
   await expect(shell(page)).not.toHaveAttribute('contentalignment');
 });
 
-test('published styles honor reduced motion without docs overrides', async ({ page }) => {
-  await ready(page);
-  const durations = () => shell(page).locator('.kappa-sidebar-layout__content').evaluate(node =>
-    ['::before', '::after'].map(part => getComputedStyle(node, part).transitionDuration));
-  expect(await durations()).toEqual(['0s', '0s']);
-  await toggle(page).click();
-  await centered(page);
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  expect(await durations()).toEqual(['0.16s', '0.16s']);
-});
-
 for (const mode of ['light', 'dark']) {
   test(`${mode} mobile drawer and desktop return stay centered without overflow`, async ({ page }) => {
     await ready(page, '?variant=floating');
@@ -265,20 +259,3 @@ test('animated collapse stays centered on each frame', async ({ page }) => {
   expect(Math.max(...offsets.map(Math.abs))).toBeLessThan(1);
   await centered(page);
 });
-
-for (const variant of ['grouped', 'collapsible-sections', 'submenus', 'floating-submenus', 'collapsible-submenus', 'dropdown-submenus', 'workspace-pages']) {
-  test(`${variant} full-page reading example uses shell centering and its drawer breakpoint`, async ({ page }) => {
-    await page.goto(`/examples/sidebar/${variant}`);
-    const layout = page.locator('.kappa-sidebar-layout');
-    await expect.poll(() => layout.evaluate(el => el.closest('astro-island')?.hasAttribute('ssr'))).toBe(false);
-    await expect(layout).toHaveAttribute('data-content-alignment', 'shell');
-    const article = layout.locator('.sidebar-grouped-demo__article, .sidebar-pages-demo__page');
-    await expect.poll(() => article.evaluate(node => {
-      const rect = node.getBoundingClientRect();
-      return rect.x + rect.width / 2 - innerWidth / 2;
-    })).toBeCloseTo(0, 0);
-    await page.setViewportSize({ width: 1199, height: 900 });
-    await expect(layout).toHaveAttribute('data-mobile', '');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  });
-}

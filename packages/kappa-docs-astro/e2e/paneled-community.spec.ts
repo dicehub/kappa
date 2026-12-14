@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const examplePath = "/examples/appshell/paneled-workspace";
 
@@ -123,18 +123,21 @@ test("Explore sections are available through search without project context", as
   await expect(page.getByRole("button", { name: /^Switch project:/ })).toHaveCount(0);
 });
 
-for (const [view, tab] of [["All templates", "Templates"], ["Community", "Community"]]) {
-  test(`existing ${view} URL opens its Explore tab`, async ({ page }) => {
-    await page.goto(`${examplePath}?${new URLSearchParams({ view })}`);
-    await expect(page.getByRole("heading", { name: "Explore", exact: true })).toBeVisible();
-    await expect(page.getByRole("tab", { name: tab, exact: true })).toHaveAttribute("aria-selected", "true");
-    const nav = page.getByRole("navigation", { name: "Paneled workspace navigation", exact: true });
-    await expect(nav.getByRole("link", { name: tab, exact: true })).toHaveAttribute("aria-current", "page");
-  });
+async function openExploreBookmark(page: Page, view: "All templates" | "Community") {
+  const tab = view === "All templates" ? "Templates" : "Community";
+  await page.goto(`${examplePath}?${new URLSearchParams({ view })}`);
+  await expect(page.getByRole("heading", { name: "Explore", exact: true })).toBeVisible();
+  await expect(page.getByRole("tab", { name: tab, exact: true })).toHaveAttribute("aria-selected", "true");
+  const nav = page.getByRole("navigation", { name: "Paneled workspace navigation", exact: true });
+  await expect(nav.getByRole("link", { name: tab, exact: true })).toHaveAttribute("aria-current", "page");
 }
 
+test("existing All templates URL opens its Explore tab", async ({ page }) => {
+  await openExploreBookmark(page, "All templates");
+});
+
 test("Community projects filters the image gallery and keeps project links", async ({ page }) => {
-  await page.goto(`${examplePath}?view=Community`);
+  await test.step("Open the Community bookmark", () => openExploreBookmark(page, "Community"));
   const gallery = page.getByRole("list", { name: "Community projects", exact: true });
   await expect(gallery.getByRole("listitem")).toHaveCount(6);
   const search = page.getByRole("searchbox", { name: "Search community projects", exact: true });

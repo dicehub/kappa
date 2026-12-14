@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-input-area-demo="${variant}"]`);
@@ -12,6 +13,9 @@ test.describe("Input Area documentation", () => {
     page,
     request,
   }) => {
+    await expectArkLink(page, "field");
+    await expectCompositionTree(page, "inputArea", "InputArea <textarea");
+
     await expect(page.getByRole("heading", { level: 1, name: "Input Area" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-input-area")).toHaveCount(1);
@@ -91,6 +95,8 @@ test.describe("Input Area documentation", () => {
     expect(markdown).toContain("InputAreaProps / InputAreaEmits / InputAreaSlots");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("renders all densities and complete form states", () => checkDensitiesAndStates(page));
   });
 
   test("forwards native semantics, v-model, and Field context", async ({ page }) => {
@@ -129,7 +135,7 @@ test.describe("Input Area documentation", () => {
     await expect(controlled.locator("output")).toHaveText("32 characters");
   });
 
-  test("renders all densities and complete form states", async ({ page }) => {
+  async function checkDensitiesAndStates(page: Page) {
     const sizeControls = demo(page, "sizes").locator(".kappa-input-area");
     await expect(sizeControls).toHaveCount(4);
     const sizes = await sizeControls.evaluateAll((elements) =>
@@ -166,7 +172,7 @@ test.describe("Input Area documentation", () => {
     await expect(invalid).toHaveAttribute("aria-invalid", "true");
     await expect(invalid).toHaveAttribute("data-invalid", "");
     await expect(invalid).toHaveAccessibleDescription("Add at least 20 characters.");
-  });
+  }
 
   test("autoresizes and preserves native length and validation behavior", async ({ page }) => {
     const autoresize = demo(page, "autoresize").getByRole("textbox", {

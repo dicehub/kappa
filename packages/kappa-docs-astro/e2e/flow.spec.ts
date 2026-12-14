@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectNoArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-flow-demo="${variant}"]`);
@@ -15,6 +16,9 @@ test.describe("Flow documentation", () => {
     page,
     request,
   }) => {
+    await expectNoArkLink(page);
+    await expectCompositionTree(page, "flow", "Flow.Root");
+
     await expect(
       page.getByRole("heading", { level: 1, name: "Flow" }),
     ).toBeVisible();

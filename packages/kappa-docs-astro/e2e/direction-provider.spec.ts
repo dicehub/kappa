@@ -67,6 +67,8 @@ test.describe("Direction Provider documentation", () => {
     expect(markdown).toContain("`DirectionProviderSlots`");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("supports nested providers and exposes the computed direction", () => checkNestedProviders(page));
   });
 
   test("switches Ark UI direction and directional keyboard movement at runtime", async ({ page }) => {
@@ -104,7 +106,7 @@ test.describe("Direction Provider documentation", () => {
     expect(errors).toEqual([]);
   });
 
-  test("supports nested providers and exposes the computed direction", async ({ page }) => {
+  async function checkNestedProviders(page: Page) {
     const nestedGroups = demo(page, "nested").locator('[data-slot="radio"]');
     await expect(nestedGroups).toHaveCount(2);
     await expect(nestedGroups.nth(0)).toHaveAttribute("dir", "rtl");
@@ -112,5 +114,5 @@ test.describe("Direction Provider documentation", () => {
 
     const value = demo(page, "composable").locator("[data-direction-value]");
     await expect(value).toContainText("Current direction: RTL");
-  });
+  }
 });
