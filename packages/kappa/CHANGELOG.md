@@ -1,5 +1,11 @@
 # @dicehub/kappa
 
+## 1.1.4
+
+### Patch Changes
+
+- 557a3fa: Update the Paneled Workspace example with an optional View all link, indented dot-matrix project shortcuts, a new My Projects icon, and a light gray All projects panel. The component API is unchanged.
+
 ## 1.1.3
 
 ### Patch Changes
