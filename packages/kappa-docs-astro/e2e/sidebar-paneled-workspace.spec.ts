@@ -17,13 +17,6 @@ async function openExample(page: Page) {
   )).toBe(false);
 }
 
-async function expectNoHorizontalOverflow(page: Page) {
-  expect(await page.evaluate(() =>
-    document.documentElement.scrollWidth <= window.innerWidth &&
-    document.body.scrollWidth <= window.innerWidth,
-  )).toBe(true);
-}
-
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -428,23 +421,6 @@ test("closing Activity after a mobile resize clears its maximized state", async 
   await expect.poll(() => activity.evaluate(node => node.getBoundingClientRect().width))
     .toBeCloseTo(400, 0);
   await expect(activity.getByRole("button", { name: "Maximize Activities", exact: true })).toBeVisible();
-});
-
-test("mobile navigation closes with Escape, returns focus, and keeps the page within the viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await openExample(page);
-  const shell = block(page);
-  const toggle = shell.getByRole("button", { name: "Open sidebar", exact: true });
-  await toggle.click();
-  const drawer = page.getByRole("dialog").filter({
-    has: page.getByRole("heading", { name: "Projects", exact: true }),
-  });
-  await expect(drawer).toBeVisible();
-  await expectNoHorizontalOverflow(page);
-  await page.keyboard.press("Escape");
-  await expect(drawer).toBeHidden();
-  await expect(toggle).toBeFocused();
-  await expectNoHorizontalOverflow(page);
 });
 
 test("dark theme changes the workspace surface and reduced motion removes sidebar animation", async ({ page }) => {

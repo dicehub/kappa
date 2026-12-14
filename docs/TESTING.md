@@ -61,6 +61,12 @@ the result records the first attempt. The complete browser suite has a 45-minute
 process budget for its single-worker run. Individual test and assertion timeouts
 remain defined by Playwright and the relevant specs.
 
+Component documentation tests check the part hierarchy and Ark UI links on
+the same page as the examples. The shell gallery tests group previews by
+layout and viewport. Use the spec file or the parent test title with
+`--grep`. Playwright shows the individual checks as named steps in the trace.
+Keep tests that need a fresh page for hydration, focus, or saved state separate.
+
 The contribution and adversarial review rules are in
 [CONTRIBUTING.md](../CONTRIBUTING.md) and [REVIEW.md](../REVIEW.md).
 

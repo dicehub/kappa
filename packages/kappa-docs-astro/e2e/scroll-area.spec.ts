@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 import { waitForDocsIsland } from "./helpers/docs-island";
 
 const demo = (page: Page, variant: string) =>
@@ -7,6 +8,8 @@ const demo = (page: Page, variant: string) =>
 test.describe("Scroll Area documentation", () => {
   test("renders vertical, horizontal, and two-axis overflow", async ({ page }) => {
     await page.goto("/docs/components/scroll-area");
+    await expectArkLink(page, "scroll-area");
+    await expectCompositionTree(page, "scrollArea", "ScrollArea.Root");
 
     await expect(page.getByRole("heading", { level: 1, name: "Scroll Area" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);

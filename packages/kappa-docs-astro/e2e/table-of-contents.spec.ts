@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-table-of-contents-demo="${variant}"]`);
@@ -9,6 +10,9 @@ test.describe("Table of Contents documentation", () => {
   });
 
   test("renders Ark-backed parts, imports, composition, and API data", async ({ page }) => {
+    await expectArkLink(page, "toc");
+    await expectCompositionTree(page, "tableOfContents", "TableOfContents.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Table of Contents" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-table-of-contents")).toHaveCount(1);
@@ -50,9 +54,12 @@ test.describe("Table of Contents documentation", () => {
       "Data attributes",
       "Exports",
     ]);
+
+    await test.step("renders active, nested, and indicator states", () => checkIndicatorStates(page));
+    await test.step("uses compact Kappa navigation styling", () => checkNavigationStyles(page));
   });
 
-  test("renders active, nested, and indicator states", async ({ page }) => {
+  async function checkIndicatorStates(page: Page) {
     await expect(page.locator('[data-slot="table-of-contents"]')).toHaveCount(7);
     const ids = await page.locator('[data-scope="toc"][id]').evaluateAll(
       (elements) => elements.map((element) => element.id),
@@ -91,9 +98,9 @@ test.describe("Table of Contents documentation", () => {
           listElement.getBoundingClientRect().left,
       };
     })).toEqual({ position: "absolute", offsetParent: "list", railOffset: 0 });
-  });
+  }
 
-  test("uses compact Kappa navigation styling", async ({ page }) => {
+  async function checkNavigationStyles(page: Page) {
     const preview = demo(page, "preview");
     const styles = await preview.evaluate((root) => {
       const title = root.querySelector<HTMLElement>('[data-part="title"]')!;
@@ -122,7 +129,7 @@ test.describe("Table of Contents documentation", () => {
       activeRadius: "0px",
       activeWeight: "500",
     });
-  });
+  }
 
   test("uses button controls in examples without changing the page location", async ({ page }) => {
     for (const variant of ["preview", "basic", "nested", "indicator", "controlled", "scroll-tracking"]) {

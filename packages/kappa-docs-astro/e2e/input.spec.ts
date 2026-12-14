@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) => page.locator(`[data-input-demo="${variant}"]`);
 
@@ -8,6 +9,9 @@ test.describe("Input documentation", () => {
   });
 
   test("renders examples, navigation, TOC, and Markdown", async ({ page, request }) => {
+    await expectArkLink(page, "field");
+    await expectCompositionTree(page, "input", "Input <input");
+
     await expect(page.getByRole("heading", { level: 1, name: "Input" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-input")).toHaveCount(1);
@@ -83,6 +87,8 @@ test.describe("Input documentation", () => {
     expect(markdown).toContain("InputProps / InputEmits");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("renders all densities and complete form states", () => checkDensitiesAndStates(page));
   });
 
   test("forwards native semantics and supports controlled values", async ({ page }) => {
@@ -123,7 +129,7 @@ test.describe("Input documentation", () => {
     );
   });
 
-  test("renders all densities and complete form states", async ({ page }) => {
+  async function checkDensitiesAndStates(page: Page) {
     const sizeInputs = demo(page, "sizes").locator(".kappa-input");
     await expect(sizeInputs).toHaveCount(4);
     await expect(sizeInputs.first()).toHaveAttribute("data-slot", "input");
@@ -176,7 +182,7 @@ test.describe("Input documentation", () => {
     const file = demo(page, "file").locator('input[type="file"]');
     await expect(file).toHaveAttribute("accept", ".step,.stp,.iges,.igs");
     await expect(file).toHaveAccessibleName("Geometry file");
-  });
+  }
 
   test("keeps native required validation and composed labels", async ({ page }) => {
     const required = demo(page, "required");

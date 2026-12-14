@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-radio-demo="${variant}"]`);
@@ -16,6 +17,9 @@ test.describe("Radio documentation", () => {
   });
 
   test("renders the public examples, references, navigation, and Markdown", async ({ page, request }) => {
+    await expectArkLink(page, "radio-group");
+    await expectCompositionTree(page, "radio", "Radio.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Radio" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(page.locator("#examples .docs-component-example")).toHaveCount(7);

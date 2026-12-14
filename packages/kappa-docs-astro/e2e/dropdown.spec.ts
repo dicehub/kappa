@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-dropdown-demo="${variant}"]`);
@@ -33,6 +34,9 @@ test.describe("Dropdown documentation", () => {
     page,
     request,
   }) => {
+    await expectArkLink(page, "menu");
+    await expectCompositionTree(page, "dropdown", "Dropdown.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Dropdown" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
 

@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const addDays = (value: string, offsetDays: number) => {
   const date = new Date(`${value}T00:00:00Z`);
@@ -27,6 +28,9 @@ test.describe("Date Picker documentation", () => {
   });
 
   test("renders public examples, navigation, TOC, and Markdown", async ({ page, request }) => {
+    await expectArkLink(page, "date-picker");
+    await expectCompositionTree(page, "datePicker", "DatePicker.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Date Picker" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-date-picker")).toHaveCount(1);
@@ -91,6 +95,8 @@ test.describe("Date Picker documentation", () => {
     expect(markdown).toContain("DatePicker.Root");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("exposes disabled and invalid states", () => checkDisabledAndInvalid(page));
   });
 
   test("opens the popover above docs overlays and selects a day", async ({ page }) => {
@@ -296,7 +302,7 @@ test.describe("Date Picker documentation", () => {
     expect(inputValue).toMatch(/^\d{1,2}\.\d{1,2}\.\d{4}$/);
   });
 
-  test("exposes disabled and invalid states", async ({ page }) => {
+  async function checkDisabledAndInvalid(page: Page) {
     const states = demo(page, "states");
     const disabledInput = states.locator('[data-slot="date-picker-input"]').first();
     const invalidInput = states.locator('[data-slot="date-picker-input"]').nth(1);
@@ -315,7 +321,7 @@ test.describe("Date Picker documentation", () => {
       .first()
       .evaluate((element) => getComputedStyle(element).borderColor);
     expect(borderColor).not.toBe(referenceBorder);
-  });
+  }
 
   test("keeps the popover in view on mobile and honors reduced motion", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

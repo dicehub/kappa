@@ -33,9 +33,11 @@ test.describe("Matrix Loader documentation", () => {
     expect(markdown).toContain("# Matrix Loader");
     expect(markdown).toContain("### [Motion Patterns](#motions)");
     expect(markdown).toContain("MatrixLoaderProps");
+
+    await test.step("renders every shape, motion, and size with accessible status semantics", () => checkStatusVariants(page));
   });
 
-  test("renders every shape, motion, and size with accessible status semantics", async ({ page }) => {
+  async function checkStatusVariants(page: Page) {
     const basic = demo(page, "basic").locator(".kappa-matrix-loader");
     await expect(basic).toHaveAttribute("role", "status");
     await expect(basic).toHaveAttribute("aria-live", "polite");
@@ -60,7 +62,7 @@ test.describe("Matrix Loader documentation", () => {
       .locator(".kappa-matrix-loader")
       .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().width)));
     expect(widths).toEqual([16, 24, 32]);
-  });
+  }
 
   test("supports dark mode, reduced motion, and a narrow viewport", async ({ page }) => {
     const firstDot = demo(page, "basic").locator(".kappa-matrix-loader__dot").first();

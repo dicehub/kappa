@@ -297,17 +297,3 @@ test('minimal shell supports both themes, RTL, reduced motion, and 320px width',
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();
 });
-
-test('gallery publishes complete Minimal Workspace source and keeps every prior example', async ({ page, request }) => {
-  await page.goto('/docs/blocks/appshell#minimal-workspace');
-  await expect(page.locator('[data-block-example]')).toHaveCount(18);
-  const example = page.locator('[data-block-example="minimal-workspace"]');
-  await expect(example.getByRole('link', { name: /Open full example/ })).toHaveAttribute('href', '/examples/appshell/minimal-workspace');
-  await expect(example.locator('[data-code-full] code')).toContainText('AppShell.Root');
-  await expect(example.locator('[data-code-full] code')).toContainText('AppShell.SearchTrigger');
-  await expect(example.locator('[data-code-full] code')).not.toContainText('style src=');
-  await expect(example.locator('[data-code-full] code')).not.toContainText('localhost:8080');
-  for (const id of ['workspace', 'workspace-pages', 'paneled-workspace', 'inbox-navigation', 'inset', 'floating', 'rail']) await expect(page.locator(`[data-block-example="${id}"]`)).toHaveCount(1);
-  for (const removed of ['split', 'header']) await expect(page.locator(`[data-block-example="${removed}"]`)).toHaveCount(0);
-  expect(await (await request.get('/docs/blocks/appshell.md')).text()).toContain('Minimal Workspace');
-});

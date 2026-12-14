@@ -2,12 +2,15 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 // Paneled Workspace uses available alignment, so collapse changes its content
 // width and position. The dedicated paneled workspace spec covers that mode.
-const variants = [
+const readingExamples = [
   'grouped', 'collapsible-sections', 'submenus', 'floating-submenus',
-  'collapsible-submenus', 'dropdown-submenus', 'collapsible-icons', 'peeking', 'hover-reveal',
-  'inset-navigation', 'inbox-navigation', 'workspace-pages', 'minimal-workspace',
-  'workspace', 'rail', 'inset', 'floating',
+  'collapsible-submenus', 'dropdown-submenus',
 ];
+const galleryGroups = {
+  reading: readingExamples,
+  navigation: ['collapsible-icons', 'inset-navigation', 'workspace', 'rail', 'inset', 'floating'],
+  workspaces: ['peeking', 'hover-reveal', 'inbox-navigation', 'workspace-pages', 'minimal-workspace'],
+};
 
 const demoFor = (page: Page, variant: string) => page.locator(`[data-sidebar-block="${variant}"]`);
 const shellFor = (demo: Locator) => demo.locator('.kappa-sidebar-layout, .sidebar-inbox-demo__layout');
@@ -42,7 +45,7 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-for (const variant of variants) {
+for (const variant of Object.values(galleryGroups).flat()) {
   test(`${variant} preserves its content column when navigation collapses`, async ({ page }) => {
     await page.goto(`/examples/sidebar/${variant}`);
     const demo = demoFor(page, variant);
@@ -65,6 +68,23 @@ for (const variant of variants) {
     await centered(demo);
     expect((await geometry(demo)).width).toBeCloseTo(before.width, 0);
 
+    if (readingExamples.includes(variant) || variant === 'workspace-pages') {
+      await test.step('Reading column and drawer breakpoint', async () => {
+        await page.setViewportSize({ width: 1920, height: 1000 });
+        await expect(shell).toHaveAttribute('data-content-alignment', 'shell');
+        const article = shell.locator('.sidebar-grouped-demo__article, .sidebar-pages-demo__page');
+        await expect.poll(() => article.evaluate(node => {
+          const rect = node.getBoundingClientRect();
+          return rect.x + rect.width / 2 - innerWidth / 2;
+        })).toBeCloseTo(0, 0);
+        await page.setViewportSize({ width: 1199, height: 900 });
+        await expect(shell).toHaveAttribute('data-mobile', '');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        await page.setViewportSize({ width: 1920, height: 1080 });
+        await expect(shell).not.toHaveAttribute('data-mobile');
+      });
+    }
+
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(shell).toHaveAttribute('data-mobile', '');
     await centered(demo);
@@ -81,53 +101,72 @@ for (const variant of variants) {
   });
 }
 
-for (const variant of variants) {
-  test(`${variant} desktop gallery navigation stays visible and open after selection`, async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto('/docs/blocks/sidebar#grouped');
-    const demo = demoFor(page, variant);
-    await hydrated(demo);
-    const shell = shellFor(demo);
-    await expect(shell, variant).not.toHaveAttribute('data-mobile');
-    const navigation = demo.locator('[data-slot="sidebar"]');
-    await expect(navigation, variant).toBeVisible();
-    await expect(shell, variant).toHaveAttribute('data-state', ['rail', 'peeking'].includes(variant) ? 'collapsed' : 'expanded');
-    if (['rail', 'peeking'].includes(variant)) await desktopToggle(demo, variant, false).click();
-    if (variant === 'inbox-navigation') {
-      await navigation.getByRole('button', { name: 'Drafts', exact: true }).click();
-    } else if (variant === 'dropdown-submenus') {
-      await navigation.getByRole('button', { name: 'Getting started', exact: true }).click();
-      await page.getByRole('menuitem', { name: 'Installation', exact: true }).click();
-    } else {
-      await navigation.locator('[data-slot="sidebar-content"] [data-slot="sidebar-menu-button"]:not([aria-haspopup])').first().click();
-    }
-    await expect(shell, variant).toHaveAttribute('data-state', 'expanded');
-    await expect(navigation, variant).toBeVisible();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-  });
+async function galleryDemo(page: Page, variant: string) {
+  await page.mouse.move(0, 0);
+  const demo = demoFor(page, variant);
+  await hydrated(demo);
+  await demo.scrollIntoViewIfNeeded();
+  return demo;
 }
 
-for (const variant of variants) {
-  test(`${variant} mobile gallery drawer keeps content fixed and returns focus`, async ({ page }) => {
+async function checkDesktopNavigation(page: Page, variant: string) {
+  const demo = await galleryDemo(page, variant);
+  const shell = shellFor(demo);
+  await expect(shell, variant).not.toHaveAttribute('data-mobile');
+  const navigation = demo.locator('[data-slot="sidebar"]');
+  await expect(navigation, variant).toBeVisible();
+  await expect(shell, variant).toHaveAttribute('data-state', ['rail', 'peeking'].includes(variant) ? 'collapsed' : 'expanded');
+  if (['rail', 'peeking'].includes(variant)) await desktopToggle(demo, variant, false).click();
+  if (variant === 'inbox-navigation') {
+    await navigation.getByRole('button', { name: 'Drafts', exact: true }).click();
+  } else if (variant === 'dropdown-submenus') {
+    await navigation.getByRole('button', { name: 'Getting started', exact: true }).click();
+    const installation = page.getByRole('menuitem', { name: 'Installation', exact: true });
+    await installation.click();
+    await expect(installation).toBeHidden();
+  } else {
+    await navigation.locator('[data-slot="sidebar-content"] [data-slot="sidebar-menu-button"]:not([aria-haspopup])').first().click();
+  }
+  await expect(shell, variant).toHaveAttribute('data-state', 'expanded');
+  await expect(navigation, variant).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+}
+
+async function checkMobileDrawer(page: Page, variant: string) {
+  const demo = await galleryDemo(page, variant);
+  const shell = shellFor(demo);
+  await expect(shell, variant).toHaveAttribute('data-mobile', '');
+  await centered(demo);
+  const before = await geometry(demo);
+  const toggle = demo.getByRole('button', { name: 'Open sidebar', exact: true });
+  await toggle.click();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer, variant).toBeVisible();
+  await centered(demo);
+  expect((await geometry(demo)).width, variant).toBeCloseTo(before.width, 0);
+  await page.keyboard.press('Escape');
+  await expect(drawer, variant).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await centered(demo);
+  expect(await demo.evaluate(node => node.scrollWidth <= node.clientWidth), variant).toBe(true);
+  expect(page.viewportSize()!.width).toBe(390);
+}
+
+// Each preview has its own shell. Share the gallery load within each group and viewport.
+for (const [group, variants] of Object.entries(galleryGroups)) {
+  test(`${group} desktop gallery navigation stays open after selection`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('/docs/blocks/sidebar#grouped');
+    for (const variant of variants) {
+      await test.step(variant, () => checkDesktopNavigation(page, variant));
+    }
+  });
+
+  test(`${group} mobile gallery drawers keep content fixed and return focus`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/docs/blocks/sidebar');
-    const demo = demoFor(page, variant);
-    await hydrated(demo);
-    const shell = shellFor(demo);
-    await expect(shell, variant).toHaveAttribute('data-mobile', '');
-    await centered(demo);
-    const before = await geometry(demo);
-    const toggle = demo.getByRole('button', { name: 'Open sidebar', exact: true });
-    await toggle.click();
-    const drawer = page.getByRole('dialog');
-    await expect(drawer, variant).toBeVisible();
-    await centered(demo);
-    expect((await geometry(demo)).width, variant).toBeCloseTo(before.width, 0);
-    await page.keyboard.press('Escape');
-    await expect(drawer, variant).toBeHidden();
-    await expect(toggle).toBeFocused();
-    await centered(demo);
-    expect(await demo.evaluate(node => node.scrollWidth <= node.clientWidth), variant).toBe(true);
-    expect(page.viewportSize()!.width).toBe(390);
+    for (const variant of variants) {
+      await test.step(variant, () => checkMobileDrawer(page, variant));
+    }
   });
 }

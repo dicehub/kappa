@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectNoArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-toolbar-demo="${variant}"]`);
@@ -20,6 +21,9 @@ test.describe("Toolbar documentation", () => {
   });
 
   test("renders the preview, composition, imports, and page TOC", async ({ page }) => {
+    await expectNoArkLink(page);
+    await expectCompositionTree(page, "toolbar", "Toolbar.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Toolbar" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").getByRole("toolbar", { name: "Record tools" })).toBeVisible();
@@ -56,6 +60,9 @@ test.describe("Toolbar documentation", () => {
       "Data attributes",
       "Exports",
     ]);
+
+    await test.step("centers the leading search icon and input text on the same line", () => checkSearchAlignment(page));
+    await test.step("fills the toolbar inner height with buttons", () => checkButtonHeight(page));
   });
 
   for (const theme of ["light", "dark"] as const) {
@@ -108,7 +115,7 @@ test.describe("Toolbar documentation", () => {
     }
   });
 
-  test("centers the leading search icon and input text on the same line", async ({ page }) => {
+  async function checkSearchAlignment(page: Page) {
     const toolbar = demo(page, "preview").getByRole("toolbar");
     const root = (await toolbar.boundingBox())!;
     const icon = (await toolbar.getByRole("group").locator("svg").boundingBox())!;
@@ -118,7 +125,7 @@ test.describe("Toolbar documentation", () => {
     expect(icon.y + icon.height / 2).toBeCloseTo(field.y + field.height / 2, 1);
     expect(icon.x - root.x).toBeCloseTo(8, 1);
     expect(field.x + padding - icon.x - icon.width).toBeCloseTo(8, 1);
-  });
+  }
 
   test("aligns the selected value with the adjacent action label", async ({ page }) => {
     const toolbar = demo(page, "select").getByRole("toolbar");
@@ -221,7 +228,7 @@ test.describe("Toolbar documentation", () => {
     );
   });
 
-  test("fills the toolbar inner height with buttons", async ({ page }) => {
+  async function checkButtonHeight(page: Page) {
     const toolbar = demo(page, "preview").getByRole("toolbar", { name: "Record tools" });
     const measurements = await toolbar.evaluate((root) => {
       const rootRect = root.getBoundingClientRect();
@@ -241,7 +248,7 @@ test.describe("Toolbar documentation", () => {
     for (const measurement of measurements) {
       expect(measurement.height).toBeCloseTo(measurement.innerHeight, 1);
     }
-  });
+  }
 
   test("uses roving focus and preserves native input editing keys", async ({ page }) => {
     const preview = demo(page, "preview");

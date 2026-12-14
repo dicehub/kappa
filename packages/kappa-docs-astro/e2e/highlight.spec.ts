@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-highlight-demo="${variant}"]`);
@@ -9,6 +10,9 @@ test.describe("Highlight documentation", () => {
   });
 
   test("renders examples, navigation, TOC, composition, and Markdown", async ({ page, request }) => {
+    await expectArkLink(page, "highlight");
+    await expectCompositionTree(page, "highlight", "Highlight <span");
+
     await expect(page.getByRole("heading", { level: 1, name: "Highlight" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "View Ark UI documentation" })).toHaveAttribute(
@@ -70,9 +74,11 @@ test.describe("Highlight documentation", () => {
     expect(markdown).toContain("### [Exact Matching](#exact-matching)");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("keeps Ark matching semantics for each documented query mode", () => checkMatches(page));
   });
 
-  test("keeps Ark matching semantics for each documented query mode", async ({ page }) => {
+  async function checkMatches(page: Page) {
     const preview = demo(page, "preview").locator('[data-slot="highlight"]');
     await expect(preview).toHaveCount(1);
     await expect(preview.locator("mark")).toHaveText("convergence");
@@ -100,5 +106,5 @@ test.describe("Highlight documentation", () => {
     await expect(exact.locator("mark")).toHaveCount(2);
     expect(await exact.locator("mark").allTextContents()).not.toContain("meshlet");
     await expect(exact).toHaveAttribute("data-exact-match", "");
-  });
+  }
 });

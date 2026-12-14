@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) => page.locator(`[data-qr-code-demo="${variant}"]`);
 
@@ -9,6 +10,9 @@ test.describe("QR Code documentation", () => {
   });
 
   test("renders documentation, examples, composition, and Markdown", async ({ page, request }) => {
+    await expectArkLink(page, "qr-code");
+    await expectCompositionTree(page, "qrCode", "QrCode.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "QR Code" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(page.locator(".docs-component-example")).toHaveCount(5);

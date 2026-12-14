@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 import { attachTooltipEvents, recordTooltipEvents } from "./helpers/tooltip-events";
 
 const demo = (page: Page, variant: string) => page.locator(`[data-tooltip-demo="${variant}"]`);
@@ -30,6 +31,9 @@ test.describe("Tooltip documentation", () => {
     page,
     request,
   }) => {
+    await expectArkLink(page, "tooltip");
+    await expectCompositionTree(page, "tooltip", "Tooltip.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Tooltip" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(page.locator(".docs-component-example")).toHaveCount(8);

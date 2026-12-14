@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectNoArkLink } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) => page.locator(`[data-toggle-demo="${variant}"]`);
 
@@ -8,6 +9,8 @@ test.describe("Toggle documentation", () => {
   });
 
   test("renders complete documentation and public examples", async ({ page, request }) => {
+    await expectNoArkLink(page);
+
     await expect(page.getByRole("heading", { level: 1, name: "Toggle" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-toggle")).toHaveCount(1);

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const linearDemo = (page: Page, variant: string) =>
   page.locator(`[data-progress-demo="${variant}"]`);
@@ -8,6 +9,8 @@ const circleDemo = (page: Page, variant: string) =>
 test.describe("Progress documentation", () => {
   test("renders Ark-backed linear states and controlled values", async ({ page }) => {
     await page.goto("/docs/components/progress");
+    await expectArkLink(page, "progress-linear");
+    await expectCompositionTree(page, "progress", "Progress.Root");
 
     await expect(page.getByRole("heading", { level: 1, name: "Progress" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
@@ -49,6 +52,8 @@ test.describe("Progress documentation", () => {
 
   test("renders circular states, sizes, and controlled values", async ({ page }) => {
     await page.goto("/docs/components/progress-circle");
+    await expectArkLink(page, "progress-circular");
+    await expectCompositionTree(page, "progressCircle", "ProgressCircle.Root");
 
     await expect(page.getByRole("heading", { level: 1, name: "Progress Circle" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);

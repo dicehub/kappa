@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-toggle-group-demo="${variant}"]`);
@@ -9,6 +10,9 @@ test.describe("Toggle Group documentation", () => {
   });
 
   test("renders documentation, snippets, anatomy, and API data", async ({ page, request }) => {
+    await expectArkLink(page, "toggle-group");
+    await expectCompositionTree(page, "toggleGroup", "ToggleGroup.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Toggle Group" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator('[data-slot="toggle-group"]')).toHaveCount(1);

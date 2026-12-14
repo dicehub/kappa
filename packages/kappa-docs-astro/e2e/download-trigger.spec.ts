@@ -63,6 +63,9 @@ test.describe("Download Trigger documentation", () => {
     expect(markdown).toContain("DownloadTriggerProps / DownloadTriggerSlots");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("keeps default download icons compact", () => checkIconSize(page));
+    await test.step("centers label capitals without unused line-box space", () => checkLabelAlignment(page));
   });
 
   test("downloads string and asynchronously generated data", async ({ page }) => {
@@ -77,15 +80,15 @@ test.describe("Download Trigger documentation", () => {
     expect((await asyncDownload).suggestedFilename()).toBe("run-status.csv");
   });
 
-  test("keeps default download icons compact", async ({ page }) => {
+  async function checkIconSize(page: Page) {
     for (const variant of ["preview", "generated", "async"]) {
       const icon = demo(page, variant).locator('[data-slot="download-trigger-icon"]');
       await expect(icon).toHaveCSS("width", "14px");
       await expect(icon).toHaveCSS("height", "14px");
     }
-  });
+  }
 
-  test("centers label capitals without unused line-box space", async ({ page }) => {
+  async function checkLabelAlignment(page: Page) {
     await page.evaluate(() => document.fonts.ready);
     const label = demo(page, "generated").locator('[data-slot="download-trigger-label"]');
     const metrics = await label.evaluate((element) => {
@@ -110,7 +113,7 @@ test.describe("Download Trigger documentation", () => {
     } else {
       expect(metrics.height).toBe(metrics.lineHeight);
     }
-  });
+  }
 
   test("keeps disabled, loading, custom-child, theme, and mobile states usable", async ({ page }) => {
     const states = demo(page, "states");

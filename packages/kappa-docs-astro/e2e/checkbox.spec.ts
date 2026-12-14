@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-checkbox-demo="${variant}"]`);
@@ -16,6 +17,9 @@ test.describe("Checkbox documentation", () => {
   });
 
   test("renders public examples, navigation, TOC, and Markdown", async ({ page, request }) => {
+    await expectArkLink(page, "checkbox");
+    await expectCompositionTree(page, "checkbox", "Checkbox.Group");
+
     await expect(page.getByRole("heading", { level: 1, name: "Checkbox" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-checkbox")).toHaveCount(1);

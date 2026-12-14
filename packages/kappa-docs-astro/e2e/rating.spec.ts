@@ -41,6 +41,8 @@ test.describe("Rating documentation", () => {
     expect(markdown).toContain("# Rating");
     expect(markdown).toContain("Rating.Control");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("renders half values, custom icons, sizes, and form states", () => checkRatingStates(page));
   });
 
   test("changes whole values by pointer and keyboard", async ({ page }) => {
@@ -57,7 +59,7 @@ test.describe("Rating documentation", () => {
     await expect(preview.getByRole("status")).toHaveText("3 / 5");
   });
 
-  test("renders half values, custom icons, sizes, and form states", async ({ page }) => {
+  async function checkRatingStates(page: Page) {
     const half = demo(page, "half");
     await expect(half.locator('[data-slot="rating-item"][data-half]')).toHaveCount(1);
     await expect(half.getByRole("status")).toContainText("3.5");
@@ -77,5 +79,5 @@ test.describe("Rating documentation", () => {
       "aria-invalid",
       "true",
     );
-  });
+  }
 });

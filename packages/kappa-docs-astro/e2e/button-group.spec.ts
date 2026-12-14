@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectNoArkLink, expectCompositionTree } from "./helpers/component-docs";
 import { waitForDocsIsland } from "./helpers/docs-island";
 
 const demo = (page: Page, variant: string) =>
@@ -18,6 +19,9 @@ test.describe("Button Group documentation", () => {
   });
 
   test("renders examples, navigation, TOC, and Markdown", async ({ page, request }) => {
+    await expectNoArkLink(page);
+    await expectCompositionTree(page, "buttonGroup", "ButtonGroup.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Button Group" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator("[data-preview-group]")).toHaveCount(1);
@@ -93,6 +97,9 @@ test.describe("Button Group documentation", () => {
     expect(markdown).toContain("resolveButtonGroupSeparatorOrientation");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("supports orientations, child-owned sizes, and nested clusters", () => checkGroupLayout(page));
+    await test.step("renders semantic separators, split actions, text asChild, and links", () => checkGroupSemantics(page));
   });
 
   test("keeps semantic grouping and native sequential keyboard behavior", async ({ page }) => {
@@ -156,7 +163,7 @@ test.describe("Button Group documentation", () => {
     expect(seams[2]?.endRadius).not.toBe("0px");
   });
 
-  test("supports orientations, child-owned sizes, and nested clusters", async ({ page }) => {
+  async function checkGroupLayout(page: Page) {
     const orientation = demo(page, "orientation");
     const horizontal = group(orientation, "Horizontal zoom controls");
     const vertical = group(orientation, "Vertical zoom controls");
@@ -207,9 +214,9 @@ test.describe("Button Group documentation", () => {
       elements.map((element) => element.getBoundingClientRect()),
     );
     expect(clusterBoxes[1]!.x - (clusterBoxes[0]!.x + clusterBoxes[0]!.width)).toBeGreaterThan(0);
-  });
+  }
 
-  test("renders semantic separators, split actions, text asChild, and links", async ({ page }) => {
+  async function checkGroupSemantics(page: Page) {
     const separatorDemo = demo(page, "separator");
     const horizontal = group(separatorDemo, "Clipboard actions");
     const verticalSeparator = horizontal.getByRole("separator");
@@ -278,7 +285,7 @@ test.describe("Button Group documentation", () => {
     );
     await expect(links.getByRole("link", { name: "Fields" })).toHaveClass(/kappa-button/);
     await expect(directControls(links)).toHaveCount(3);
-  });
+  }
 
   test("preserves interaction states, themes, reduced motion, and mobile width", async ({ page }) => {
     const preview = demo(page, "preview");

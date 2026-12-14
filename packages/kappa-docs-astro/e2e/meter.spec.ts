@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectNoArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) => page.locator(`[data-meter-demo="${variant}"]`);
 
@@ -16,6 +17,9 @@ test.describe("Meter documentation", () => {
   });
 
   test("renders public examples, navigation, TOC, and Markdown", async ({ page, request }) => {
+    await expectNoArkLink(page);
+    await expectCompositionTree(page, "meter", "Meter <div");
+
     await expect(page.getByRole("heading", { level: 1, name: "Meter" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-meter")).toHaveCount(1);
@@ -73,9 +77,11 @@ test.describe("Meter documentation", () => {
     expect(markdown).toContain("## [Accessibility](#accessibility)");
     expect(markdown).toContain("MeterProps");
     expect(markdown).not.toContain("View Code");
+
+    await test.step("normalizes the range and exposes complete meter semantics", () => checkMeterSemantics(page));
   });
 
-  test("normalizes the range and exposes complete meter semantics", async ({ page }) => {
+  async function checkMeterSemantics(page: Page) {
     const preview = demo(page, "preview").getByRole("meter", { name: "Storage used" });
     await expect(preview).toHaveAttribute("aria-valuemin", "0");
     await expect(preview).toHaveAttribute("aria-valuemax", "100");
@@ -99,7 +105,7 @@ test.describe("Meter documentation", () => {
     const hidden = demo(page, "hidden-value").getByRole("meter", { name: "Battery charge" });
     await expect(hidden.locator('[data-slot="meter-value"]')).toHaveCount(0);
     await expect(hidden).toHaveAttribute("aria-valuetext", "48%");
-  });
+  }
 
   test("supports sizes, explicit tones, themes, motion, RTL, and mobile width", async ({ page }) => {
     const sizeMeters = demo(page, "sizes").locator(".kappa-meter");

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectNoArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) => page.locator(`[data-text-demo="${variant}"]`);
 
@@ -11,6 +12,9 @@ test.describe("Text documentation", () => {
     page,
     request,
   }) => {
+    await expectNoArkLink(page);
+    await expectCompositionTree(page, "text", "Text <p");
+
     await expect(page.getByRole("heading", { level: 1, name: "Text" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(page.locator("[data-text-demo]")).toHaveCount(10);
@@ -80,11 +84,11 @@ test.describe("Text documentation", () => {
     expect(markdown).toContain("### [Inline Text](#inline-text)");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("renders semantic elements, compact sizes, variants, and forwarded attributes", () => checkTextSemantics(page));
   });
 
-  test("renders semantic elements, compact sizes, variants, and forwarded attributes", async ({
-    page,
-  }) => {
+  async function checkTextSemantics(page: Page) {
     const preview = demo(page, "preview").locator('[data-slot="text"]');
     await expect(preview).toHaveJSProperty("tagName", "P");
     await expect(preview).toHaveAttribute("data-variant", "body");
@@ -136,7 +140,7 @@ test.describe("Text documentation", () => {
       "datetime",
       "2026-08-28T16:40:00+02:00",
     );
-  });
+  }
 
   test("truncates one line and follows theme, direction, and narrow layouts", async ({ page }) => {
     const errors: string[] = [];

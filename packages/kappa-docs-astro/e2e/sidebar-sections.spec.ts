@@ -47,17 +47,3 @@ test("section state survives mobile transitions and selection restores focus", a
   await expect(page.getByRole("button", { name: "Reference", exact: true })).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("heading", { name: "Configuration", exact: true })).toBeVisible();
 });
-
-test("gallery preserves previous examples and exposes complete collapsible source", async ({ page, request }) => {
-  await page.goto("/docs/blocks/appshell");
-  for (const variant of ["grouped", "collapsible-sections", "workspace", "rail", "inset", "floating"]) {
-    await expect(page.locator(`[data-block-example="${variant}"]`)).toHaveCount(1);
-  }
-  const example = page.locator('[data-block-example="collapsible-sections"]');
-  await expect(example.getByRole("link", { name: /Open full example/ })).toHaveAttribute("href", "/examples/appshell/collapsible-sections");
-  const code = example.locator('[data-code-full] code');
-  await expect(code).toContainText('default-open');
-  await expect(code).toContainText('Sidebar.Collapsible');
-  await expect(code).not.toContainText('<style');
-  expect(await (await request.get('/docs/blocks/appshell.md')).text()).toContain('Collapsible Sections');
-});

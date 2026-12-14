@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectNoArkLink } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) => page.locator(`[data-loader-demo="${variant}"]`);
 
@@ -15,6 +16,8 @@ test.describe("Loader documentation", () => {
   });
 
   test("renders public examples, navigation, TOC, and Markdown", async ({ page, request }) => {
+    await expectNoArkLink(page);
+
     await expect(page.getByRole("heading", { level: 1, name: "Loader" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-loader")).toHaveCount(1);
@@ -72,9 +75,13 @@ test.describe("Loader documentation", () => {
     expect(markdown).toContain("LoaderProps");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("renders every motion variant and the dicehub run-waiting composition", () => checkMotionVariants(page));
+    await test.step("renders accessible statuses, preset sizes, and a custom size", () => checkStatusSizes(page));
+    await test.step("composes as a decorative current-color indicator", () => checkDecorativeIndicator(page));
   });
 
-  test("renders every motion variant and the dicehub run-waiting composition", async ({ page }) => {
+  async function checkMotionVariants(page: Page) {
     const variants = demo(page, "variants").locator(".kappa-loader");
     await expect(variants).toHaveCount(9);
     const variantSizes = await variants.evaluateAll((elements) =>
@@ -103,9 +110,9 @@ test.describe("Loader documentation", () => {
     await expect(orbit.locator(".kappa-loader__orbit")).toHaveCount(3);
     await expect.poll(async () => Math.round((await orbit.boundingBox())?.width ?? 0)).toBe(80);
     await expect(orbit).toHaveCSS("--kappa-loader-duration", "900ms");
-  });
+  }
 
-  test("renders accessible statuses, preset sizes, and a custom size", async ({ page }) => {
+  async function checkStatusSizes(page: Page) {
     const basic = demo(page, "basic");
     const basicLoader = basic.locator(".kappa-loader");
     await expect(basic.getByRole("status")).toHaveCount(1);
@@ -132,9 +139,9 @@ test.describe("Loader documentation", () => {
     await expect(custom).toHaveAttribute("data-size", "40");
     await expect.poll(async () => Math.round((await custom.boundingBox())?.width ?? 0)).toBe(40);
     await expect(custom.locator(".kappa-loader__label")).toHaveText("Loading large preview");
-  });
+  }
 
-  test("composes as a decorative current-color indicator", async ({ page }) => {
+  async function checkDecorativeIndicator(page: Page) {
     const preview = demo(page, "preview");
     const previewLoader = preview.locator(".kappa-loader");
     await expect(preview.getByRole("status")).toContainText("Processing payment");
@@ -162,7 +169,7 @@ test.describe("Loader documentation", () => {
     await expect(empty.locator(".kappa-loader")).toHaveAttribute("aria-hidden", "true");
     await expect(empty.getByRole("heading", { name: "Processing your request" })).toBeVisible();
     await expect(empty.getByRole("button", { name: "Cancel" })).toBeVisible();
-  });
+  }
 
   test("supports themes, reduced motion, and mobile layout", async ({ page }) => {
     const loader = demo(page, "basic").locator(".kappa-loader");

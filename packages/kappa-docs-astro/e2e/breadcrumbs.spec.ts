@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectNoArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-breadcrumbs-demo="${variant}"]`);
@@ -16,6 +17,9 @@ test.describe("Breadcrumbs documentation", () => {
     page,
     request,
   }) => {
+    await expectNoArkLink(page);
+    await expectCompositionTree(page, "breadcrumbs", "Breadcrumbs.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Breadcrumbs" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").getByRole("navigation", { name: "Simulation path" })).toBeVisible();

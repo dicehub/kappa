@@ -54,16 +54,3 @@ test('search reveals closed submenus, handles empty results, and retains mobile 
   await expect(toggle).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Configuration', exact: true })).toBeVisible();
 });
-
-test('gallery exposes a complete example without replacing the existing layouts', async ({ page, request }) => {
-  await page.goto('/docs/blocks/appshell');
-  await expect(page.locator('[data-block-example]')).toHaveCount(18);
-  const example = page.locator('[data-block-example="collapsible-submenus"]');
-  await expect(example.getByRole('link', { name: /Open full example/ })).toHaveAttribute('href', '/examples/appshell/collapsible-submenus');
-  const code = example.locator('[data-code-full] code');
-  await expect(code).toContainText('Sidebar.Collapsible');
-  await expect(code).toContainText('Sidebar.CollapsibleContent');
-  await expect(code).not.toContainText('<style');
-  await expect(code).not.toContainText('style src=');
-  expect(await (await request.get('/docs/blocks/appshell.md')).text()).toContain('Collapsible Submenus');
-});

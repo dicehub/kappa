@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-dialog-layout-demo="${variant}"]`);
@@ -31,6 +32,8 @@ test.describe("Dialog Layout documentation", () => {
     page,
     request,
   }) => {
+    await expectCompositionTree(page, "dialogLayout", "DialogLayout.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Dialog Layout" })).toBeVisible();
 
     for (const variant of [

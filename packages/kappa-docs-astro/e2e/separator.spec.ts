@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { expectNoArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 test("Separator documentation renders correct geometry and semantics", async ({ page, request }) => {
   await page.goto("/docs/components/separator");
+  await expectNoArkLink(page);
+  await expectCompositionTree(page, "separator", "Separator <hr>");
 
   await expect(page.getByRole("heading", { level: 1, name: "Separator" })).toBeVisible();
   await expect(page.getByText("Planned documentation")).toHaveCount(0);

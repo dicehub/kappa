@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectNoArkLink } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) => page.locator(`[data-button-demo="${variant}"]`);
 const buttons = (scope: Locator) => scope.locator(".kappa-button");
@@ -46,6 +47,8 @@ test.describe("Button documentation", () => {
   });
 
   test("renders public examples, navigation, TOC, and Markdown", async ({ page, request }) => {
+    await expectNoArkLink(page);
+
     await expect(page.getByRole("heading", { level: 1, name: "Button" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(buttons(demo(page, "preview"))).toHaveCount(2);
@@ -95,6 +98,8 @@ test.describe("Button documentation", () => {
     expect(markdown).toContain("destructive-outline");
     expect(markdown).not.toContain("View Code");
     expect(markdown).not.toContain("On this page");
+
+    await test.step("renders every variant, size, icon position, shape, and width contract", () => checkButtonVariants(page));
   });
 
   test("keeps native button, click, attribute, and form behavior", async ({ page }) => {
@@ -125,7 +130,7 @@ test.describe("Button documentation", () => {
     await expect(form.getByRole("status")).toHaveText("Reset");
   });
 
-  test("renders every variant, size, icon position, shape, and width contract", async ({ page }) => {
+  async function checkButtonVariants(page: Page) {
     const variantNames = [
       "primary", "secondary", "outline", "ghost", "destructive", "secondary-destructive",
       "destructive-outline", "success", "warning", "link",
@@ -195,7 +200,7 @@ test.describe("Button documentation", () => {
     expect(wrapperBox).not.toBeNull();
     expect(buttonBox).not.toBeNull();
     expect(Math.abs(wrapperBox!.width - buttonBox!.width)).toBeLessThanOrEqual(1);
-  });
+  }
 
   test("blocks loading and disabled activation and keeps links semantic and safe", async ({ page }) => {
     const loading = demo(page, "loading");

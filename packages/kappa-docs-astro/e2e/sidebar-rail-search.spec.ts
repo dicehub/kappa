@@ -75,38 +75,49 @@ test("rail field stays at the shell center through sidebar width changes", async
   }
 });
 
-for (const width of [800, 600, 590, 588, 580, 360]) {
-  test(`embedded rail search stays centered and uses the expected drawer at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width: 1920, height: 1000 });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto('/docs/blocks/sidebar');
-    const demo = page.locator('[data-sidebar-block="rail"]');
-    await expect.poll(() => demo.evaluate(node => node.closest('astro-island')?.hasAttribute('ssr'))).toBe(false);
-    await demo.evaluate(node => { (node as HTMLElement).style.minInlineSize = '800px'; });
-    await expect(demo.locator('.kappa-sidebar-layout')).not.toHaveAttribute('data-mobile');
-    await demo.getByRole('button', { name: 'Expand sidebar', exact: true }).click();
-    // The embedded shell has a 1px border on each side of its measured content box.
-    await demo.evaluate((node, width) => {
-      Object.assign((node as HTMLElement).style, { inlineSize: `${width}px`, minInlineSize: `${width}px` });
-    }, width);
-    const layout = demo.locator('.kappa-sidebar-layout');
-    if (width < 590) await expect(layout).toHaveAttribute('data-mobile', '');
-    else await expect(layout).not.toHaveAttribute('data-mobile', '');
-    const shell = (await layout.boundingBox())!;
-    const trigger = demo.getByRole('button', { name: 'Search or go to…', exact: true });
-    const field = (await trigger.boundingBox())!;
-    const toggle = (await demo.locator('.kappa-sidebar-layout__toolbar > .kappa-sidebar__trigger').boundingBox())!;
-    expect(field.x + field.width / 2).toBeCloseTo(shell.x + shell.width / 2, 1);
-    expect(field.width).toBeGreaterThanOrEqual(44);
-    expect(field.x >= toggle.x + toggle.width || field.x + field.width <= toggle.x).toBe(true);
-    expect(await trigger.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
-    await trigger.click();
-    const dialog = page.getByRole('dialog', { name: 'Search navigation', exact: true });
-    await expect(dialog.getByRole('combobox')).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(trigger).toBeFocused();
-  });
-}
+test("embedded rail search stays centered across the drawer breakpoint", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto('/docs/blocks/sidebar');
+  const demo = page.locator('[data-sidebar-block="rail"]');
+  await expect.poll(() => demo.evaluate(node => node.closest('astro-island')?.hasAttribute('ssr'))).toBe(false);
+  const layout = demo.locator('.kappa-sidebar-layout');
+  const setWidth = (width: number) => demo.evaluate((node, width) => {
+    Object.assign((node as HTMLElement).style, { inlineSize: `${width}px`, minInlineSize: `${width}px` });
+  }, width);
+  await setWidth(800);
+  await expect(layout).not.toHaveAttribute('data-mobile');
+
+  // The embedded shell has a 1px border on each side of its measured content box.
+  for (const width of [800, 600, 590, 588, 580, 360]) {
+    await test.step(`Search at ${width}px`, async () => {
+      await demo.getByRole('button', { name: 'Expand sidebar', exact: true }).click();
+      await expect(layout).toHaveAttribute('data-state', 'expanded');
+      await setWidth(width);
+      if (width < 590) await expect(layout).toHaveAttribute('data-mobile', '');
+      else await expect(layout).not.toHaveAttribute('data-mobile', '');
+      const shell = (await layout.boundingBox())!;
+      const trigger = demo.getByRole('button', { name: 'Search or go to…', exact: true });
+      const field = (await trigger.boundingBox())!;
+      const toggle = (await demo.locator('.kappa-sidebar-layout__toolbar > .kappa-sidebar__trigger').boundingBox())!;
+      expect(field.x + field.width / 2).toBeCloseTo(shell.x + shell.width / 2, 1);
+      expect(field.width).toBeGreaterThanOrEqual(44);
+      expect(field.x >= toggle.x + toggle.width || field.x + field.width <= toggle.x).toBe(true);
+      expect(await trigger.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+      await trigger.click();
+      const dialog = page.getByRole('dialog', { name: 'Search navigation', exact: true });
+      await expect(dialog.getByRole('combobox')).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(trigger).toBeFocused();
+
+      await setWidth(800);
+      await expect(layout).not.toHaveAttribute('data-mobile');
+      await demo.getByRole('button', { name: 'Collapse sidebar', exact: true }).click();
+      await expect(layout).toHaveAttribute('data-state', 'collapsed');
+    });
+  }
+});
 
 test("rail Ctrl+K shortcut respects open menus and input text", async ({ page }) => {
   await openExample(page);

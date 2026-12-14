@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-clipboard-text-demo="${variant}"]`);
@@ -10,6 +11,9 @@ test.describe("Clipboard Text documentation", () => {
   });
 
   test("renders public examples, navigation, TOC, and Markdown", async ({ page, request }) => {
+    await expectArkLink(page, "clipboard");
+    await expectCompositionTree(page, "clipboardText", "ClipboardText.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Clipboard Text" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-clipboard-text")).toHaveCount(1);

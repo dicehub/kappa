@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectArkLink } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) => page.locator(`[data-popover-demo="${variant}"]`);
 const surface = (page: Page, variant: string) =>
@@ -17,6 +18,8 @@ test.describe("Popover documentation", () => {
   });
 
   test("renders examples, references, navigation, and Markdown", async ({ page, request }) => {
+    await expectArkLink(page, "popover");
+
     await expect(page.getByRole("heading", { level: 1, name: "Popover" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
 

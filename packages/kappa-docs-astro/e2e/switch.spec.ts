@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-switch-demo="${variant}"]`);
@@ -19,6 +20,8 @@ test.describe("Switch documentation", () => {
     page,
     request,
   }) => {
+    await expectCompositionTree(page, "switch", "Switch.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Switch" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-switch")).toHaveCount(1);

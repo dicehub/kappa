@@ -66,16 +66,3 @@ test('search and mobile popup selection preserve state and drawer focus', async 
   await expect(toggle).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Prepare a mesh', exact: true })).toBeVisible();
 });
-
-test('gallery keeps existing examples and provides complete source and markdown', async ({ page, request }) => {
-  await page.goto('/docs/blocks/appshell');
-  await expect(page.locator('[data-block-example]')).toHaveCount(18);
-  const example = page.locator('[data-block-example="dropdown-submenus"]');
-  await expect(example.getByRole('link', { name: /Open full example/ })).toHaveAttribute('href', '/examples/appshell/dropdown-submenus');
-  const code = example.locator('[data-code-full] code');
-  await expect(code).toContainText('AppShell.Root');
-  await expect(code).toContainText('Dropdown.Item');
-  await expect(code).not.toContainText('<style');
-  await expect(code).not.toContainText('style src=');
-  expect(await (await request.get('/docs/blocks/appshell.md')).text()).toContain('Dropdown Submenus');
-});

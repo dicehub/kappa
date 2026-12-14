@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) => page.locator(`[data-drawer-demo="${variant}"]`);
 const surface = (page: Page, variant: string) =>
@@ -44,6 +45,9 @@ test.describe("Drawer documentation", () => {
     page,
     request,
   }) => {
+    await expectArkLink(page, "drawer");
+    await expectCompositionTree(page, "drawer", "Drawer.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Drawer" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
 

@@ -172,20 +172,43 @@ test("paneled frame and tools rail follow the desktop, tablet, and phone insets"
   }
 });
 
-test("paneled mobile drawer keeps the same navigation spacing and restores focus", async ({ page }) => {
+async function expectNoHorizontalOverflow(page: Page) {
+  expect(await page.evaluate(() =>
+    document.documentElement.scrollWidth <= window.innerWidth &&
+    document.body.scrollWidth <= window.innerWidth,
+  )).toBe(true);
+}
+
+test("paneled mobile drawer matches the shell, fits the viewport and restores focus", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page);
-  const toggle = page.getByRole("button", { name: "Open sidebar", exact: true });
+  const shell = page.locator('[data-sidebar-block="paneled-workspace"] .kappa-app-shell');
+  const utilityRail = shell.getByRole("navigation", { name: "Workspace tools", exact: true });
+  const searchTrigger = shell.getByRole("button", { name: "Search or go to…", exact: true });
+  const toggle = shell.getByRole("button", { name: "Open sidebar", exact: true });
+  await expect(utilityRail).toHaveCSS("height", "40px");
+  await expect(searchTrigger).toHaveCSS("translate", "none");
   await toggle.click();
   const drawer = page.getByRole("dialog", { name: "Paneled workspace navigation", exact: true });
+  await expect(drawer).toBeVisible();
+  const shellSurface = await shell.evaluate(node => getComputedStyle(node).backgroundColor);
+  const drawerSurface = await drawer.evaluate(node => getComputedStyle(node).backgroundColor);
+  expect(drawerSurface).toBe(shellSurface);
+  expect(drawerSurface).not.toBe("rgba(0, 0, 0, 0)");
+
+  await expect(drawer.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+
   await bounds(drawer, { x: 0, y: 0, width: 312, height: 844 });
   await bounds(drawer.locator(".paneled-workspace-demo__context-label"), { x: 16, y: 20, height: 21 });
   await bounds(drawer.getByRole("link", { name: "Dashboard", exact: true }), { x: 8, y: 64, width: 296, height: 28 });
   await expect(drawer.getByRole("button", { name: "Help", exact: true })).toHaveCount(0);
   await bounds(drawer.getByRole("button", { name: "Workspace: Ros.Space", exact: true }), { x: 4, y: 796, width: 300, height: 44 });
+
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
   await expect(toggle).toBeFocused();
+  await expectNoHorizontalOverflow(page);
 });
 
 test("tools stay in the shell when the complete panel container is removed", async ({ page }) => {

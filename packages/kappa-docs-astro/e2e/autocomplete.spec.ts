@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-autocomplete-demo="${variant}"]`);
@@ -22,6 +23,9 @@ test.describe("Autocomplete documentation", () => {
   });
 
   test("renders public examples, navigation, names, and both themes", async ({ page }) => {
+    await expectArkLink(page, "combobox");
+    await expectCompositionTree(page, "autocomplete", "Autocomplete.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Autocomplete" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-autocomplete")).toHaveCount(1);

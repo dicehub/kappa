@@ -61,9 +61,11 @@ test.describe("Format documentation", () => {
     expect(markdown).toContain("## [Accessibility](#accessibility)");
     expect(markdown).toContain("FormatRelativeTimeProps");
     expect(markdown).not.toContain("View Code");
+
+    await test.step("formats technical values with locale and part-specific semantics", () => checkFormattedValues(page));
   });
 
-  test("formats technical values with locale and part-specific semantics", async ({ page }) => {
+  async function checkFormattedValues(page: Page) {
     const preview = demo(page, "preview");
     for (const part of ["byte", "number", "relative-time", "time"]) {
       const value = preview.locator(`[data-format-card="${part}"] .kappa-format`);
@@ -77,7 +79,7 @@ test.describe("Format documentation", () => {
     await expect(demo(page, "locale").locator(".format-demo__locale")).toHaveAttribute("lang", "de");
     await expect(demo(page, "relative").locator(".kappa-format")).toContainText(/ago|in|day|week|month/i);
     await expect(demo(page, "time").locator(".kappa-format")).toHaveCount(2);
-  });
+  }
 
   test("supports both themes and a narrow viewport without warnings", async ({ page }) => {
     const errors: string[] = [];

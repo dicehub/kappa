@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-native-select-demo="${variant}"]`);
@@ -9,6 +10,9 @@ test.describe("Native Select documentation", () => {
   });
 
   test("renders complete examples, navigation, and Markdown", async ({ page, request }) => {
+    await expectArkLink(page, "field");
+    await expectCompositionTree(page, "nativeSelect", "NativeSelect.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Native Select" })).toBeVisible();
     await expect(page.locator(".docs-component-example")).toHaveCount(7);
     await expect(page.locator('.docs-code-full pre[data-language="vue"]')).toHaveCount(7);
@@ -61,6 +65,8 @@ test.describe("Native Select documentation", () => {
     expect(markdown).toContain("### [Multiple](#multiple)");
     expect(markdown).toContain("NativeSelectModelValue / NativeSelectSize");
     expect(markdown).not.toContain("View Code");
+
+    await test.step("uses all densities and logical RTL icon placement", () => checkSizingAndDirection(page));
   });
 
   test("keeps native values, groups, states, and multiple selection", async ({ page }) => {
@@ -97,7 +103,7 @@ test.describe("Native Select documentation", () => {
     await expect(multiple.locator('[data-slot="native-select-icon"]')).toBeHidden();
   });
 
-  test("uses all densities and logical RTL icon placement", async ({ page }) => {
+  async function checkSizingAndDirection(page: Page) {
     const controls = demo(page, "sizes").locator('[data-slot="native-select"]');
     const sizes = await controls.evaluateAll((elements) =>
       elements.map((element) => ({
@@ -118,5 +124,5 @@ test.describe("Native Select documentation", () => {
     expect(selectBox).not.toBeNull();
     expect(iconBox).not.toBeNull();
     expect(iconBox!.x).toBeLessThan(selectBox!.x + selectBox!.width / 2);
-  });
+  }
 });

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { expectArkLink, expectCompositionTree } from "./helpers/component-docs";
 
 const demo = (page: Page, variant: string) =>
   page.locator(`[data-collapsible-demo="${variant}"]`);
@@ -9,6 +10,9 @@ test.describe("Collapsible documentation", () => {
   });
 
   test("renders public examples, navigation, TOC, and Markdown", async ({ page, request }) => {
+    await expectArkLink(page, "collapsible");
+    await expectCompositionTree(page, "collapsible", "Collapsible.Root");
+
     await expect(page.getByRole("heading", { level: 1, name: "Collapsible" })).toBeVisible();
     await expect(page.getByText("Planned documentation")).toHaveCount(0);
     await expect(demo(page, "preview").locator(".kappa-collapsible")).toHaveCount(1);

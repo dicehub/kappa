@@ -1,55 +1,68 @@
+import type { Page } from "@playwright/test";
 import { test, expect, visitConsumer } from "./fixtures";
 
-for (const state of [false, true, "indeterminate"]) {
-  test(`a rejected ${state} checkbox preserves its native state and form value`, async ({ page }) => {
-    await visitConsumer(page, "/test-consumer/checkbox");
-    const input = page.getByRole("checkbox", { name: `Rejected ${state}`, exact: true });
-    await expect(input).toHaveJSProperty("checked", state === true);
-    await expect(input).toHaveJSProperty("indeterminate", state === "indeterminate");
-    await input.focus();
-    await page.keyboard.press("Space");
-    await expect(page.getByLabel("Public events")).toContainText(`${state}:${state !== true}`);
-    await expect(input).toHaveJSProperty("checked", state === true);
-    await expect(input).toHaveJSProperty("indeterminate", state === "indeterminate");
-    await page.getByRole("button", { name: "Read form" }).click();
-    const form = JSON.parse((await page.getByLabel("Form entries").textContent())!);
-    expect(form.some(([key]: string[]) => key === `state-${state}`)).toBe(state === true);
-  });
+async function readForm(page: Page): Promise<[string, string][]> {
+  await page.getByRole("button", { name: "Read form" }).click();
+  return JSON.parse((await page.getByLabel("Form entries").textContent())!);
 }
 
-test("provider and group controlled rejection retain native form state", async ({ page }) => {
+test("rejected controlled changes emit events but preserve native state and form values", async ({ page }) => {
   await visitConsumer(page, "/test-consumer/checkbox");
-  for (const name of ["Rejected provider", "Rejected group"]) {
-    const input = page.getByRole("checkbox", { name, exact: true });
-    await input.focus(); await page.keyboard.press("Space");
-    await expect(input).not.toBeChecked();
+  const events = page.getByLabel("Public events");
+  const initialEntries = await readForm(page);
+  async function pressAndCheckEvent(name: string, expected: string) {
+    const offset = (await events.textContent())!.length;
+    await page.getByRole("checkbox", { name, exact: true }).focus();
+    await page.keyboard.press("Space");
+    await expect.poll(async () => (await events.textContent())!.slice(offset)).toContain(expected);
   }
-  await expect(page.getByLabel("Public events")).toContainText("provider:true");
-  await expect(page.getByLabel("Public events")).toContainText('group:["group-value"]');
-  await page.getByRole("button", { name: "Read form" }).click();
-  expect(JSON.parse((await page.getByLabel("Form entries").textContent())!).map(([name]: string[]) => name)).not.toContain("provider");
-  expect(await page.getByLabel("Form entries").textContent()).not.toContain("group-value");
+
+  for (const state of [false, true, "indeterminate"]) {
+    await test.step(`Rejected ${state}`, async () => {
+      const input = page.getByRole("checkbox", { name: `Rejected ${state}`, exact: true });
+      await expect(input).toHaveJSProperty("checked", state === true);
+      await expect(input).toHaveJSProperty("indeterminate", state === "indeterminate");
+      await pressAndCheckEvent(`Rejected ${state}`, `${state}:${state !== true}`);
+      await expect(input).toHaveJSProperty("checked", state === true);
+      await expect(input).toHaveJSProperty("indeterminate", state === "indeterminate");
+      const entries = await readForm(page);
+      expect(entries).toEqual(initialEntries);
+      expect(entries.some(([key]) => key === `state-${state}`)).toBe(state === true);
+    });
+  }
+
+  for (const [name, event] of [["Rejected provider", "provider:true"], ["Rejected group", 'group:["group-value"]']]) {
+    await test.step(name, async () => {
+      await pressAndCheckEvent(name, event);
+      await expect(page.getByRole("checkbox", { name, exact: true })).not.toBeChecked();
+      const entries = await readForm(page);
+      expect(entries).toEqual(initialEntries);
+      expect(entries.map(([key]) => key)).not.toContain("provider");
+      expect(await page.getByLabel("Form entries").textContent()).not.toContain("group-value");
+    });
+  }
 });
 
-test("an accepted controlled update retains its new native and submitted value", async ({ page }) => {
+test("accepted controlled changes update native state and form values", async ({ page }) => {
   await visitConsumer(page, "/test-consumer/checkbox");
-  const input = page.getByRole("checkbox", { name: "Accepted change", exact: true });
-  await input.focus(); await page.keyboard.press("Space");
-  await expect(page.getByLabel("Accepted value")).toHaveText("true");
-  await expect(input).toBeChecked();
-  await page.getByRole("button", { name: "Read form" }).click();
-  expect(JSON.parse((await page.getByLabel("Form entries").textContent())!)).toContainEqual(["accepted", "accepted"]);
-});
-
-test("accepted provider and group updates keep their native form values", async ({ page }) => {
-  await visitConsumer(page, "/test-consumer/checkbox");
-  for (const name of ["Accepted provider", "Accepted group"]) {
-    const input = page.getByRole("checkbox", { name, exact: true });
-    await input.focus(); await page.keyboard.press("Space");
-    await expect(input).toBeChecked();
+  const accepted = [
+    ["Accepted change", "accepted", "accepted"],
+    ["Accepted provider", "accepted-provider", "accepted-provider"],
+    ["Accepted group", "accepted-group", "accepted-group-value"],
+  ] as const;
+  for (const [label, name] of accepted) {
+    await test.step(label, async () => {
+      const input = page.getByRole("checkbox", { name: label, exact: true });
+      await expect(input).not.toBeChecked();
+      await input.focus();
+      await page.keyboard.press("Space");
+      await expect(input).toBeChecked();
+      if (name === "accepted") {
+        await expect(page.getByLabel("Accepted value")).toHaveText("true");
+        expect(await readForm(page)).toContainEqual(["accepted", "accepted"]);
+      }
+    });
   }
-  await page.getByRole("button", { name: "Read form" }).click();
-  const entries = JSON.parse((await page.getByLabel("Form entries").textContent())!);
-  expect(entries).toContainEqual(["accepted-provider", "accepted-provider"]);
-  expect(entries).toContainEqual(["accepted-group", "accepted-group-value"]);
+  const entries = await readForm(page);
+  for (const [, name, value] of accepted) expect(entries).toContainEqual([name, value]);
 });

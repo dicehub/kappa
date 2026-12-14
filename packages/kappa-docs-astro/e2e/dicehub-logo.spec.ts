@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+import { expectNoArkLink } from "./helpers/component-docs";
 
 test.describe("DicehubLogo documentation", () => {
   test.beforeEach(async ({ page }) => {
@@ -6,6 +7,8 @@ test.describe("DicehubLogo documentation", () => {
   });
 
   test("renders the public component and usage guidance", async ({ page }) => {
+    await expectNoArkLink(page);
+
     const preview = page.locator('[data-logo-demo="basic"]');
     const logo = preview.locator(".kappa-dicehub-logo");
     const usageLogo = page.getByTestId("logo-attribute-forwarding");
@@ -29,9 +32,12 @@ test.describe("DicehubLogo documentation", () => {
     await expect(snippets.filter({ hasText: 'lang="ts"' })).toHaveCount(0);
     await expect(page.locator('pre[data-language="typescript"]')).toHaveCount(0);
     await expect(page.locator('pre[data-language="javascript"]')).toHaveCount(3);
+
+    await test.step("preserves official geometry and color variants", () => checkLogoVariants(page));
+    await test.step("keeps sidebar and adjacent-page navigation intact", () => checkPageNavigation(page));
   });
 
-  test("preserves official geometry and color variants", async ({ page }) => {
+  async function checkLogoVariants(page: Page) {
     const previewLogo = page.locator('[data-logo-demo="basic"] .kappa-dicehub-logo');
     const glyph = page.locator('[data-logo-demo="glyph"] .kappa-dicehub-logo');
     const colors = page.locator('[data-logo-demo="colors"]');
@@ -74,7 +80,7 @@ test.describe("DicehubLogo documentation", () => {
     await expect(powered.first()).toHaveAttribute("target", "_blank");
     await expect(powered.first()).toHaveAttribute("rel", "noopener noreferrer");
     await expect(powered.first()).toHaveAccessibleName("Powered by dicehub");
-  });
+  }
 
   test("provides the complete brand-assets example with native controls", async ({ context, page }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -107,7 +113,7 @@ test.describe("DicehubLogo documentation", () => {
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/^<svg/);
   });
 
-  test("keeps sidebar and adjacent-page navigation intact", async ({ page }) => {
+  async function checkPageNavigation(page: Page) {
     const sidebarLink = page
       .locator("#desktop-navigation")
       .getByRole("link", { name: "dicehub logo", exact: true });
@@ -145,7 +151,7 @@ test.describe("DicehubLogo documentation", () => {
       "DicehubLogo",
       "PoweredByDicehub",
     ]);
-  });
+  }
 
   test("fits previews and API content on mobile", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
