@@ -602,6 +602,21 @@ Link asChild (alternative)
 ├── Switch.Label
 └── HiddenInput (automatic)`,
 
+  settingsDialog: `SettingsDialog.Root
+├── SettingsDialog.Trigger
+└── SettingsDialog.Content
+    ├── #identity (optional, desktop only)
+    ├── #description ({ page }, optional)
+    ├── #default ({ page })
+    │   └── SettingsDialog.Section
+    │       └── SettingsDialog.Row
+    │           ├── #label
+    │           ├── #description
+    │           └── #default (control)
+    ├── #empty (optional)
+    └── #actions ({ page }, optional)
+        └── SettingsDialog.Close (optional)`,
+
   sidebar: `Sidebar.Provider
 ├── Sidebar.Root <nav> / Ark Drawer on mobile
 │   ├── Sidebar.Header

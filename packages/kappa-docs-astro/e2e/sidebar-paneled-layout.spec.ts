@@ -14,44 +14,42 @@ async function bounds(locator: Locator, expected: Record<string, number>) {
   }).toEqual(expected);
 }
 
-test("selected paneled navigation indicators sit at the sidebar edge", async ({ page }) => {
+test("paneled selection uses a highlighted row without an edge stripe", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page);
-  const project = navigation(page).getByRole("link", { name: "Dashboard", exact: true });
-  const expectIndicator = async (link: Locator) => {
+  const dashboard = navigation(page).getByRole("link", { name: "Dashboard", exact: true });
+  const expectSelection = async (link: Locator, theme = "light") => {
     await expect(link).toHaveAttribute("aria-current", "page");
-    expect(await link.evaluate(node => {
-      const row = node.getBoundingClientRect();
-      const sidebar = node.closest('[data-slot="sidebar"]')!.getBoundingClientRect();
-      const indicator = getComputedStyle(node, "::before");
-      let visibleLeft = row.left + parseFloat(indicator.left);
-      let visibleRight = visibleLeft + parseFloat(indicator.width);
-      for (let parent = node.parentElement; parent; parent = parent.parentElement) {
-        if (getComputedStyle(parent).overflowX === "visible") continue;
-        const clip = parent.getBoundingClientRect();
-        visibleLeft = Math.max(visibleLeft, clip.left);
-        visibleRight = Math.min(visibleRight, clip.right);
-      }
-      return {
-        edge: row.left + parseFloat(indicator.left) - sidebar.left,
-        gap: -parseFloat(indicator.left) - parseFloat(indicator.width),
-        top: parseFloat(indicator.top), bottom: parseFloat(indicator.bottom),
-        width: parseFloat(indicator.width), height: parseFloat(indicator.height),
-        visibleWidth: Math.max(0, visibleRight - visibleLeft),
-      };
-    })).toEqual({ edge: 0, gap: 6, top: 4, bottom: 4, width: 2, height: 20, visibleWidth: 2 });
+    await expect(link).toHaveCSS("font-weight", "600");
+    await expect(link).toHaveCSS("background-color", theme === "light" ? "rgb(220, 220, 222)" : "rgb(58, 56, 63)");
+    expect(await link.evaluate(node => getComputedStyle(node, "::before").content)).toBe("none");
   };
-  await expectIndicator(navigation(page).getByRole("link", { name: "Simulation runs", exact: true }));
-  await project.click();
-  await expectIndicator(project);
+  await expectSelection(navigation(page).getByRole("link", { name: "Simulation runs", exact: true }));
+  await dashboard.click();
+  await page.mouse.move(600, 100);
+  await expectSelection(dashboard);
   await page.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
-  await expectIndicator(project);
+  await expectSelection(dashboard);
   await page.evaluate(() => document.documentElement.setAttribute("data-kappa-theme", "dark"));
-  await expectIndicator(project);
+  await expectSelection(dashboard, "dark");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Open sidebar", exact: true }).click();
-  await expectIndicator(page.getByRole("dialog", { name: "Paneled workspace navigation", exact: true })
-    .getByRole("link", { name: "Dashboard", exact: true }));
+  await expectSelection(page.getByRole("dialog", { name: "Paneled workspace navigation", exact: true })
+    .getByRole("link", { name: "Dashboard", exact: true }), "dark");
+});
+
+test("the optional project guide keeps its own selection marker", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await open(page);
+  const overview = navigation(page).getByRole("link", { name: "Overview", exact: true });
+  await overview.click();
+  await expect(overview).toHaveAttribute("aria-current", "page");
+  await page.getByRole("button", { name: "Feature flags", exact: true }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Project guide line" }).click();
+  expect(await overview.evaluate(node => {
+    const marker = getComputedStyle(node, "::before");
+    return { content: marker.content, position: marker.position, left: marker.left, width: marker.width };
+  })).toEqual({ content: '""', position: "absolute", left: "15px", width: "3px" });
 });
 
 test("paneled navigation hides optional pins by default and has no feature catalog", async ({ page }) => {

@@ -1,10 +1,14 @@
-import { computed, ref } from "vue";
+import { computed, onMounted, provide, ref, watch, type InjectionKey } from "vue";
 import { projectContextPages, resolveWorkspacePage, workspacePages } from "./paneled-workspace-navigation";
 import { workspaceProjects, type WorkspaceProject } from "./paneled-workspace-projects";
 import { isWorkspaceSettingsPage, settingsPageTitle, type WorkspaceNavigationContext } from "./paneled-workspace-settings";
+import type { usePaneledWorkspaceLayout } from "./use-paneled-workspace-layout";
+
+type FeatureFlags = ReturnType<typeof usePaneledWorkspaceLayout>["featureFlags"];
+export const workspaceHrefKey: InjectionKey<(page: string) => string> = Symbol("workspace-href");
 
 // Navigation state belongs to the example. Sidebar parts do not depend on a router.
-export function usePaneledWorkspaceLocation(standalone: boolean, chat: { currentId: () => string; restoreThread: (id: string) => boolean }) {
+export function usePaneledWorkspaceLocation(standalone: boolean, flags: FeatureFlags, chat: { currentId: () => string; restoreThread: (id: string) => boolean }) {
   const projects = ref(workspaceProjects.map(project => ({ ...project })));
   const view = ref("Simulation runs");
   const selectedProject = ref<WorkspaceProject>();
@@ -42,10 +46,27 @@ export function usePaneledWorkspaceLocation(standalone: boolean, chat: { current
     else params.delete("thread");
   }
 
+  function query(params: URLSearchParams) {
+    params.delete("flags");
+    // Only registered flag names reach this list. Keep the commas readable in copied URLs.
+    return flags.list.value === null ? params.toString() : `flags=${flags.list.value}&${params}`;
+  }
+
+  function replaceLocation(url: URL) {
+    url.search = query(url.searchParams);
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  }
+
+  if (standalone) watch(flags.list, () => replaceLocation(new URL(window.location.href)));
+  else onMounted(() => flags.restore(null));
+
+  // Profile links always target the workspace, even from project settings.
+  provide(workspaceHrefKey, page => `/examples/appshell/paneled-workspace?${query(new URLSearchParams({ view: page }))}`);
+
   function hrefForPage(page: string) {
     const params = new URLSearchParams();
     writePage(params, destination(page));
-    return `${standalone ? "" : "/examples/appshell/paneled-workspace"}?${params}`;
+    return `${standalone ? "" : "/examples/appshell/paneled-workspace"}?${query(params)}`;
   }
 
   function selectPage(page: string, updateLocation = true, projectCode = selectedProject.value?.code) {
@@ -58,6 +79,7 @@ export function usePaneledWorkspaceLocation(standalone: boolean, chat: { current
     if (standalone && updateLocation) {
       const url = new URL(window.location.href);
       writePage(url.searchParams, target);
+      url.search = query(url.searchParams);
       if (url.href !== window.location.href) window.history.pushState(null, "", url);
     }
     return contextChanged;
@@ -65,13 +87,14 @@ export function usePaneledWorkspaceLocation(standalone: boolean, chat: { current
 
   function readLocation() {
     const url = new URL(window.location.href);
+    flags.restore(url.searchParams.get("flags"));
     let page = url.searchParams.get("view") ?? "Simulation runs";
     const thread = url.searchParams.get("thread");
     // Threads belong to this session. An expired bookmark opens the dashboard.
     if (page === "Chat" && thread !== null && !chat.restoreThread(thread)) page = "Dashboard";
     selectPage(page, false, url.searchParams.get("project") ?? "");
     writePage(url.searchParams, { page: view.value, project: selectedProject.value });
-    if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+    replaceLocation(url);
   }
 
   return { projects, view, selectedProject, lastProject, isProjectOverview, navigationContext, hrefForPage, selectPage, readLocation, renameProject };

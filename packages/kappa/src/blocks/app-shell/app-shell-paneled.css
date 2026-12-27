@@ -38,9 +38,6 @@
 .kappa-sidebar[data-app-shell-appearance="paneled"] .kappa-sidebar__menu-button:is([data-active], [data-active-descendant]) { font-weight: 600; }
 .kappa-sidebar[data-app-shell-appearance="paneled"] .kappa-sidebar__menu-button:is(:hover, :focus-visible, [data-active], [data-active-descendant], [data-flyout-open]):not([data-disabled]) { color: var(--kappa-shell-nav-emphasis); background: var(--kappa-shell-nav-highlight); }
 .kappa-sidebar[data-app-shell-appearance="paneled"] .kappa-sidebar__menu-button:active:not([data-disabled]) { color: var(--kappa-shell-nav-emphasis); background: var(--kappa-shell-nav-pressed); }
-.kappa-sidebar[data-app-shell-appearance="paneled"] .kappa-sidebar__menu-button:is([data-active], [data-active-descendant])::before { position: absolute; inline-size: 2px; border-start-end-radius: 4px; border-end-end-radius: 4px; background: var(--kappa-focus); content: ""; inset-block: 4px; inset-inline-start: -8px; pointer-events: none; }
-/* Include the edge indicator inside the collapsible's clipping area. */
-.kappa-sidebar[data-app-shell-appearance="paneled"] .kappa-sidebar__collapsible-content { margin-inline: -0.5rem; padding-inline: 0.5rem; }
 .kappa-sidebar[data-app-shell-appearance="paneled"] .kappa-sidebar__collapsible-content[data-state="open"] { animation: kappa-app-shell-submenu-expand 200ms ease; }
 .kappa-sidebar[data-app-shell-appearance="paneled"] .kappa-sidebar__collapsible-content[data-state="closed"] { animation: kappa-app-shell-submenu-collapse 200ms ease; }
 .kappa-sidebar[data-app-shell-appearance="paneled"] .kappa-sidebar__menu-sub { margin: 0; padding: 0; border: 0; }
@@ -84,6 +81,9 @@
 @media (min-width: 992px) { .kappa-app-shell[data-bloom]::before { opacity: 1; } }
 .kappa-app-shell[data-bloom]:has(.kappa-app-shell__panels-body[data-aside-open])::before { opacity: 0; }
 .kappa-app-shell[data-bloom]:has(.kappa-app-shell__panels-body[data-aside-open])::after { opacity: 1; }
+@media (forced-colors: active) {
+  .kappa-sidebar[data-app-shell-appearance="paneled"] .kappa-sidebar__menu-button[data-active-descendant]:not(:focus-visible) { outline: 1px solid Highlight; outline-offset: -1px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .kappa-app-shell[data-appearance="paneled"] *, .kappa-app-shell[data-bloom]::before, .kappa-app-shell[data-bloom]::after { animation: none !important; transition: none !important; }
   /* Finish Ark's exit lifecycle, including when the preference changes mid-collapse. */

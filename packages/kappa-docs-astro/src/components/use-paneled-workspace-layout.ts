@@ -1,21 +1,46 @@
-import { onMounted, provide, ref, type InjectionKey, type Ref } from "vue";
+import { computed, provide, ref, type InjectionKey, type Ref } from "vue";
 
 export const dotMatrixProjectIconsKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol("dot-matrix-project-icons");
 
-function useLayoutOption(name: string) {
-  const value = ref(false);
-  const key = `kappa-paneled-workspace-${name}`;
-  onMounted(() => {
-    try { value.value = localStorage.getItem(key) === "true"; } catch { /* Use the default without storage. */ }
-  });
-  function setValue(next: boolean) {
-    value.value = next;
-    try { localStorage.setItem(key, String(next)); } catch { /* Keep the in-memory choice. */ }
-  }
-  return [value, setValue] as const;
-}
+const storageKey = (name: string) => `kappa-paneled-workspace-${name}`;
 
 export function usePaneledWorkspaceLayout() {
+  const options = new Map<string, Ref<boolean>>();
+  const includeEmptyList = ref(false);
+  let initialized = false;
+
+  function useLayoutOption(name: string) {
+    const value = ref(false);
+    options.set(name, value);
+    function setValue(next: boolean) {
+      includeEmptyList.value = true;
+      value.value = next;
+      try { localStorage.setItem(storageKey(name), String(next)); } catch { /* Keep the in-memory choice. */ }
+    }
+    return [value, setValue] as const;
+  }
+
+  function restore(raw: string | null) {
+    // Only a first visit without a shared selection inherits browser preferences.
+    const useSaved = raw === null && !initialized;
+    initialized = true;
+    // Back can reach an initially empty layout after a later page saved new choices.
+    if (raw !== null) includeEmptyList.value = true;
+    const enabled = new Set(raw?.split(","));
+    for (const [name, option] of options) {
+      option.value = enabled.has(name);
+      if (useSaved) {
+        try { option.value = localStorage.getItem(storageKey(name)) === "true"; } catch { /* Use the default without storage. */ }
+      }
+    }
+  }
+
+  const list = computed(() => {
+    const enabled = Array.from(options).filter(([, option]) => option.value).map(([name]) => name);
+    // An explicit empty list must also override a recipient's saved choices.
+    return enabled.length || includeEmptyList.value ? enabled.join(",") : null;
+  });
+
   const [insetHeader, setStoredInsetHeader] = useLayoutOption("inset-header");
   const [centeredSearch, setCenteredSearch] = useLayoutOption("centered-search");
   const [smartResize, setSmartResize] = useLayoutOption("smart-resize");
@@ -34,5 +59,5 @@ export function usePaneledWorkspaceLayout() {
   const [compactShowMore, setCompactShowMore] = useLayoutOption("compact-show-more");
   const [viewAllProjects, setViewAllProjects] = useLayoutOption("view-all-projects");
   const [pinnedSection, setPinnedSection] = useLayoutOption("pinned-section");
-  return { logoSidebarToggle, setLogoSidebarToggle, smartResize, setSmartResize, showSnapGuide, setShowSnapGuide, insetHeader, setStoredInsetHeader, centeredSearch, setCenteredSearch, sidebarSearch, setSidebarSearch, homeChatToolbar, setHomeChatToolbar, dotMatrixProjectIcons, setDotMatrixProjectIcons, indentProjectShortcuts, setIndentProjectShortcuts, projectGuide, setProjectGuide, projectHeadingLink, setProjectHeadingLink, collapsibleProjects, setCollapsibleProjects, projectsSection, setProjectsSection, singleProjectsRow, setSingleProjectsRow, compactShowMore, setCompactShowMore, viewAllProjects, setViewAllProjects, pinnedSection, setPinnedSection };
+  return { featureFlags: { list, restore }, logoSidebarToggle, setLogoSidebarToggle, smartResize, setSmartResize, showSnapGuide, setShowSnapGuide, insetHeader, setStoredInsetHeader, centeredSearch, setCenteredSearch, sidebarSearch, setSidebarSearch, homeChatToolbar, setHomeChatToolbar, dotMatrixProjectIcons, setDotMatrixProjectIcons, indentProjectShortcuts, setIndentProjectShortcuts, projectGuide, setProjectGuide, projectHeadingLink, setProjectHeadingLink, collapsibleProjects, setCollapsibleProjects, projectsSection, setProjectsSection, singleProjectsRow, setSingleProjectsRow, compactShowMore, setCompactShowMore, viewAllProjects, setViewAllProjects, pinnedSection, setPinnedSection };
 }

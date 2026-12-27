@@ -78,6 +78,7 @@ export * from "./select";
 export * from "./selection-list";
 export * from "./sensitive-input";
 export * from "./separator";
+export * from "./settings-dialog";
 export * from "./sidebar";
 export * from "./skeleton-line";
 export * from "./slider";

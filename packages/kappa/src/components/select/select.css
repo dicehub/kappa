@@ -281,7 +281,7 @@
 }
 
 .kappa-select__item[data-state="checked"] {
-  color: var(--kappa-emphasis, #17191f);
+  color: var(--kappa-selected-text, var(--kappa-strong, #0a0a0a));
   font-weight: 550;
 }
 
