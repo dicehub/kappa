@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Combobox } from "@ark-ui/vue/combobox";
 import { useDialogContext } from "@ark-ui/vue/dialog";
 import { useFilter } from "@ark-ui/vue/locale";
 import { computed, ref, watch } from "vue";
@@ -46,7 +47,15 @@ const collection = computed(() => {
       <circle cx="6.75" cy="6.75" r="5.25" />
       <path d="m10.5 10.5 4 4" stroke-linecap="round" />
     </svg>
-    <Autocomplete.InputGroup :placeholder="labels.search" :aria-label="labels.search" :maxlength="256" />
+    <!-- Ark auto-highlights on input changes. A click reopens the unchanged query. -->
+    <Combobox.Context v-slot="{ open, setHighlightValue }">
+      <Autocomplete.InputGroup
+        :placeholder="labels.search"
+        :aria-label="labels.search"
+        :maxlength="256"
+        @click.capture="!open && query.trim() && collection.firstValue && setHighlightValue(collection.firstValue)"
+      />
+    </Combobox.Context>
     <Autocomplete.Content :teleport="false">
       <Autocomplete.Empty>{{ labels.noResults }}</Autocomplete.Empty>
       <Autocomplete.List :render-items="false">
