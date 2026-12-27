@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { inject, ref } from "vue";
 import { useFocusVisible } from "@ark-ui/vue/interaction";
 import { Avatar } from "@dicehub/kappa/components/avatar";
 import { Dropdown } from "@dicehub/kappa/components/dropdown";
 import type { DropdownProps } from "@dicehub/kappa/components/dropdown";
 import { CircleHelp, LogOut, Settings2, SunMoon, UserRoundPen } from "@lucide/vue";
+import { workspaceHrefKey } from "./use-paneled-workspace-location";
 import { usePaneledTheme } from "./use-paneled-theme";
 
 const emit = defineEmits<{ navigate: [page: string] }>();
@@ -16,7 +17,7 @@ const pointerHover = ref(false);
 const activateLink: NonNullable<DropdownProps["navigate"]> = ({ node }) => {
   queueMicrotask(() => node.click());
 };
-const profileHref = "/examples/appshell/paneled-workspace?view=Profile";
+const workspaceHref = inject(workspaceHrefKey)!;
 function hasModifier(event: MouseEvent) {
   return event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
 }
@@ -46,7 +47,7 @@ const themePositioning = { placement: "left-start", gutter: 4, fitViewport: true
     <div class="paneled-profile__toggle" @click.exact.prevent>
       <Dropdown.Trigger as-child>
         <a
-          :href="profileHref"
+          :href="workspaceHref('Profile')"
           class="paneled-profile__trigger"
           aria-label="Profile: Alex Morgan"
           @click.capture="followModifiedLink"
@@ -67,7 +68,7 @@ const themePositioning = { placement: "left-start", gutter: 4, fitViewport: true
       <Dropdown.Arrow />
       <div class="paneled-profile__scroll">
         <Dropdown.LinkItem
-          :href="profileHref"
+          :href="workspaceHref('Profile')"
           value="profile"
           value-text="Alex Morgan"
           class="paneled-profile__identity"
@@ -77,10 +78,10 @@ const themePositioning = { placement: "left-start", gutter: 4, fitViewport: true
           <span>@alexmorgan</span>
         </Dropdown.LinkItem>
         <Dropdown.Separator />
-        <Dropdown.LinkItem :href="profileHref" value="edit-profile" :icon="UserRoundPen" @click="navigate('Profile', $event)">
+        <Dropdown.LinkItem :href="workspaceHref('Profile')" value="edit-profile" :icon="UserRoundPen" @click="navigate('Profile', $event)">
           Edit profile
         </Dropdown.LinkItem>
-        <Dropdown.LinkItem href="/examples/appshell/paneled-workspace?view=Settings" value="preferences" :icon="Settings2" @click="navigate('Settings', $event)">
+        <Dropdown.LinkItem :href="workspaceHref('Settings')" value="preferences" :icon="Settings2" @click="navigate('Settings', $event)">
           Preferences
         </Dropdown.LinkItem>
         <Dropdown.Sub aria-label="Theme" :positioning="themePositioning">
@@ -94,7 +95,7 @@ const themePositioning = { placement: "left-start", gutter: 4, fitViewport: true
           </Dropdown.SubContent>
         </Dropdown.Sub>
         <Dropdown.Separator />
-        <Dropdown.LinkItem href="/examples/appshell/paneled-workspace?view=Help" value="help" :icon="CircleHelp" @click="navigate('Help', $event)">
+        <Dropdown.LinkItem :href="workspaceHref('Help')" value="help" :icon="CircleHelp" @click="navigate('Help', $event)">
           Help and resources
         </Dropdown.LinkItem>
         <Dropdown.Separator />

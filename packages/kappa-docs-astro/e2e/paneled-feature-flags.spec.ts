@@ -69,7 +69,7 @@ for (const mobile of [false, true]) {
       await expect(dashboard).toBeVisible();
       await switchToChat.click();
       await expect(page.getByRole("button", { name: "Open sidebar", exact: true })).toHaveAttribute("aria-expanded", "false");
-      await expect(page).toHaveURL(currentUrl);
+      await expect(page).toHaveURL(/\?flags=logo-sidebar-toggle,home-chat-toolbar&view=Recents$/);
       await page.getByRole("button", { name: "Workspace chat", exact: true }).hover();
       await expect(page.getByRole("tooltip", { name: "Workspace chat", exact: true })).toBeVisible();
     }
@@ -206,7 +206,7 @@ test("Compact Show more expands projects inline or opens All projects with its V
   await flags.click();
   await viewAllOption.click();
   await expect(navigation.getByRole("link", { name: "Aster VTOL", exact: true })).toHaveCount(0);
-  await expect(viewAll).toHaveAttribute("href", "?view=All+projects");
+  await expect(viewAll).toHaveAttribute("href", "?flags=compact-show-more,view-all-projects&view=All+projects");
   await viewAll.press("Enter");
   await expect(page).toHaveURL(/view=All\+projects$/);
   await expect(page.getByRole("status").filter({ hasText: "24 of 24 projects" })).toBeVisible();

@@ -25,7 +25,7 @@ for (const inset of [false, true]) {
     await expect(overview).toBeVisible();
     await toggleLayout(page, optionName);
     await expect(overview).toHaveCount(0);
-    await expect(projects).toHaveAttribute("href", "?view=All+projects");
+    await expect(projects).toHaveAttribute("href", `?flags=${inset ? "inset-header," : ""}project-heading-link&view=All+projects`);
     await expect(projects).toHaveCSS("font-size", "14px");
     await expect(projects).toHaveCSS("font-weight", "425");
     await projects.focus();
