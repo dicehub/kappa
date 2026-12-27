@@ -217,7 +217,9 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 
 window.addEventListener("resize", () => {
-  if (window.innerWidth >= 1024) setMobileOpen(false, { restoreFocus: false });
+  if (window.innerWidth >= 1024 && getApp()?.getAttribute("data-mobile-sidebar-open") === "true") {
+    setMobileOpen(false, { restoreFocus: false });
+  }
 });
 
 document.addEventListener("click", handleClick);

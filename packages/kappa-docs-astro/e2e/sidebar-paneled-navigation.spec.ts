@@ -11,16 +11,24 @@ async function openExample(page: Page, theme = "light", reports = false) {
   await page.evaluate(value => document.documentElement.setAttribute("data-kappa-theme", value), theme);
 }
 
-async function indicator(item: Locator) {
-  return item.evaluate(node => {
-    const style = getComputedStyle(node, "::before");
-    return { content: style.content, left: style.left, top: style.top, width: style.width, height: style.height };
-  });
+async function expectNoStripe(item: Locator) {
+  expect(await item.evaluate(node => getComputedStyle(node, "::before").content)).toBe("none");
 }
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "reduce" });
+});
+
+test("forced colors keep the selected category visible in the icon-only sidebar", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  await openExample(page, "light", true);
+  const nav = navigation(page);
+  await nav.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
+  const category = nav.getByRole("button", { name: "Analytics", exact: true });
+  await expect(category).toHaveCSS("outline-style", "solid");
+  await expect(category).toHaveCSS("outline-width", "1px");
+  await expectNoStripe(category);
 });
 
 for (const theme of ["light", "dark"]) {
@@ -44,7 +52,7 @@ for (const theme of ["light", "dark"]) {
     await expect(build).toHaveCSS("background-color", selected);
     await expect(build).toHaveCSS("color", foreground);
     await expect(build).not.toHaveAttribute("aria-current");
-    expect(await indicator(build)).toEqual({ content: '""', left: "-8px", top: "4px", width: "2px", height: "20px" });
+    await expectNoStripe(build);
 
     await build.hover();
     const popup = flyout(page, "Analytics");
@@ -68,7 +76,7 @@ for (const theme of ["light", "dark"]) {
     await expect(popupPipelines).toHaveCSS("font-size", "14px");
     await expect(popupPipelines).toHaveCSS("font-weight", "600");
     await expect(popupPipelines).toHaveCSS("background-color", selected);
-    expect((await indicator(popupPipelines)).content).toBe("none");
+    await expectNoStripe(popupPipelines);
     await expect(build).toHaveCSS("background-color", selected);
 
     await build.click();
@@ -76,7 +84,7 @@ for (const theme of ["light", "dark"]) {
     await expect(popup).toBeHidden();
     await expect(pipelines).toBeVisible();
     await expect(build).toHaveCSS("font-weight", "425");
-    expect((await indicator(build)).content).toBe("none");
+    await expectNoStripe(build);
     await expect(pipelines).toHaveCSS("background-color", selected);
 
     await nav.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
@@ -157,7 +165,7 @@ test("focus opens a closed category and its hover style follows the pointer into
   await expect(code).not.toHaveAttribute("aria-current");
   await expect(code).toHaveCSS("font-weight", "425");
   await expect(code).toHaveCSS("background-color", "rgb(220, 220, 222)");
-  expect((await indicator(code)).content).toBe("none");
+  await expectNoStripe(code);
   await page.mouse.move(600, 100);
   await expect(pages).toBeHidden();
   await expect(code).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");

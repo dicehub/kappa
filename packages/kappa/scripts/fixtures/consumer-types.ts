@@ -8,6 +8,14 @@ import { NavigationMenu } from "@dicehub/kappa";
 import type { NavigationMenuProps, NavigationMenuRootProviderProps } from "@dicehub/kappa/components/navigation-menu";
 import { SettingsLayout, SettingsSection } from "@dicehub/kappa";
 import type { SettingsLayout as GranularSettingsLayout, SettingsSectionProps } from "@dicehub/kappa/blocks/settings-layout";
+import { SettingsDialog } from "@dicehub/kappa";
+import type {
+  SettingsDialog as GranularSettingsDialog,
+  SettingsDialogContent,
+  SettingsDialogContentProps,
+  SettingsDialogContentSlots,
+  SettingsDialogVariant,
+} from "@dicehub/kappa/components/settings-dialog";
 import { SidebarLayout } from "@dicehub/kappa";
 import type { SidebarLayout as GranularSidebarLayout, SidebarLayoutContentAlignment, SidebarLayoutProps } from "@dicehub/kappa/blocks/sidebar-layout";
 import { WorkspaceSwitcher } from "@dicehub/kappa";
@@ -39,6 +47,21 @@ const untitledSetting: SettingsSectionProps = { defaultOpen: true };
 // @ts-expect-error Section heading levels are limited to 2, 3, and 4.
 const invalidSettingLevel: SettingsSectionProps = { title: "Time zone", headingLevel: 1 };
 void [settingsLayout, settingsSection, setting, untitledSetting, invalidSettingLevel];
+
+const settingsDialog: typeof GranularSettingsDialog = SettingsDialog;
+const settingsContent: typeof SettingsDialogContent = SettingsDialog.Content;
+const settingsVariant: SettingsDialogVariant = "fullscreen";
+const settingsProps: SettingsDialogContentProps = {
+  groups: [{ label: "Team", items: [{ value: "members", label: "Members" }] }],
+  variant: settingsVariant,
+};
+const settingsPage: InstanceType<typeof SettingsDialog.Content>["$slots"]["default"] = ({ page }) => page.label;
+const settingsActions: SettingsDialogContentSlots["actions"] = ({ page }) => page?.value;
+// @ts-expect-error Settings content requires navigation groups.
+const missingGroups: SettingsDialogContentProps = {};
+// @ts-expect-error Only compact and fullscreen layouts are supported.
+const invalidSettingsVariant: InstanceType<typeof SettingsDialog.Content>["$props"]["variant"] = "wide";
+void [settingsDialog, settingsContent, settingsProps, settingsPage, settingsActions, missingGroups, invalidSettingsVariant];
 
 type ButtonProps = InstanceType<typeof Button>["$props"];
 type DialogProps = InstanceType<typeof Dialog.Root>["$props"];

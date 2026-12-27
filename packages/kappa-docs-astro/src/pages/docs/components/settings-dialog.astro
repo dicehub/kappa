@@ -1,0 +1,125 @@
+---
+import ArkUiDocsLink from "../../../components/ArkUiDocsLink.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import CompositionTree from "../../../components/CompositionTree.astro";
+import CopyPageControls from "../../../components/CopyPageControls.vue";
+import DocsPageNavigation from "../../../components/DocsPageNavigation.astro";
+import SettingsDialogDocsDemo from "../../../components/SettingsDialogDocsDemo.vue";
+import DocsLayout from "../../../layouts/DocsLayout.astro";
+import Basic from "../../../snippets/settings-dialog/Basic.vue";
+import basicCode from "../../../snippets/settings-dialog/Basic.vue?raw";
+import Controlled from "../../../snippets/settings-dialog/Controlled.vue";
+import controlledCode from "../../../snippets/settings-dialog/Controlled.vue?raw";
+import "../../../styles/docs-components.css";
+
+const currentPath = "/docs/components/settings-dialog";
+const description = "Edit account or workspace settings in a modal with searchable pages and grouped navigation.";
+const sections = ["Installation", "Usage", "Variants", "Composition", "Controlled navigation", "Accessibility", "API Reference"];
+---
+
+<DocsLayout title="Settings Dialog" description={description}>
+  <div class="docs-page docs-page--component">
+    <header class="docs-page-header">
+      <div class="docs-page-header__inner">
+        <div class="docs-page-header__content">
+          <div class="docs-page-header__mobile-actions"><CopyPageControls client:only="vue" align="center" /></div>
+          <div class="docs-page-header__title-row">
+            <h1>Settings Dialog</h1>
+            <ArkUiDocsLink href="https://ark-ui.com/docs/components/dialog" />
+            <div class="docs-page-header__navigation-actions">
+              <div class="docs-page-header__desktop-actions"><CopyPageControls client:only="vue" /></div>
+              <DocsPageNavigation currentPath={currentPath} variant="compact" />
+            </div>
+          </div>
+          <p class="docs-page-header__lede">{description}</p>
+        </div>
+      </div>
+    </header>
+    <div class="docs-page-body">
+      <article class="docs-article docs-article--component">
+        <section id="preview" class="docs-section">
+          <div class="docs-component-example">
+            <div class="docs-component-preview"><SettingsDialogDocsDemo client:load /></div>
+          </div>
+          <p>Both layouts edit the same Engineering workspace. Change the vCPU count or time limit to see the maximum cost per run. Select <strong>Save changes</strong> and open the other layout to see your saved values.</p>
+          <p>Edits stay in this preview until you reload the page. Cancel or dismiss the dialog to discard unsaved changes.</p>
+        </section>
+        <section id="installation" class="docs-section">
+          <h2><a class="docs-section-anchor" href="#installation">Installation</a></h2>
+          <p>Follow the <a href="/docs/installation">installation guide</a> and load the styles once. Import the component from the package or its dedicated entry point.</p>
+          <CodeBlock lang="typescript" code={'import "@dicehub/kappa/styles/kappa.css";\nimport "@dicehub/kappa/styles/theme-kappa.css";\nimport { SettingsDialog } from "@dicehub/kappa";'} />
+          <CodeBlock lang="typescript" code={'import { SettingsDialog, type SettingsDialogGroup } from "@dicehub/kappa/components/settings-dialog";'} />
+        </section>
+        <section id="usage" class="docs-section">
+          <h2><a class="docs-section-anchor" href="#usage">Usage</a></h2>
+          <p>Pass navigation groups to <code>Content</code>. Render the selected page in its default slot. Keep edits in the parent when values must survive page changes or dismissal. For a permanent settings page, see <a href="/docs/blocks/settings">Settings Layout</a>.</p>
+          <div class="docs-component-example">
+            <div class="docs-component-preview"><Basic client:load /></div>
+            <CodeBlock code={basicCode.trim()} lang="vue" collapsible revealId="settings-dialog-basic-code" />
+          </div>
+        </section>
+        <section id="variants" class="docs-section">
+          <h2><a class="docs-section-anchor" href="#variants">Variants</a></h2>
+          <p>Use the default <code>compact</code> layout for quick edits. It fits within <code>64rem</code> by <code>44rem</code> and leaves at least <code>1.5rem</code> around the dialog.</p>
+          <p>For longer forms, set <code>variant="fullscreen"</code> on <code>SettingsDialog.Content</code>. The dialog fills the desktop viewport with a <code>2rem</code> inset. A second border frames the sidebar, page and actions. Fields and actions share a centered column on wide screens.</p>
+          <p>Below <code>48rem</code>, both variants fill the viewport. A grouped menu replaces the sidebar and keeps the selected page.</p>
+        </section>
+        <section id="composition" class="docs-section">
+          <h2><a class="docs-section-anchor" href="#composition">Composition</a></h2>
+          <CompositionTree component="settingsDialog" />
+          <p>The sidebar and page scroll independently. Use <code>#identity</code> above search to identify the workspace on desktop. Put shared buttons in <code>#actions</code> so they stay visible below the scrolling page.</p>
+          <p>Use a <code>Section</code> for related rows or render your own form. The page label supplies its heading. Set <code>description</code> on the page or use the <code>#description</code> slot for supporting content.</p>
+          <p>Keep menus and listboxes inside the modal so they remain in its focus and theme scope. For a <a href="/docs/components/select">Select</a>, use <code>:teleport="false"</code> on <code>Select.Positioner</code> and <code is:raw>:positioning="{ strategy: 'fixed' }"</code> on <code>Select.Root</code> to avoid clipping in the scrollable page.</p>
+        </section>
+        <section id="controlled-navigation" class="docs-section">
+          <h2><a class="docs-section-anchor" href="#controlled-navigation">Controlled navigation</a></h2>
+          <p>Bind <code>v-model:open</code> on <code>Root</code> and <code>v-model</code> on <code>Content</code>. Choose a page before opening the dialog. When you navigate inside the dialog, the picker follows your selection.</p>
+          <p>Each time the dialog opens, the example starts a fresh draft. Only <strong>Save changes</strong> updates the saved values.</p>
+          <div class="docs-component-example">
+            <div class="docs-component-preview"><Controlled client:load /></div>
+            <CodeBlock code={controlledCode.trim()} lang="vue" collapsible revealId="settings-dialog-controlled-code" />
+          </div>
+        </section>
+        <section id="accessibility" class="docs-section">
+          <h2><a class="docs-section-anchor" href="#accessibility">Accessibility</a></h2>
+          <p><a href="https://ark-ui.com/docs/components/dialog">Ark UI Dialog</a> traps focus, locks page scrolling and restores focus on close. Give each control a name. The row slot supplies <code>labelId</code> and optional <code>descriptionId</code> for <code>aria-labelledby</code> and <code>aria-describedby</code>.</p>
+          <p>Focus starts in search on desktop and on the page picker on mobile. Nested pages include their branch name in the mobile menu.</p>
+          <p>Search uses <a href="/docs/components/autocomplete">Autocomplete</a>. Use the arrow keys to review matches and Enter to focus the selected page. Press Tab to reach its controls. Escape closes the active popup first, then the dialog. Closing the dialog clears the search.</p>
+        </section>
+        <section id="api-reference" class="docs-section">
+          <h2><a class="docs-section-anchor" href="#api-reference">API Reference</a></h2>
+          <ul>
+            <li><code>SettingsDialog</code> and <code>SettingsDialog.Root</code> share the <a href="/docs/components/dialog">Dialog</a> props and events. <code>Trigger</code> and <code>Close</code> accept <code>asChild</code>. Content includes a close button.</li>
+            <li><code>Content</code> requires <code>groups</code> of type <code>readonly SettingsDialogGroup[]</code>. Each group has a unique <code>label</code>, optional <code>description</code> and <code>items</code>.</li>
+            <li><code>Content</code> accepts <code>variant</code> of type <code>SettingsDialogVariant</code>. Choose <code>compact</code> (default) or <code>fullscreen</code>. Changing the variant keeps the selected page mounted.</li>
+            <li>Give every page and branch a unique string <code>value</code>, a <code>label</code> and an optional Vue <code>icon</code>. A branch contains one level of <code>children</code>. A page also accepts <code>description</code>, <code>disabled</code> and search <code>keywords</code> as a string array.</li>
+            <li>A bound <code>modelValue</code> leaves selection to the parent. Setting it to <code>undefined</code> falls back to <code>defaultValue</code> or the first enabled page. Without a binding, <code>defaultValue</code> sets the initial page and the <code>Content</code> instance keeps its selection until it unmounts.</li>
+            <li>If the selected page is missing or disabled, the dialog shows the first enabled page. This fallback leaves the parent model unchanged and emits neither <code>update:modelValue</code> nor <code>valueChange</code>. Use <code>#empty</code> when no pages are enabled.</li>
+            <li>Choosing a different page emits <code>update:modelValue</code> with the value and <code>valueChange</code> with the page. The default and description slots receive <code>page</code>.</li>
+            <li>Both <code>#identity</code> and <code>#actions</code> are optional. <code>#identity</code> appears only on desktop. The <code>page</code> in <code>#actions</code> is a <code>SettingsDialogPage</code> or <code>undefined</code> when no page is available. Use <code>SettingsDialog.Close</code> for a dismiss action.</li>
+            <li><code>labels</code> overrides any of <code>dialog</code>, <code>navigation</code>, <code>search</code>, <code>noResults</code>, <code>empty</code> and <code>close</code> in <code>SETTINGS_DIALOG_DEFAULT_LABELS</code>.</li>
+            <li><code>teleport</code> defaults to true and <code>teleportTo</code> to <code>body</code>. Attributes on <code>Content</code> reach the dialog surface. Apply a local theme there or choose a target inside the theme scope.</li>
+            <li><code>Section</code> requires <code>title</code>. <code>Row</code> requires <code>label</code> and accepts <code>description</code>. Named slots can replace either text. The default slot holds the control.</li>
+          </ul>
+          <p>Set these CSS properties on <code>Content</code> to adjust the desktop layout.</p>
+          <ul>
+            <li><code>--kappa-settings-dialog-sidebar-width</code> defaults to <code>15rem</code>.</li>
+            <li>In compact mode, <code>--kappa-settings-dialog-max-width</code> and <code>--kappa-settings-dialog-max-height</code> default to <code>64rem</code> and <code>44rem</code>.</li>
+            <li>In full-screen mode, <code>--kappa-settings-dialog-content-max</code> limits the width of the fields and actions. It defaults to <code>58rem</code>.</li>
+          </ul>
+          <p>Each part also has a named export, such as <code>SettingsDialogRow</code>.</p>
+        </section>
+        <DocsPageNavigation currentPath={currentPath} />
+      </article>
+      <aside class="docs-page-toc" aria-label="On this page">
+        <div class="docs-page-toc__inner">
+          <span class="docs-page-toc__title">On this page</span>
+          <ul>{sections.map((title) => {
+            const id = title.toLowerCase().replaceAll(" ", "-");
+            return <li><a href={`#${id}`} data-toc-link={id}>{title}</a></li>;
+          })}</ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</DocsLayout>
