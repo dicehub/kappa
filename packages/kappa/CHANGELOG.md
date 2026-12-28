@@ -1,5 +1,17 @@
 # @dicehub/kappa
 
+## 1.2.0
+
+### Minor Changes
+
+- 8158794: Add SettingsDialog with compact and full-screen desktop variants, searchable grouped navigation, and a full-screen mobile layout.
+
+  Improve the contrast of selected options in dark Select menus.
+
+### Patch Changes
+
+- 8158794: Remove the blue stripe from selected rows in paneled AppShell navigation. The row highlight, semibold label, and keyboard focus outline remain.
+
 ## 1.1.4
 
 ### Patch Changes
