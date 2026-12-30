@@ -1,0 +1,23 @@
+---
+import ContentCenteringDemo from "../../../components/ContentCenteringDemo.vue";
+import GuidelineLayout from "../../../layouts/GuidelineLayout.astro";
+---
+
+<GuidelineLayout
+  title="Content centering"
+  description="Keep the center of the main content aligned with the center of the screen. Opening, resizing, or collapsing a sidebar must keep that center fixed."
+>
+  <ContentCenteringDemo client:load />
+
+  <section id="how-to-check" class="docs-section">
+    <h2><a class="docs-section-anchor" href="#how-to-check">How to check</a></h2>
+    <p>Drag the slider. The dashed line marks the center of a 1,440 px screen. The content should stay on that line as the sidebar changes width.</p>
+    <p>At 288 px, the sidebar leaves 1,152 px for the page. Centering in that space puts the content at 864 px, which is 144 px too far right. The screen center stays at 720 px.</p>
+  </section>
+
+  <section id="implementation" class="docs-section">
+    <h2><a class="docs-section-anchor" href="#implementation">Implementation</a></h2>
+    <p>Use <code>content-alignment="shell"</code> on <a href="/docs/blocks/appshell#content-alignment">AppShell.Root</a> and set <code>content-max-width</code> to the width of the reading column including padding. In an embedded preview, measure from the edges of the whole shell.</p>
+    <p>Reserve equal space on both sides. When space gets tight, narrow the column or move navigation into a <a href="/docs/guidelines/responsive-layouts">drawer</a>. A full-width table can fill the workspace while the page heading and reading content keep their own alignment.</p>
+  </section>
+</GuidelineLayout>

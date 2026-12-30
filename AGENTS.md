@@ -22,6 +22,11 @@ visual treatments. Document intentional deviations from Ark UI behavior or APIs.
 
 ## DESIGN PRINCIPLES
 
+- Center the main reading column and page heading on the full viewport (or
+  the whole shell in an embedded preview). Keep that center fixed as sidebars
+  open, collapse, or resize. Use balanced gutters or switch to a drawer when
+  space is tight. Verify the midpoint in a browser. See
+  [Content centering](packages/kappa-docs-astro/src/pages/docs/guidelines/content-centering.astro).
 - Design for technical dicehub applications: precise, information dense,
   legible. Hierarchy through typography, spacing, contrast, and surfaces — not
   decorative clutter or card-grids everywhere.

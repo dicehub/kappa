@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { navGroups, placeholderPages, primaryNav, type NavGroup, type NavLink } from "../data/docs-nav";
+import { guidelineLinks, navGroups, placeholderPages, primaryNav, type NavGroup, type NavLink } from "../data/docs-nav";
 import { htmlPathToMarkdownPath } from "../lib/markdown-route-paths";
 
 const startHere: NavLink[] = [
@@ -23,7 +23,7 @@ const startHere: NavLink[] = [
 const placeholders = new Set(placeholderPages.map(page => page.href));
 const sections: NavGroup[] = [
   { label: "Start here", links: startHere },
-  ...[{ label: "Guides", links: primaryNav }, ...navGroups].map(group => ({
+  ...[{ label: "Guides", links: primaryNav }, { label: "Guidelines", links: guidelineLinks }, ...navGroups].map(group => ({
     label: group.label,
     links: group.links.flatMap(link => {
       const href = htmlPathToMarkdownPath(link.href);

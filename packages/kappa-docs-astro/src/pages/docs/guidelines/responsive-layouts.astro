@@ -1,0 +1,18 @@
+---
+import GuidelineLayout from "../../../layouts/GuidelineLayout.astro";
+---
+
+<GuidelineLayout
+  title="Responsive layouts"
+  description="Move navigation into a drawer before the sidebar crowds the page. Keep the main content centered as the layout changes."
+>
+  <section id="breakpoint" class="docs-section">
+    <h2><a class="docs-section-anchor" href="#breakpoint">Choose the breakpoint</a></h2>
+    <p>Measure the space the page needs, including gutters and an equal reservation on each side. A 720 px reading column with a 240 px sidebar needs 1,200 px to stay centered at full width. Below that, let the column shrink evenly or switch to a drawer.</p>
+    <p>Set <code>:mobile-breakpoint="1200"</code> on <a href="/docs/blocks/appshell#content-alignment">AppShell.Root</a> for this example. For a shell embedded in a resizable panel, use <code>mobile-breakpoint-reference="container"</code>. A viewport breakpoint alone can leave a narrow panel stuck in desktop mode.</p>
+  </section>
+  <section id="how-to-check" class="docs-section">
+    <h2><a class="docs-section-anchor" href="#how-to-check">How to check</a></h2>
+    <p>Resize across the breakpoint in both directions. Open the drawer with the keyboard, close it with Escape, and check that focus returns to the trigger. Keep the current page and its scroll position as navigation changes.</p>
+  </section>
+</GuidelineLayout>

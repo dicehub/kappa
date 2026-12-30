@@ -1,0 +1,22 @@
+---
+import GuidelineLayout from "../../../layouts/GuidelineLayout.astro";
+---
+
+<GuidelineLayout
+  title="Page width"
+  description="Choose the column width for the work people need to do. A reading page needs a line length the eye can follow. A table needs room to compare columns."
+>
+  <section id="reading-pages" class="docs-section">
+    <h2><a class="docs-section-anchor" href="#reading-pages">Reading pages</a></h2>
+    <p>Give articles, forms, and settings a shared maximum width. Align the heading, description, and fields to the same leading edge. On a wide screen, extra space belongs on both sides of the page.</p>
+    <p>For example, set <code>content-max-width="44rem"</code> on <a href="/docs/blocks/appshell#content-alignment">AppShell.Root</a> for a short settings form. Include page padding in that width. A second, narrower wrapper inside the shell can make the column drift as the sidebar expands.</p>
+  </section>
+  <section id="wide-views" class="docs-section">
+    <h2><a class="docs-section-anchor" href="#wide-views">Wide views</a></h2>
+    <p>Use <code>content-alignment="available"</code> for a full-width grid or canvas. Keep horizontal scrolling inside the grid. A long filename in a cell should never push page actions past the window edge.</p>
+  </section>
+  <section id="how-to-check" class="docs-section">
+    <h2><a class="docs-section-anchor" href="#how-to-check">How to check</a></h2>
+    <p>Resize the browser with the sidebar open. Check that the <a href="/docs/guidelines/content-centering">reading column stays centered</a> and that the widest table can scroll without moving the page header.</p>
+  </section>
+</GuidelineLayout>

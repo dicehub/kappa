@@ -85,7 +85,7 @@ const exampleSource = (variant: string) => starterSources[`../../../snippets/app
         </section>
         <section id="content-alignment" class="docs-section">
           <h2><a class="docs-section-anchor" href="#content-alignment">Content Alignment</a></h2>
-          <p>By default, content stays centered in the complete shell while there is enough room for the page and navigation. This follows the dicehub client: space opposite the sidebar balances its width, then shrinks before the page becomes narrower. Sidebar collapse and resize keep the page in place when it fits. Content can move and reflow when space is limited.</p>
+          <p>By default, content stays centered in the complete shell while there is enough room for the page and navigation. Space opposite the sidebar balances its width, then shrinks before the page becomes narrower. Sidebar collapse and resize keep the page in place when it fits. See <a href="/docs/guidelines/content-centering">Content centering</a> for an interactive comparison and a way to check the layout.</p>
           <CodeBlock code={`<AppShell.Root content-max-width="44rem" :mobile-breakpoint="1200" fill>
   <template #navigation><!-- Your navigation --></template>
   <AppShell.Page>

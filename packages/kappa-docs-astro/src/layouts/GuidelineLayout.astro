@@ -1,0 +1,62 @@
+---
+import CopyPageControls from "../components/CopyPageControls.vue";
+import DocsPageNavigation from "../components/DocsPageNavigation.astro";
+import DocsLayout from "./DocsLayout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+
+<DocsLayout title={title} description={description}>
+  <div class="docs-page docs-guideline">
+    <header class="docs-page-header">
+      <div class="docs-page-header__content">
+        <div class="docs-page-header__mobile-actions"><CopyPageControls client:only="vue" align="center" /></div>
+        <div class="docs-page-header__title-row">
+          <h1>{title}</h1>
+          <div class="docs-page-header__navigation-actions">
+            <div class="docs-page-header__desktop-actions"><CopyPageControls client:only="vue" /></div>
+            <DocsPageNavigation currentPath={currentPath} variant="compact" />
+          </div>
+        </div>
+        <p class="docs-page-header__lede">{description}</p>
+      </div>
+    </header>
+    <div class="docs-page-body">
+      <article class="docs-article">
+        <slot />
+        <DocsPageNavigation currentPath={currentPath} />
+      </article>
+    </div>
+  </div>
+</DocsLayout>
+
+<style>
+  .docs-guideline :is(.docs-page-header__content > *, .docs-article) {
+    width: 100%;
+    max-width: 44.5rem;
+    margin-inline: auto;
+  }
+
+  .docs-guideline .docs-page-header__title-row {
+    flex-wrap: wrap;
+  }
+
+  .docs-guideline .docs-page-header__title-row h1 {
+    font-size: clamp(1.75rem, 3vw, 2.125rem);
+    letter-spacing: -0.035em;
+  }
+
+  .docs-guideline .docs-page-header__content {
+    padding-top: 1rem;
+  }
+
+  .docs-guideline :global(.docs-section h2) {
+    font-size: 1.25rem;
+  }
+</style>

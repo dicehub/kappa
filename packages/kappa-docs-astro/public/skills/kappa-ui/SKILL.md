@@ -25,6 +25,12 @@ import "@dicehub/kappa/styles/theme-kappa.css";
 
 For example, on an **All projects** page inside an existing workspace, put **New project** in the list layout's `#actions` slot, the search control in `#toolbar`, and the projects table in the default slot. Bind rows to the app's project data and link each project name to its route.
 
+## Center the page
+
+Center the heading and reading column on the full viewport. For embedded previews, use the whole shell. Centering in the space beside a left sidebar shifts content right by half the sidebar width. Use `content-alignment="shell"` and set `content-max-width` on `AppShell.Root` for bounded pages. Switch to a drawer before the sidebar crowds the column.
+
+Check the column midpoint against the viewport midpoint with navigation expanded, collapsed, and resized. See [Content centering](https://kappa-ui.com/docs/guidelines/content-centering.md) and [Responsive layouts](https://kappa-ui.com/docs/guidelines/responsive-layouts.md).
+
 ## Use the API from the installed version
 
 Open the relevant Markdown page and adapt its Vue example. Use the documented props, slots and events. Keep the example's labels, keyboard behavior and focus handling when replacing its sample data. Use Kappa's semantic tokens for custom surfaces and set `data-kappa-theme` on an ancestor for light or dark mode. [Colors](https://kappa-ui.com/docs/colors.md) · [Accessibility](https://kappa-ui.com/docs/accessibility.md)

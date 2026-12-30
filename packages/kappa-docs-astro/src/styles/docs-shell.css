@@ -44,6 +44,7 @@
 }
 
 .docs-sidebar-panel {
+  --docs-nav-font-size: 0.875rem;
   background: var(--docs-canvas);
 }
 
@@ -75,6 +76,46 @@
 
 .docs-header__brand-link {
   gap: 0.5rem;
+}
+
+/* These segments navigate to pages, so both remain ordinary links. */
+.docs-section-switch {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.125rem;
+  margin: 0.75rem 0.75rem 0;
+  padding: 0.125rem;
+  border: 1px solid var(--docs-border);
+  border-radius: 0.5rem;
+  background: var(--docs-tint);
+  font-size: 0.8125rem;
+  font-weight: 550;
+}
+
+.docs-section-switch a {
+  display: grid;
+  min-height: 2.75rem;
+  place-items: center;
+  border-radius: 0.3125rem;
+  color: var(--docs-subtle);
+}
+
+.docs-section-switch a:hover {
+  color: var(--docs-default);
+  background: var(--docs-nav-highlight);
+}
+
+.docs-section-switch a[aria-current] {
+  color: var(--docs-default);
+  background: var(--docs-control);
+  box-shadow: var(--docs-shadow);
+  outline: 1px solid var(--docs-border);
+}
+
+.docs-section-switch a:focus-visible {
+  outline: 2px solid var(--docs-brand);
+  outline-offset: -2px;
 }
 
 .docs-sidebar-panel__scroll {
@@ -187,7 +228,7 @@
   display: flex;
   width: 100%;
   min-width: 0;
-  height: 1.875rem;
+  height: 2.125rem;
   align-items: center;
   margin: 0.05rem 0;
   padding: 0 0.5rem;
@@ -240,7 +281,7 @@
   margin: 0;
   padding: 0 0.5rem;
   color: var(--docs-subtle);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1rem;
 }
