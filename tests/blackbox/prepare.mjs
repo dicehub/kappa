@@ -73,7 +73,13 @@ export async function prepare(root, scratch, { buildLibrary = true } = {}) {
     await check(`${isFull ? "Full" : "Core"} consumer declarations`, "pnpm", ["exec", "vue-tsc", "--noEmit", "-p", "tsconfig.blackbox.json"], {
       cwd: consumer, log: join(scratch, isFull ? "types-full.log" : "types-core.log"),
     });
-    await check(`${isFull ? "Full" : "Core"} package behavior`, "node", ["--test", ...(isFull ? ["blackbox/package/*.test.mjs"] : ["blackbox/package/exports.test.mjs", "blackbox/package/public-functions.test.mjs", "blackbox/package/runtime-guards.test.mjs", "blackbox/package/ssr.test.mjs"])], {
+    await check(`${isFull ? "Full" : "Core"} package behavior`, "node", ["--test", ...(isFull ? ["blackbox/package/*.test.mjs"] : [
+      "blackbox/package/app-shell-bundle.test.mjs",
+      "blackbox/package/exports.test.mjs",
+      "blackbox/package/public-functions.test.mjs",
+      "blackbox/package/runtime-guards.test.mjs",
+      "blackbox/package/ssr.test.mjs",
+    ])], {
       cwd: consumer, env: { KAPPA_BLACKBOX_PROFILE: isFull ? "full" : "core" },
       log: join(scratch, isFull ? "package-full.log" : "package-core.log"),
     });
