@@ -61,14 +61,15 @@ const sections = ["Installation", "Usage", "Variants", "Composition", "Controlle
         <section id="variants" class="docs-section">
           <h2><a class="docs-section-anchor" href="#variants">Variants</a></h2>
           <p>Use the default <code>compact</code> layout for quick edits. It fits within <code>64rem</code> by <code>44rem</code> and leaves at least <code>1.5rem</code> around the dialog.</p>
-          <p>For longer forms, set <code>variant="fullscreen"</code> on <code>SettingsDialog.Content</code>. The dialog fills the desktop viewport with a <code>2rem</code> inset. A second border frames the sidebar, page and actions. Fields and actions share a centered column on wide screens.</p>
-          <p>Below <code>48rem</code>, both variants fill the viewport. A grouped menu replaces the sidebar and keeps the selected page.</p>
+          <p>For longer forms, set <code>variant="fullscreen"</code> on <code>SettingsDialog.Content</code>. The dialog fills the desktop viewport with a <code>2rem</code> inset.</p>
+          <p>Both desktop sizes have a double border. The inner frame surrounds the sidebar, page and actions. The heading, settings and footer buttons share a column <a href="/docs/guidelines/content-centering">centered on the whole dialog</a>. The layout reserves the same space on both sides as the sidebar changes width.</p>
+          <p>Below <code>48rem</code>, both variants fill the viewport without the borders. A grouped menu replaces the sidebar and keeps the selected page.</p>
         </section>
         <section id="composition" class="docs-section">
           <h2><a class="docs-section-anchor" href="#composition">Composition</a></h2>
           <CompositionTree component="settingsDialog" />
-          <p>The sidebar and page scroll independently. Use <code>#identity</code> above search to identify the workspace on desktop. Put shared buttons in <code>#actions</code> so they stay visible below the scrolling page.</p>
-          <p>Use a <code>Section</code> for related rows or render your own form. The page label supplies its heading. Set <code>description</code> on the page or use the <code>#description</code> slot for supporting content.</p>
+          <p>The sidebar and page scroll independently. Use a group’s <code>description</code> to show the workspace or account below its label. For a shared identity above search on desktop, use <code>#identity</code>. Put shared buttons in <code>#actions</code> so they stay visible below the scrolling page.</p>
+          <p>Use a <code>Section</code> to group related rows in a bordered panel with a tinted heading and dividers, or render your own form. The page label supplies its heading. Set <code>description</code> on the page or use the <code>#description</code> slot for supporting content.</p>
           <p>Keep menus and listboxes inside the modal so they remain in its focus and theme scope. For a <a href="/docs/components/select">Select</a>, use <code>:teleport="false"</code> on <code>Select.Positioner</code> and <code is:raw>:positioning="{ strategy: 'fixed' }"</code> on <code>Select.Root</code> to avoid clipping in the scrollable page.</p>
         </section>
         <section id="controlled-navigation" class="docs-section">
@@ -103,9 +104,9 @@ const sections = ["Installation", "Usage", "Variants", "Composition", "Controlle
           </ul>
           <p>Set these CSS properties on <code>Content</code> to adjust the desktop layout.</p>
           <ul>
-            <li><code>--kappa-settings-dialog-sidebar-width</code> defaults to <code>15rem</code>.</li>
+            <li><code>--kappa-settings-dialog-sidebar-width</code> defaults to <code>15rem</code>. The sidebar uses at most 26% of the inner frame so the centered form has room on smaller screens.</li>
             <li>In compact mode, <code>--kappa-settings-dialog-max-width</code> and <code>--kappa-settings-dialog-max-height</code> default to <code>64rem</code> and <code>44rem</code>.</li>
-            <li>In full-screen mode, <code>--kappa-settings-dialog-content-max</code> limits the width of the fields and actions. It defaults to <code>58rem</code>.</li>
+            <li><code>--kappa-settings-dialog-content-max</code> limits the width of the fields and actions in both variants. It defaults to <code>58rem</code>.</li>
           </ul>
           <p>Each part also has a named export, such as <code>SettingsDialogRow</code>.</p>
         </section>

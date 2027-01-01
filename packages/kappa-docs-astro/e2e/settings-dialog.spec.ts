@@ -206,28 +206,35 @@ test("scrolls the long page independently and keeps the selected section on mobi
   expect(await dialog.boundingBox()).toEqual({ x: 38, y: 98, width: 1024, height: 704 });
 });
 
-test("centers full-screen content and actions, fills mobile and shares saved settings with compact", async ({ page }) => {
+test("frames and centers both desktop layouts, fills mobile and shares saved settings", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const desktop = { width: 1920, height: 1080 };
   await page.setViewportSize(desktop);
   const full = await openSettings(page, "Full-screen settings");
   const dialog = settings(page);
   const frame = dialog.locator('[data-slot="settings-dialog-frame"]');
-  const panel = dialog.getByRole("region", { name: "Run defaults", exact: true });
   const save = dialog.getByRole("button", { name: "Save changes" });
-  expect(await dialog.boundingBox()).toEqual({ x: 32, y: 32, width: 1856, height: 1016 });
-  await expect(dialog).toHaveCSS("border-width", "1px");
-  await expect(frame).toHaveCSS("border-width", "1px");
-  expect(await frame.boundingBox()).toEqual({ x: 39, y: 39, width: 1842, height: 1002 });
 
-  const area = (await panel.boundingBox())!;
-  const compute = (await panel.getByRole("region", { name: "Compute" }).boundingBox())!;
-  const reset = (await dialog.getByRole("button", { name: "Reset defaults" }).boundingBox())!;
-  const submit = (await save.boundingBox())!;
-  expect(compute.width).toBeLessThan(area.width * 0.9);
-  expect(compute.x - area.x).toBeCloseTo(area.x + area.width - compute.x - compute.width, 0);
-  expect(reset.x).toBeCloseTo(compute.x, 0);
-  expect(submit.x + submit.width).toBeCloseTo(compute.x + compute.width, 0);
+  async function expectDesktopLayout() {
+    const outer = (await dialog.boundingBox())!;
+    await expect(dialog).toHaveCSS("border-width", "1px");
+    await expect(frame).toHaveCSS("border-width", "1px");
+    expect(await frame.boundingBox()).toEqual({
+      x: outer.x + 7, y: outer.y + 7, width: outer.width - 14, height: outer.height - 14,
+    });
+    const section = dialog.getByRole("region", { name: "Compute" });
+    await expect(section).toHaveCSS("border-width", "1px");
+    const compute = (await section.boundingBox())!;
+    const heading = (await dialog.getByRole("heading", { name: "Run defaults" }).boundingBox())!;
+    const reset = (await dialog.getByRole("button", { name: "Reset defaults" }).boundingBox())!;
+    const submit = (await save.boundingBox())!;
+    expect(compute.x + compute.width / 2).toBeCloseTo(desktop.width / 2, 0);
+    expect(heading.x).toBeCloseTo(compute.x, 0);
+    expect(reset.x).toBeCloseTo(compute.x, 0);
+    expect(submit.x + submit.width).toBeCloseTo(compute.x + compute.width, 0);
+  }
+  expect(await dialog.boundingBox()).toEqual({ x: 32, y: 32, width: 1856, height: 1016 });
+  await expectDesktopLayout();
 
   const cpus = dialog.getByRole("radio", { name: "32", exact: true });
   await cpus.click();
@@ -245,7 +252,7 @@ test("centers full-screen content and actions, fills mobile and shares saved set
   await page.setViewportSize(desktop);
   const compact = await openSettings(page);
   expect(await dialog.boundingBox()).toMatchObject({ width: 1024, height: 704 });
-  await expect(frame).toHaveCSS("border-width", "0px");
+  await expectDesktopLayout();
   await expect(cpus).toBeChecked();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();

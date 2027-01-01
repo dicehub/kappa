@@ -1,5 +1,11 @@
 # @dicehub/kappa
 
+## 1.2.1
+
+### Patch Changes
+
+- 3e90f3b: Reduce the JavaScript bundled with `AppShell` by importing its search dialog without the command palette's combobox and results.
+
 ## 1.2.0
 
 ### Minor Changes

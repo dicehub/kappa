@@ -3,11 +3,12 @@ import { Bell, Gauge, LockKeyhole, Palette, SlidersHorizontal, UserRound, UsersR
 export const settingsGroups = [
   {
     label: "Workspace",
+    description: "Engineering · Pro plan",
     items: [
       {
         value: "runs", label: "Run defaults", icon: SlidersHorizontal,
         keywords: ["compute", "time limit", "vCPUs", "cost", "results", "checkpoints", "output"],
-        description: "Choose defaults for new simulations in Engineering. You can adjust them for each run.",
+        description: "New simulations in Engineering start with these settings.",
       },
       {
         value: "limits", label: "Resource limits", icon: Gauge, keywords: ["usage", "capacity", "quota"],
@@ -29,6 +30,7 @@ export const settingsGroups = [
   },
   {
     label: "Personal",
+    description: "alex@example.test",
     items: [
       { value: "profile", label: "Profile", icon: UserRound, keywords: ["full name", "email"] },
       { value: "appearance", label: "Appearance", icon: Palette, keywords: ["theme", "dark", "light"] },

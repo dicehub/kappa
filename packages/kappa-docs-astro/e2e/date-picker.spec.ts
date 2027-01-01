@@ -21,11 +21,27 @@ const primaryDay = (container: Locator, value: string) =>
   container.locator(
     `[data-slot="date-picker-cell-trigger"][data-value="${value}"]:not([data-outside-range])`,
   );
+
+const openDatePickerDocs = async (page: Page) => {
+  await page.goto("/docs/components/date-picker");
+  await expect(page.locator("astro-island[ssr]:has([data-date-picker-demo])")).toHaveCount(0);
+};
+
+test("Date Picker shows week numbers across the new year", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-01-15T12:00:00Z"));
+  await openDatePickerDocs(page);
+
+  const calendar = demo(page, "week-numbers");
+  await calendar.scrollIntoViewIfNeeded();
+  await expect(calendar.locator(".kappa-date-picker__month-title")).toHaveText("January 2027");
+  // The Sunday rows start on December 27 and January 3, both in the previous ISO week-year.
+  await expect(calendar.locator('[data-slot="date-picker-week-number-cell"]')).toHaveText([
+    "52", "53", "1", "2", "3", "4",
+  ]);
+});
+
 test.describe("Date Picker documentation", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/docs/components/date-picker");
-    await expect(page.locator("astro-island[ssr]:has([data-date-picker-demo])")).toHaveCount(0);
-  });
+  test.beforeEach(async ({ page }) => openDatePickerDocs(page));
 
   test("renders public examples, navigation, TOC, and Markdown", async ({ page, request }) => {
     await expectArkLink(page, "date-picker");
@@ -207,7 +223,7 @@ test.describe("Date Picker documentation", () => {
     );
   });
 
-  test("applies presets and shows week numbers", async ({ page }) => {
+  test("applies presets", async ({ page }) => {
     const container = demo(page, "presets");
     const popover = await openPopover(container);
     const selectedValue = await popover
@@ -223,14 +239,6 @@ test.describe("Date Picker documentation", () => {
     );
     await preset.click();
     await expect(container.locator(".date-picker-demo__hint")).toContainText(inAWeek);
-
-    const weekNumbers = demo(page, "week-numbers");
-    await weekNumbers.scrollIntoViewIfNeeded();
-    const cells = weekNumbers.locator('[data-slot="date-picker-week-number-cell"]');
-    const values = (await cells.allTextContents()).map((value) => Number.parseInt(value, 10));
-    expect(values.length).toBeGreaterThanOrEqual(4);
-    expect(values.length).toBeLessThanOrEqual(6);
-    expect(values).toEqual([...values].sort((a, b) => a - b));
   });
 
   test("enforces min, max, and unavailable days", async ({ page }) => {
