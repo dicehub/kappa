@@ -10,7 +10,7 @@ import {
 
 type SearchGroup = { items: DocsSearchItem[]; label: string };
 
-const sectionOrder = ["Guides", "Components", "Charts", "Blocks"];
+const sectionOrder = ["Guides", "Guidelines", "Components", "Charts", "Blocks"];
 const kindLabels: Record<DocsSearchKind, string> = {
   block: "BL",
   chart: "CH",

@@ -65,7 +65,7 @@
 
   .docs-sidebar-panel--desktop::after {
     position: absolute;
-    top: 3rem;
+    top: 0;
     right: 0;
     bottom: 0;
     width: 1px;
@@ -80,9 +80,16 @@
     pointer-events: none;
   }
 
+  .docs-section-switch {
+    margin: 0.125rem 1.625rem 0 1.1875rem;
+  }
+
+  .docs-section-switch a {
+    min-height: 1.75rem;
+  }
+
   .docs-sidebar-panel--desktop .docs-sidebar-panel__scroll {
-    height: 100%;
-    padding: 3rem 2rem 1.5rem 1.625rem;
+    padding: 1.375rem 1.625rem 1.5rem 1.1875rem;
     -webkit-mask-image: linear-gradient(
       to bottom,
       transparent 0,

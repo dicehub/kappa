@@ -36,6 +36,8 @@ const hrefOverrides: Record<string, string> = {
   "Components:Input Area": "/docs/components/input-area",
   "Components:Input Group": "/docs/components/input-group",
   "Components:Menu Bar": "/docs/components/menu-bar",
+  "Foundations:Colors": "/docs/colors",
+  "Foundations:Accessibility": "/docs/accessibility",
 };
 
 const grouped = (section: string, baseHref: string, entries: [label: string, description: string][]): NavGroup => ({
@@ -54,13 +56,30 @@ export const primaryNav: NavLink[] = [
   topLevel("Home", "Kappa documentation home."),
   topLevel("Components", "Browse Kappa component documentation."),
   topLevel("Blocks", "Browse reusable Kappa application layouts."),
+  topLevel("Charts", "Choose a chart engine for the kind and volume of data."),
   topLevel("Installation", "Install Kappa in a Vue application."),
   topLevel("Contributing", "Contribute to Kappa development and documentation."),
-  topLevel("Colors", "Use Kappa semantic tokens and themes."),
-  topLevel("Accessibility", "Build accessible interfaces with Kappa."),
   topLevel("Registry", "Use Kappa component metadata."),
   topLevel("Changelog", "Review Kappa releases and changes."),
 ];
+
+export const guidelineGroups: NavGroup[] = [
+  grouped("Layout", "/docs/guidelines", [
+    ["Content centering", "Keep the main content centered on the screen as the sidebar changes width."],
+    ["Page width", "Choose a maximum width for reading pages and full-width workspaces."],
+    ["Spacing", "Align page gutters and group related controls with consistent gaps."],
+    ["Responsive layouts", "Switch from a sidebar to a drawer before the content runs out of space."],
+  ]),
+  grouped("Foundations", "/docs/guidelines", [
+    ["Typography", "Choose headings, labels, and body text that stay legible in dense interfaces."],
+    ["Colors", "Use Kappa semantic tokens and themes."],
+    ["Accessibility", "Build accessible interfaces with Kappa."],
+  ]),
+];
+
+export const guidelineLinks = guidelineGroups.flatMap((group) => group.links);
+export const isGuideline = (pathname: string) =>
+  guidelineLinks.some((link) => link.href === pathname.replace(/\/+$/, ""));
 
 export const componentNav = grouped("Components", "/docs/components", [
   ["Accordion", "Let users open sections of related content independently."],
@@ -166,7 +185,6 @@ export const componentNav = grouped("Components", "/docs/components", [
 export const navGroups: NavGroup[] = [
   componentNav,
   grouped("Charts", "/docs/charts", [
-    ["Charts", "Choose a chart engine for the kind and volume of data."],
     ["Timeseries", "Plot numeric signals over time."],
     ["Maps", "Show locations, markers, and geographic data on an interactive map."],
   ]),
@@ -316,7 +334,12 @@ export const placeholderPages: NavLink[] = [
 ].filter((link) => !implementedPages.has(link.href));
 
 const searchItems = [
-  ...primaryNav.map((link): DocsSearchItem => ({ ...link, kind: link.href === "/docs/blocks" ? "block" : "guide", section: link.href === "/docs/blocks" ? "Blocks" : "Guides" })),
+  ...primaryNav.map((link): DocsSearchItem => {
+    if (link.href === "/docs/blocks") return { ...link, kind: "block", section: "Blocks" };
+    if (link.href === "/docs/charts") return { ...link, kind: "chart", section: "Charts" };
+    return { ...link, kind: "guide", section: "Guides" };
+  }),
+  ...guidelineLinks.map((link): DocsSearchItem => ({ ...link, kind: "guide", section: "Guidelines" })),
   ...navGroups.flatMap((group) =>
     group.links.map(
       (link): DocsSearchItem => ({

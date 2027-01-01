@@ -11,6 +11,10 @@
   min-width: 0;
 }
 
+.docs-article--colors p code {
+  overflow-wrap: anywhere;
+}
+
 .docs-colors-preview {
   margin-top: 1rem;
   min-width: 0;

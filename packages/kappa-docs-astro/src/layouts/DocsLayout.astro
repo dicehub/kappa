@@ -6,6 +6,7 @@ import DocsSearchDialog from "../components/DocsSearchDialog.vue";
 import DocsTableOfContents from "../components/DocsTableOfContents.vue";
 import KappaMark from "../components/KappaMark.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
+import { isGuideline } from "../data/docs-nav";
 import { htmlPathToMarkdownPath } from "../lib/markdown-route-paths";
 import kappaPackage from "../../../kappa/package.json";
 import "../styles/docs.css";
@@ -32,6 +33,7 @@ const description =
   frontmatter.description ??
   "Vue components, APIs, and usage guidance for Kappa UI.";
 const pathname = Astro.url.pathname;
+const section = isGuideline(pathname) ? "guidelines" : "library";
 const markdownPath = htmlPathToMarkdownPath(pathname === "/" ? "/docs" : pathname);
 const pageTitle = title === "Home" ? "Kappa" : `Kappa / ${title}`;
 const showHeaderTitle = title !== "Home";
@@ -94,7 +96,7 @@ if (umamiScriptUrl && umamiWebsiteId) {
       data-sidebar-open="true"
       data-mobile-sidebar-open="false"
     >
-      <div class="docs-navigation-shell" transition:persist>
+      <div class="docs-navigation-shell" transition:persist={`docs-navigation-${section}`}>
         <header class="docs-mobile-header">
           <button
             class="docs-icon-button"
@@ -139,9 +141,9 @@ if (umamiScriptUrl && umamiWebsiteId) {
           </div>
         </header>
 
-        <DocsSidebar pathname={pathname} variant="mobile" />
+        <DocsSidebar pathname={pathname} variant="mobile" section={section} />
         <div class="docs-backdrop" aria-hidden="true" data-mobile-sidebar-close></div>
-        <DocsSidebar pathname={pathname} variant="desktop" />
+        <DocsSidebar pathname={pathname} variant="desktop" section={section} />
       </div>
 
       <header class="docs-header">

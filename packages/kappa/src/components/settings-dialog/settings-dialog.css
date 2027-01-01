@@ -7,8 +7,7 @@
 }
 
 .kappa-dialog__content.kappa-settings-dialog {
-  --kappa-settings-dialog-gutter: 2rem;
-  --kappa-settings-dialog-page-padding: 3rem;
+  --kappa-settings-dialog-gutter: 1.75rem;
   inline-size: 100%;
   block-size: 100%;
   max-inline-size: var(--kappa-settings-dialog-max-width, 64rem);
@@ -34,15 +33,17 @@
 .kappa-settings-dialog > .kappa-dialog__close {
   z-index: 1;
   inset-block-start: 1rem;
-  inset-inline-end: 1.125rem;
+  /* Clear the inset frame and the page's vertical scrollbar. */
+  inset-inline-end: 1.625rem;
 }
 
 .kappa-settings-dialog__frame {
   display: grid;
+  container-type: inline-size;
   min-block-size: 0;
   flex: 1;
-  grid-template-columns: var(--kappa-settings-dialog-sidebar-width, 15rem) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--kappa-canvas, #fafafa);
 }
 
 .kappa-settings-dialog__navigation {
@@ -53,7 +54,6 @@
   flex-direction: column;
   padding-block-start: 1.25rem;
   border-inline-end: 1px solid var(--kappa-line, #e7eaef);
-  background: var(--kappa-paneled-chrome, #f4f4f4);
 }
 
 .kappa-settings-dialog__identity {
@@ -85,9 +85,15 @@
   pointer-events: none;
 }
 
+.kappa-settings-dialog__search .kappa-autocomplete__item {
+  line-height: 1.25rem;
+}
+
 .kappa-settings-dialog__path {
   display: block;
   color: var(--kappa-subtle, #696969);
+  font-size: 0.75rem;
+  line-height: 1rem;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -96,7 +102,7 @@
 .kappa-settings-dialog__navigation .kappa-sidebar {
   border: 0;
   background: transparent;
-  color: var(--kappa-shell-nav-foreground, #626168);
+  color: var(--kappa-default, #171717);
 }
 
 .kappa-settings-dialog__navigation .kappa-sidebar__content {
@@ -106,9 +112,11 @@
 
 .kappa-settings-dialog__navigation .kappa-sidebar__group-label {
   display: grid;
+  gap: 0.125rem;
   padding: 0.75rem 0.625rem 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 550;
+  color: var(--kappa-default, #171717);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 .kappa-settings-dialog__navigation .kappa-sidebar__group-label > span {
@@ -116,7 +124,11 @@
   text-overflow: ellipsis;
 }
 
-.kappa-settings-dialog__navigation .kappa-sidebar__group-label > :nth-child(2) { font-weight: 400; }
+.kappa-settings-dialog__navigation .kappa-sidebar__group-label > :nth-child(2) {
+  color: var(--kappa-subtle, #696969);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
 
 .kappa-settings-dialog__navigation .kappa-sidebar__menu-button {
   min-block-size: 2.25rem;
@@ -124,15 +136,9 @@
   gap: 0.625rem;
 }
 
-.kappa-settings-dialog__navigation .kappa-sidebar__menu-button svg { stroke-width: 1.75; }
-.kappa-settings-dialog__navigation .kappa-sidebar__menu-button:hover:not([data-disabled]),
-.kappa-settings-dialog__navigation .kappa-sidebar__menu-button[data-active] {
-  color: var(--kappa-shell-nav-emphasis, #18171d);
-  background: var(--kappa-shell-nav-highlight, #dcdcde);
-}
-
-.kappa-settings-dialog__navigation .kappa-sidebar__menu-button:active:not([data-disabled]) {
-  background: var(--kappa-shell-nav-pressed, #bfbfc3);
+.kappa-settings-dialog__navigation .kappa-sidebar__menu-button svg {
+  color: var(--kappa-subtle, #696969);
+  stroke-width: 1.75;
 }
 
 .kappa-settings-dialog__panel {
@@ -140,10 +146,15 @@
   position: relative;
   min-inline-size: 0;
   min-block-size: 0;
-  overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
   scrollbar-color: var(--kappa-line-strong, #c7cdd6) transparent;
+}
+
+.kappa-settings-dialog__panel,
+.kappa-settings-dialog__actions {
+  overflow: auto;
+  scrollbar-gutter: stable both-edges;
+  scrollbar-width: thin;
 }
 
 .kappa-settings-dialog__panel:focus-visible {
@@ -152,19 +163,18 @@
 }
 
 .kappa-settings-dialog__page {
-  padding: var(--kappa-settings-dialog-gutter) var(--kappa-settings-dialog-page-padding);
+  padding-block: var(--kappa-settings-dialog-gutter);
   overflow-wrap: anywhere;
 }
 
 .kappa-settings-dialog__header {
-  margin-block-end: 1.75rem;
-  padding-inline-end: 2rem;
+  margin-block-end: 1.25rem;
 }
 
 .kappa-settings-dialog__title {
   margin: 0;
   font-size: 1.5rem;
-  font-weight: 650;
+  font-weight: 500;
   line-height: 1.3;
   letter-spacing: -0.025em;
 }
@@ -172,42 +182,57 @@
 .kappa-settings-dialog__description,
 .kappa-settings-dialog__hint {
   color: var(--kappa-subtle, #696969);
-  font-size: 0.8125rem;
-  line-height: 1.5;
 }
 
 .kappa-settings-dialog__description { margin-block-start: 0.375rem; }
-.kappa-settings-dialog__hint { margin-block-start: 0.125rem; }
+.kappa-settings-dialog__hint {
+  margin-block-start: 0.125rem;
+  font-size: 0.8125rem;
+}
 
 .kappa-settings-dialog__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.75rem;
+  gap: 1.25rem;
+}
+
+.kappa-settings-dialog__section {
+  min-inline-size: 0;
+  border: 1px solid var(--kappa-line, #e7eaef);
+  border-radius: 0.5rem;
+  background: var(--kappa-base, #ffffff);
 }
 
 .kappa-settings-dialog__section-title {
   margin: 0;
-  padding-block-end: 0.625rem;
+  padding: 0.75rem 1rem;
   border-block-end: 1px solid var(--kappa-hairline, #e7eaef);
-  font-size: 1rem;
-  font-weight: 650;
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: var(--kappa-canvas, #fafafa);
+  color: var(--kappa-subtle, #696969);
+  font-size: 0.8125rem;
+  font-weight: 450;
   line-height: 1.5;
 }
 
 .kappa-settings-dialog__row {
+  box-sizing: border-box;
   display: flex;
   min-inline-size: 0;
+  min-block-size: 3.625rem;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.625rem 1rem;
-  padding-block: 0.875rem;
+  padding-block: 0.6875rem;
 }
+
+.kappa-settings-dialog__section > .kappa-settings-dialog__row { padding-inline: 1rem; }
 
 .kappa-settings-dialog__row + .kappa-settings-dialog__row {
   border-block-start: 1px solid var(--kappa-hairline, #e7eaef);
 }
-.kappa-settings-dialog__row:last-child { padding-block-end: 0; }
 
 .kappa-settings-dialog__text {
   flex: 1 1 9rem;
@@ -225,12 +250,12 @@
   gap: 0.5rem;
 }
 
-.kappa-settings-dialog__label { font-weight: 550; }
+.kappa-settings-dialog__label { font-weight: 500; }
 .kappa-settings-dialog__control { max-inline-size: 100%; }
 .kappa-settings-dialog__actions {
   grid-column: 2;
   justify-content: flex-end;
-  padding: 1rem var(--kappa-settings-dialog-page-padding);
+  padding-block: 1rem;
   border-block-start: 1px solid var(--kappa-line, #e7eaef);
 }
 
@@ -241,31 +266,36 @@
 
   .kappa-settings-dialog[data-variant="fullscreen"] {
     --kappa-settings-dialog-gutter: clamp(2rem, 4vw, 3rem);
-    --kappa-settings-dialog-page-padding: 0;
     max-inline-size: none;
     max-block-size: none;
   }
 
-  .kappa-settings-dialog[data-variant="fullscreen"] > .kappa-settings-dialog__frame {
+  .kappa-settings-dialog__frame {
+    grid-template-columns: min(26%, var(--kappa-settings-dialog-sidebar-width, 15rem)) minmax(0, 1fr);
     margin: 0.375rem;
     overflow: clip;
     border: 1px solid var(--kappa-line, #e7eaef);
     border-radius: 0.375rem;
   }
 
-  .kappa-settings-dialog[data-variant="fullscreen"] > .kappa-dialog__close {
-    /* Clear the frame inset and the page's vertical scrollbar. */
-    inset-inline-end: 1.625rem;
+  .kappa-settings-dialog__panel,
+  .kappa-settings-dialog__actions {
+    /* The frame minus this grid track is the sidebar. Mirror it at the far edge. */
+    --kappa-settings-dialog-rail: calc(100cqi - 100%);
+    --kappa-settings-dialog-inset: max(
+      1.25rem,
+      (100% - var(--kappa-settings-dialog-rail) - var(--kappa-settings-dialog-content-max, 58rem)) / 2
+    );
+    padding-inline: var(--kappa-settings-dialog-inset)
+      calc(var(--kappa-settings-dialog-inset) + var(--kappa-settings-dialog-rail));
   }
 
-  /* Size both grid cells from the same track, including classic scrollbar gutters. */
-  .kappa-settings-dialog[data-variant="fullscreen"] > .kappa-settings-dialog__frame > :is(
-    .kappa-settings-dialog__panel, .kappa-settings-dialog__actions
-  ) {
-    padding-inline: max(3rem, (100% - var(--kappa-settings-dialog-content-max, 58rem)) / 2);
-    overflow: auto;
-    scrollbar-gutter: stable both-edges;
-    scrollbar-width: thin;
+  @container (width < 48rem) {
+    .kappa-settings-dialog__navigation .kappa-sidebar__content { padding-inline: 0.5rem; }
+    .kappa-settings-dialog__navigation .kappa-sidebar__menu-button {
+      gap: 0.375rem;
+      padding-inline: 0.5rem;
+    }
   }
 }
 
@@ -274,7 +304,6 @@
   .kappa-dialog__content.kappa-settings-dialog {
     --kappa-settings-dialog-gutter: 1.125rem;
     --kappa-settings-dialog-toolbar-top: max(0.875rem, env(safe-area-inset-top));
-    --kappa-settings-dialog-page-padding: var(--kappa-settings-dialog-gutter);
     max-inline-size: none;
     max-block-size: none;
     border: 0;
@@ -326,9 +355,9 @@
     max-inline-size: none;
   }
 
-  .kappa-settings-dialog__header { padding: 0; margin-block-end: 1.25rem; }
   .kappa-settings-dialog__title { font-size: 1.25rem; }
-  .kappa-settings-dialog__body { gap: 1.25rem; }
+  .kappa-settings-dialog__panel,
+  .kappa-settings-dialog__actions { padding-inline: 0.875rem; }
   .kappa-settings-dialog__panel:last-child .kappa-settings-dialog__page {
     padding-block-end: max(var(--kappa-settings-dialog-gutter), env(safe-area-inset-bottom));
   }

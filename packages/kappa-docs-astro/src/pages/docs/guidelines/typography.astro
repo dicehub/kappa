@@ -1,0 +1,22 @@
+---
+import GuidelineLayout from "../../../layouts/GuidelineLayout.astro";
+---
+
+<GuidelineLayout
+  title="Typography"
+  description="Use headings to show structure, body text for the task, and quieter text for supporting details."
+>
+  <section id="hierarchy" class="docs-section">
+    <h2><a class="docs-section-anchor" href="#hierarchy">Heading hierarchy</a></h2>
+    <p>Give the page one descriptive heading. Use second-level headings for sections and third-level headings for groups inside them. A bold paragraph can look like a heading while remaining invisible to screen reader heading navigation.</p>
+    <p>Use <a href="/docs/components/text">Text</a> with <code>as="h2"</code> and <code>variant="heading"</code> for a section title. Choose the heading level for its position in the document and control its size separately.</p>
+  </section>
+  <section id="dense-interfaces" class="docs-section">
+    <h2><a class="docs-section-anchor" href="#dense-interfaces">Dense interfaces</a></h2>
+    <p>Keep a project name legible at a glance. Use secondary text for the last edit time and monospace for a revision hash. Keep essential instructions and error messages readable in both themes.</p>
+  </section>
+  <section id="how-to-check" class="docs-section">
+    <h2><a class="docs-section-anchor" href="#how-to-check">How to check</a></h2>
+    <p>Read the headings in order, then zoom to 200%. Check that long labels can wrap and that values, units, and actions remain visible.</p>
+  </section>
+</GuidelineLayout>

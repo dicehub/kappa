@@ -49,6 +49,29 @@ test("mobile settings keep the toolbar and last field clear of the safe area wit
   }).toBeLessThanOrEqual(height - insets.bottom + 1);
 });
 
+test("settings stay centered across sidebar widths and the mobile breakpoint with visible scrollbars", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 560 });
+  await page.goto("/docs/components/settings-dialog");
+  await page.addStyleTag({ content: '[role="dialog"] { --kappa-settings-dialog-sidebar-width: 13rem; }' });
+  await page.locator("astro-island:not([ssr])").getByRole("button", { name: "Compact settings" }).click();
+  const dialog = page.getByRole("dialog", { name: "Settings", exact: true });
+  const section = dialog.getByRole("region", { name: "Compute" });
+  const save = dialog.getByRole("button", { name: "Save changes" });
+  for (const width of [1440, 768, 320]) {
+    await page.setViewportSize({ width, height: 560 });
+    await expect.poll(async () => {
+      const box = (await section.boundingBox())!;
+      const button = (await save.boundingBox())!;
+      return Math.max(
+        Math.abs(box.x + box.width / 2 - width / 2),
+        Math.abs(box.x + box.width - button.x - button.width),
+      );
+    }).toBeLessThan(1);
+    await expect(save).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test("full-screen settings align on short screens and keep the background locked on resize", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 600 });

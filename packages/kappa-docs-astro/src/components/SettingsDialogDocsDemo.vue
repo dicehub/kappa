@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { Building2, Cpu, Maximize, RotateCcw, Settings2 } from "@lucide/vue";
+import { Maximize, RotateCcw, Settings2 } from "@lucide/vue";
 import { Avatar } from "@dicehub/kappa/components/avatar";
 import { Badge } from "@dicehub/kappa/components/badge";
 import { Button } from "@dicehub/kappa/components/button";
@@ -66,12 +66,6 @@ function applyName() {
       :data-kappa-theme="theme"
       class="settings-dialog-demo"
     >
-      <template #identity>
-        <div class="settings-dialog-demo__workspace">
-          <span><Building2 :size="19" aria-hidden="true" /></span>
-          <div><strong>Engineering</strong><small>Pro plan · 12 members</small></div>
-        </div>
-      </template>
       <template #default="{ page }">
         <template v-if="page.value === 'runs'">
           <SettingsDialog.Section title="Compute">
@@ -100,14 +94,10 @@ function applyName() {
               description="Stop the solver if the run takes longer."
               :items="['1 hour', '2 hours', '4 hours', '8 hours']"
             />
-            <div class="settings-dialog-demo__cost">
-              <Cpu :size="20" aria-hidden="true" />
-              <div>
-                <strong>Maximum cost per run</strong>
-                <small>{{ cpuHours }} vCPU-hours at ${{ centsPerCpuHour / 100 }} each</small>
-              </div>
+            <SettingsDialog.Row label="Maximum cost per run">
+              <template #description>{{ cpuHours }} vCPU-hours at ${{ centsPerCpuHour / 100 }} each</template>
               <output aria-label="Maximum cost">{{ creditAmount(cpuHours * centsPerCpuHour) }}</output>
-            </div>
+            </SettingsDialog.Row>
           </SettingsDialog.Section>
           <SettingsDialog.Section title="Results">
             <SettingsDialog.Row
@@ -232,7 +222,15 @@ function applyName() {
   justify-content: center;
   gap: 0.75rem;
 }
-.settings-dialog-demo .kappa-select { inline-size: 9.5rem; }
+.settings-dialog-demo .kappa-select {
+  --kappa-select-trigger-radius: 0.5rem;
+  inline-size: auto;
+}
+.settings-dialog-demo .kappa-select__trigger:where(:not(:focus-visible, [data-state="open"])) {
+  border-color: var(--kappa-line);
+  box-shadow: none;
+}
+.settings-dialog-demo .kappa-select__trigger:hover { background: var(--kappa-tint); }
 .settings-dialog-demo .kappa-toggle-group {
   --kappa-toggle-group-item-selected-background: var(--kappa-selected-background);
   --kappa-toggle-group-item-selected-foreground: var(--kappa-selected-contrast);
@@ -240,50 +238,14 @@ function applyName() {
   font-variant-numeric: tabular-nums;
 }
 .settings-dialog-demo .kappa-toggle-group__item { min-inline-size: 2.4rem; }
-.settings-dialog-demo__workspace,
-.settings-dialog-demo__cost {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-.settings-dialog-demo__workspace > span {
-  display: grid;
-  place-items: center;
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
-  border-radius: 0.5rem;
-  background: var(--kappa-control);
-  color: var(--kappa-shell-nav-emphasis);
-  box-shadow: var(--kappa-panel-shadow);
-}
-.settings-dialog-demo__workspace small,
-.settings-dialog-demo__cost small {
-  display: block;
-  margin-block-start: 0.125rem;
-  color: var(--kappa-subtle);
-  font-size: 0.75rem;
-}
-.settings-dialog-demo__cost {
-  padding: 0.875rem 1rem;
-  border-radius: 0.5rem;
-  background: var(--kappa-tint);
+.settings-dialog-demo output {
   font-variant-numeric: tabular-nums;
-}
-.settings-dialog-demo__cost svg { flex: none; color: var(--kappa-accent); }
-.settings-dialog-demo__cost output {
-  flex: none;
-  margin-inline-start: auto;
-  font-size: 1.25rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
   white-space: nowrap;
 }
+.settings-dialog-demo .kappa-settings-dialog__actions { container-type: inline-size; }
 .settings-dialog-demo__reset { margin-inline-end: auto; }
 .settings-dialog-demo__editor-actions { margin-block-start: 1rem; }
-@media (width < 26rem) {
-  .settings-dialog-demo__reset .kappa-button__label,
-  .settings-dialog-demo__cost svg { display: none; }
+@container (width < 21rem) {
+  .settings-dialog-demo__reset .kappa-button__label { display: none; }
 }
 </style>

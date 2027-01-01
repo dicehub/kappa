@@ -461,5 +461,8 @@ test.describe("Colors documentation", () => {
       .evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
     expect(columns).toBe(1);
     await expectNoHorizontalOverflow(page);
+
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expectNoHorizontalOverflow(page);
   });
 });

@@ -1,19 +1,15 @@
-import { componentNav, navGroups, primaryNav, type NavLink } from "../data/docs-nav.ts";
+import { guidelineLinks, navGroups, primaryNav, type NavLink } from "../data/docs-nav.ts";
 
 const normalizePath = (pathname: string) =>
   (pathname.split(/[?#]/, 1)[0] ?? "/").replace(/\/+$/, "") || "/";
 
-const componentsLanding = primaryNav.find(
-  (link) => normalizePath(link.href) === "/docs/components",
-);
-const blocksLanding = primaryNav.find((link) => normalizePath(link.href) === "/docs/blocks");
-
 export const docsPageSequences: NavLink[][] = [
-  primaryNav.filter((link) => !["/docs/components", "/docs/blocks"].includes(normalizePath(link.href))),
-  ...(componentsLanding ? [[componentsLanding, ...componentNav.links]] : []),
-  ...navGroups.filter((group) => group !== componentNav).map((group) =>
-    group.label === "Blocks" && blocksLanding ? [blocksLanding, ...group.links] : group.links,
-  ),
+  primaryNav.filter((link) => !navGroups.some((group) => group.label === link.label)),
+  ...navGroups.map((group) => [
+    ...primaryNav.filter((link) => link.label === group.label),
+    ...group.links,
+  ]),
+  guidelineLinks,
 ];
 
 export function getAdjacentDocsPages(pathname: string): {
