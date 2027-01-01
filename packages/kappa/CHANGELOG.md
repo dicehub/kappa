@@ -1,5 +1,11 @@
 # @dicehub/kappa
 
+## 1.2.2
+
+### Patch Changes
+
+- Give compact and full-screen Settings Dialogs the same inset desktop frame, lighter navigation and bordered settings sections. Center the heading, fields and actions on the whole dialog as the sidebar changes width.
+
 ## 1.2.1
 
 ### Patch Changes
